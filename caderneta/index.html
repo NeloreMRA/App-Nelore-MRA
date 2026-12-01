@@ -371,7 +371,7 @@ function montarMeses(){
 const COLS={
   nasc:[['RGD Mãe',13,'','rgdMae'],['N° Receptora',11,'','receptora'],['Sexo',7,'c','sexo'],['Data Nasc.',12,'','data'],['Peso (kg)',9,'n','peso'],['Pelagem',13,'','pelagem'],['Observação',20,'','obs'],['Por',10,'','por'],['',5]],
   geral:[['Data Lançamento',11,'','data'],['Situação',9,'','situacao'],['Animais (RGD)',17,'','anG'],['Qtd',6,'c','qtd'],['Observação',27,'','obs'],['Fotos',14],['Por',11,'','por'],['',5]],
-  vendas:[['Data',10,'','data'],['Comprador',13,'','comprador'],['Animais (RGD · marca)',25,'','animaisTxt'],['Cab.',5,'c','cab'],['Valor/cab (R$)',10,'n','valorCab'],['Valor total (R$)',11,'n','total'],['Por marca',15,'','marcasTxt'],['Observação',11,'','obs'],['',4]]
+  vendas:[['Data',10,'','data'],['Comprador',11,'','comprador'],['Animais (RGD · marca)',19,'','animaisTxt'],['Cab.',5,'c','cab'],['Valor/cab (R$)',10,'n','valorCab'],['Valor total (R$)',11,'n','total'],['Por marca',13,'','marcasTxt'],['Forma de pagamento',13,'','pgto'],['Observação',9,'','obs'],['',4]]
 };
 const LARG_KEY=()=>'app-nelore-mra-caderneta-larguras-'+aba;
 function montarTabela(){
@@ -408,7 +408,7 @@ function prepararLarguras(){
 }
 
 /* ---------- lista ---------- */
-const textoBusca=i=>aba==='vendas'?[i.comprador,vdAnimaisTxt(i),i.obs,i.criadoPorNome].join(' '):aba==='nasc'?[i.rgdMae,i.receptora,i.sexo,i.pelagem,i.obs,i.peso,i.criadoPorNome].join(' '):[i.rgd,i.situacao,obsGeral(i),i.criadoPorNome].join(' ');
+const textoBusca=i=>aba==='vendas'?[i.comprador,vdAnimaisTxt(i),i.pgto,i.obs,i.criadoPorNome].join(' '):aba==='nasc'?[i.rgdMae,i.receptora,i.sexo,i.pelagem,i.obs,i.peso,i.criadoPorNome].join(' '):[i.rgd,i.situacao,obsGeral(i),i.criadoPorNome].join(' ');
 /* filtros da tabela (estilo Excel, igual Custos) */
 // filtros da tabela ficam guardados no aparelho (não somem ao trocar de mês/aba nem ao recarregar)
 const FILTRO_KEY='app-nelore-mra-caderneta-filtros';
@@ -477,13 +477,13 @@ function desenhar(){
   const por=i=>i._pend?'<span class="pend">⏳ a enviar</span>':esc(i.criadoPorNome||'');
   if(aba==='vendas'){
     $('#corpoD').innerHTML=v.map(i=>`<tr onclick="abrirForm('${i.id}')"><td>${fmtData(i.data)}</td><td>${esc(i.comprador||'')}</td>
-      <td class="quebra">${vdAnimaisHTML(i)}</td><td class="c"><b>${(i.animais||[]).length}</b></td><td class="n">${brl(vdCab(i))}</td><td class="n"><b>${brl(vdTotal(i))}</b></td><td class="quebra">${vdMarcasHTML(i)}</td><td class="quebra">${esc(i.obs||'')}</td><td class="c">${i._pend?'<span class="pend">⏳</span>':''}${del(i)}</td></tr>`).join('');
+      <td class="quebra">${vdAnimaisHTML(i)}</td><td class="c"><b>${(i.animais||[]).length}</b></td><td class="n">${brl(vdCab(i))}</td><td class="n"><b>${brl(vdTotal(i))}</b></td><td class="quebra">${vdMarcasHTML(i)}</td><td class="quebra">${esc(i.pgto||'')}</td><td class="quebra">${esc(i.obs||'')}</td><td class="c">${i._pend?'<span class="pend">⏳</span>':''}${del(i)}</td></tr>`).join('');
     $('#lista').innerHTML=v.map(i=>{const n=(i.animais||[]).length;
       // cartão do celular: total + data, cab × valor + comprador, um RGD por linha com a marca, e a divisão por marca
       return `<div class="reg vdc" onclick="abrirForm('${i.id}')"><div class="vdc-top"><b class="vdc-tot">${brl0(vdTotal(i))}</b><span class="vdc-dt">${fmtData(i.data)}</span>${i._pend?'<span class="pend">⏳</span>':''}${podeEditar(i)?`<button class="vdc-x" title="Excluir" onclick="event.stopPropagation();apagar('${i.id}')">✕</button>`:''}</div>
         <div class="vdc-sub">${n} cab × ${brl0(vdCab(i))}${i.comprador?' · '+esc(i.comprador):''}</div>
         <div class="vdc-ls">${(i.animais||[]).map((a,k)=>`<div class="vdc-l${vdOculto(i,k)}"><b>${esc(a.rgd)}</b><span class="vdc-mk">${esc(a.marca||'—')}</span></div>`).join('')}${vdMaisBtn(i)}</div>
-        <div class="vdc-mar">${vdPorMarca(i).map(x=>`<span><span class="vdc-mk">${esc(x.marca)}</span> ${x.n} · ${brl0(x.valor)}</span>`).join('')}</div>${i.obs?`<div class="vdc-obs">${esc(i.obs)}</div>`:''}</div>`}).join('');
+        <div class="vdc-mar">${vdPorMarca(i).map(x=>`<span><span class="vdc-mk">${esc(x.marca)}</span> ${x.n} · ${brl0(x.valor)}</span>`).join('')}</div>${i.pgto?`<div class="vdc-obs">💳 ${esc(i.pgto)}</div>`:''}${i.obs?`<div class="vdc-obs">${esc(i.obs)}</div>`:''}</div>`}).join('');
   }else if(aba==='nasc'){
     $('#corpoD').innerHTML=v.map(i=>`<tr onclick="abrirForm('${i.id}')"><td>${esc(i.rgdMae||'')}</td><td>${esc(i.receptora||'')}</td>
       <td class="c">${i.sexo?`<span class="sexo ${i.sexo}">${i.sexo}</span>`:''}</td><td>${fmtData(i.data)} <span class="por">${diaSem(i.data)}</span></td>
@@ -547,7 +547,7 @@ function lancarRapido(){
 }
 
 /* ---------- VENDAS ----------
-   Cada venda: {aba:'vendas', data, mes, valorCab (R$ POR CABEÇA), comprador, animais:[{rgd,marca}], obs}.
+   Cada venda: {aba:'vendas', data, mes, valorCab (R$ POR CABEÇA), comprador, animais:[{rgd,marca}], pgto (forma de pagamento, texto livre), obs}.
    Valor total = valorCab × cabeças. Por marca = valorCab × cabeças da marca. (Vendas antigas tinham "valor": vale como por cabeça.) */
 let vdForm=[],vdSoVer=false,marcasVd=[],compradores=[];
 const brl=v=>'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -645,6 +645,7 @@ function abrirForm(id,base){
         <div class="vd-marcas" id="vdMarcas"></div>
         <div class="vd-outra hidden" id="vdOutraBox"><input id="vdOutraIn" class="input" placeholder="Nome da marca" autocapitalize="characters" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();vdOutraOk()}"><button type="button" class="btn btn-primary" onclick="vdOutraOk()">OK</button></div>`}
         <div class="vd-lista" id="vdLista"></div></div>
+      <div class="field"><label>Forma de pagamento</label><input id="fPgto" ${ro} class="input" value="${v('pgto')}" placeholder="Ex: à vista 500 mil + 50 mil em 12x"></div>
       <div class="field" style="margin-bottom:0"><label>Observação</label><input id="fObsV" ${ro} class="input" value="${v('obs')}"></div>`;
   }else if(aba==='nasc'){
     sexoForm=i?i.sexo||'':'';
@@ -684,7 +685,7 @@ function salvar(id,outro){
     if(!vdForm.length){toast('Coloque pelo menos um animal.');$('#fAnimal').focus();return}
     const semM=vdForm.map((a,k)=>a.marca?-1:k).filter(k=>k>-1);
     if(semM.length){document.querySelectorAll('.vd-mk-in').forEach((x,k)=>x.classList.toggle('falta',semM.includes(k)));toast('Tem animal sem marca. Preencha a marca em vermelho.');const x=document.querySelectorAll('.vd-mk-in')[semM[0]];if(x)x.focus();return}
-    dados={data,mes:data.slice(0,7),valorCab:valor,...(id?{valor:firebase.firestore.FieldValue.delete()}:{}),comprador:$('#fComp').value.trim(),animais:vdForm.map(a=>({rgd:a.rgd,marca:a.marca})),obs:$('#fObsV').value.trim()};
+    dados={data,mes:data.slice(0,7),valorCab:valor,...(id?{valor:firebase.firestore.FieldValue.delete()}:{}),comprador:$('#fComp').value.trim(),animais:vdForm.map(a=>({rgd:a.rgd,marca:a.marca})),pgto:$('#fPgto').value.trim(),obs:$('#fObsV').value.trim()};
     vdGuardarListas(dados);
   }else if(aba==='nasc'){
     dados={data,mes:data.slice(0,7),rgdMae:$('#fMae').value.trim().toUpperCase(),receptora:$('#fRec').value.trim().toUpperCase(),sexo:sexoForm,peso:$('#fPeso').value.trim(),pelagem:$('#fPel').value.trim(),obs:$('#fObs').value.trim()};
@@ -859,17 +860,17 @@ async function vdBaixarExcel(pdf){
   if(pdf){const pc={},pm={};v.forEach(i=>{const k=i.comprador||'(sem comprador)';pc[k]=(pc[k]||0)+vdTotal(i);vdPorMarca(i).forEach(x=>{const m=x.marca||'(sem marca)';pm[m]=(pm[m]||0)+x.valor})});
     const tot=v.reduce((a,i)=>a+vdTotal(i),0),per=mes?nomeMes(mes):'';
     fecharForm();return gerarPdf('Vendas '+(per||'todas'),pdfDoc('Vendas',per,
-      pdfTab(['Data','Comprador','RGD','Marca','Valor (R$)','Observação'],v.flatMap(i=>(i.animais||[]).map(a=>[fmtData(i.data),i.comprador||'',a.rgd,a.marca||'',brl(vdCab(i)),i.obs||''])),[0,3],[4])
+      pdfTab(['Data','Comprador','RGD','Marca','Valor (R$)','Forma de pagamento','Observação'],v.flatMap(i=>(i.animais||[]).map(a=>[fmtData(i.data),i.comprador||'',a.rgd,a.marca||'',brl(vdCab(i)),i.pgto||'',i.obs||''])),[0,3],[4])
       +pdfResumo('Resumo por comprador','Total venda',Object.entries(pc),tot,true)+pdfResumo('Resumo por marca','Total venda',Object.entries(pm),tot,true)))}
   try{await vdExcelJS()}catch(e){toast('Sem internet para gerar o Excel.');return}
   const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Vendas');
   const VERDE='FF1F5F43',CLARO='FFE8F3EC',BRL='"R$" #,##0.00',borda={style:'thin',color:{argb:'FFD5DDD8'}},bordas={top:borda,left:borda,bottom:borda,right:borda};
-  ws.columns=[{width:13},{width:34},{width:15},{width:10},{width:17},{width:34}];
+  ws.columns=[{width:13},{width:34},{width:15},{width:10},{width:17},{width:34},{width:34}];
   const cab=(r)=>r.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:VERDE}};c.alignment={vertical:'middle'};c.border=bordas});
-  const h=ws.addRow(['Data','Comprador','RGD','Marca','Valor (R$)','Observação']);h.height=20;cab(h);h.getCell(5).alignment={horizontal:'right',vertical:'middle'};[1,4].forEach(k=>h.getCell(k).alignment={horizontal:'center',vertical:'middle'});
+  const h=ws.addRow(['Data','Comprador','RGD','Marca','Valor (R$)','Forma de pagamento','Observação']);h.height=20;cab(h);h.getCell(5).alignment={horizontal:'right',vertical:'middle'};[1,4].forEach(k=>h.getCell(k).alignment={horizontal:'center',vertical:'middle'});
   // uma linha por animal: 5 cabeças vendidas = 5 linhas
   v.forEach(i=>(i.animais||[]).forEach(a=>{const [y,m,d]=String(i.data||'').split('-').map(Number);
-    const r=ws.addRow([y?new Date(Date.UTC(y,m-1,d)):'',i.comprador||'',a.rgd,a.marca||'',vdCab(i),i.obs||'']);
+    const r=ws.addRow([y?new Date(Date.UTC(y,m-1,d)):'',i.comprador||'',a.rgd,a.marca||'',vdCab(i),i.pgto||'',i.obs||'']);
     r.getCell(1).numFmt='dd/mm/yyyy';[1,4].forEach(k=>r.getCell(k).alignment={horizontal:'center'});r.getCell(5).numFmt=BRL;r.eachCell({includeEmpty:true},c=>c.border=bordas)}));
   // resumos embaixo: por comprador e por marca
   const resumo=(titulo,res)=>{ws.addRow([]);ws.addRow([]);
