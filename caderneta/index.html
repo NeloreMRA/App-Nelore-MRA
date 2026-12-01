@@ -316,6 +316,10 @@ firebase.auth().onAuthStateChanged(async u=>{
   if(!ehAdmin&&(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.caderneta))){alert('Você não tem acesso à Caderneta. Fale com o administrador.');location.href='../index.html';return}
   meuNome=ehAdmin?'Administrador':((perfil&&(perfil.nome||perfil.usuario))||String(u.email).replace(USER_DOMAIN,''));
   $('#quem').textContent=meuNome;
+  // abas liberadas pra este usuário (users/{uid}.paginas.caderneta no App Nelore MRA; vazio = todas)
+  {const pg=!ehAdmin&&perfil&&perfil.paginas&&perfil.paginas.caderneta;ABAS_OK=Array.isArray(pg)&&pg.length?pg:null;
+   document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('hidden',!!ABAS_OK&&!ABAS_OK.includes(b.dataset.aba)));
+   if(ABAS_OK&&!ABAS_OK.includes(aba))aba=ABAS_OK[0]}
   cfgRef.onSnapshot(d=>{pelagens=(d.exists&&d.data().pelagens)||[];marcasVd=(d.exists&&d.data().marcasVenda)||[];compradores=(d.exists&&d.data().compradores)||[];$('#dlComp').innerHTML=compradores.map(l=>`<option value="${esc(l)}">`).join('');estacoesPz=(d.exists&&d.data().estacoesPrenhez)||[];montarEstacoes();$('#dlPelagem').innerHTML=pelagens.map(l=>`<option value="${esc(l)}">`).join('')},()=>{});
   irAba(aba);
   if(ehAdmin)ajustarGeralNov26();
@@ -341,7 +345,9 @@ async function ajustarGeralNov26(){
 }
 
 /* ---------- abas e filtro de mês ---------- */
+let ABAS_OK=null;
 function irAba(a){
+  if(ABAS_OK&&!ABAS_OK.includes(a))a=ABAS_OK[0];
   aba=a;try{localStorage.setItem('app-nelore-mra-caderneta-aba',a)}catch(e){}
   document.querySelectorAll('.aba').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));
   const ehPz=a==='prenhez';$('#secPz').classList.toggle('hidden',!ehPz);$('#secGen').classList.toggle('hidden',ehPz);$('.fab').classList.toggle('hidden',ehPz);
