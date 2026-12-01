@@ -854,6 +854,13 @@ async function nsBaixarExcel(pdf){
   const el=document.createElement('a');el.href=url;el.download=`caderneta_nascimentos_${ms.length===1?ms[0]:ms[0]+'_a_'+ms[ms.length-1]}.xlsx`;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   fecharForm();
 }
+// nome do arquivo: comprador + data (dd-mm-aaaa). Vários compradores ou datas: junta ou mostra o período.
+function vdNomeArq(v){
+  const cs=[...new Set(v.map(i=>(i.comprador||'').trim()).filter(Boolean))],ds=[...new Set(v.map(i=>i.data).filter(Boolean))].sort(),f=d=>d.split('-').reverse().join('-');
+  const quem=cs.length===1?cs[0]:cs.length===2?cs.join(' e '):cs.length?'Vendas varios compradores':'Vendas';
+  const qd=!ds.length?'':ds.length===1?f(ds[0]):f(ds[0])+' a '+f(ds[ds.length-1]);
+  return (quem+(qd?' '+qd:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+}
 async function vdBaixarExcel(pdf){
   const ids=new Set([...document.querySelectorAll('.vdx-cb')].filter(c=>c.checked).map(c=>c.value));
   if(!ids.size){toast('Marque pelo menos uma venda.');return}
@@ -884,7 +891,7 @@ async function vdBaixarExcel(pdf){
   v.forEach(i=>{const k=i.comprador||'(sem comprador)';porComp[k]=(porComp[k]||0)+vdTotal(i);vdPorMarca(i).forEach(x=>{const m=x.marca||'(sem marca)';porMarca[m]=(porMarca[m]||0)+x.valor})});
   resumo('Resumo por comprador',porComp);resumo('Resumo por marca',porMarca);
   const buf=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  const el=document.createElement('a');el.href=url;el.download=`caderneta_vendas_${mes||'todos'}.xlsx`;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  const el=document.createElement('a');el.href=url;el.download=vdNomeArq(v)+'.xlsx';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   fecharForm();
 }
 /* ---------- Excel (planilha simples) ---------- */
