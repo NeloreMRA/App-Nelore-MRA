@@ -216,6 +216,7 @@ textarea.input{min-height:96px;resize:vertical}
 @media(min-width:861px){.topo .so-cel{display:none}}
 .pz-desk{display:flex}.pz-cel{display:none}@media(max-width:860px){.pz-desk{display:none!important}.pz-cel{display:flex}}
 @media print{html,body{background:#fff!important}.tabd col{width:auto!important}.tabd td.n,.tabd td.c,.vd-mc{white-space:nowrap!important}.tabd td:last-child,.tabd th:last-child{display:none}.tit-imp{display:block!important;font-size:16px;font-weight:800;margin:0 0 8px}.tabd table{min-width:0!important;width:100%!important;table-layout:auto}.tabd td{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important;padding:5px 6px!important;font-size:11.5px}.tabd th{white-space:normal!important;font-size:9.5px;padding:5px 6px!important}.vd-k{padding:5px 9px}.vd-k b{font-size:14px}.toast,.vd-nova,.topo,.barra-f,.fbtn,.fab,.offline,.busca,.abas,.so-cel,tr.rapido,.xdel,.lista,.pz-top,.pz-chips,.pz-reg .xdel{display:none!important}.pz-lista{border:0;max-width:none}.pz-sel{border:0;background:none!important;appearance:none;padding:0}.pag{display:block;padding:0}.tabd{display:block!important;max-height:none;overflow:visible;border:0}}
+.pill.vd-padrao{border-color:var(--verde,#1f5f43);font-weight:800}
 </style>
 </head>
 <body>
@@ -598,7 +599,7 @@ function vdLer(t){
 }
 function vdAddAnimal(){
   const el=$('#fAnimal');if(!el)return;const a=vdLer(el.value);if(!a){el.focus();return false}
-  if(!a.marca){toast('Falta a marca: toque num botão de marca (ou "+ Outra").');el.focus();return false}
+  if(!a.marca)a.marca='MRA';   // sem marca: entra como MRA (a maioria); outra marca = tocar no botão
   if(vdForm.some(x=>x.rgd===a.rgd)){toast(a.rgd+' já está nessa venda.');el.select();return}
   vdForm.push(a);el.value='';vdDesenharForm();el.focus();return true;
 }
@@ -607,7 +608,7 @@ function vdOutra(){const b=$('#vdOutraBox');if(!b)return;b.classList.remove('hid
 function vdOutraOk(){const i=$('#vdOutraIn');const m=String(i&&i.value||'').trim().toUpperCase();if(!m){i&&i.focus();return}
   if(!marcasVd.includes(m))marcasVd.push(m);$('#vdOutraBox').classList.add('hidden');vdDesenharForm();vdMarcaChip(m)}
 // colou várias linhas (ex.: do WhatsApp ou Excel): cada linha vira um animal
-function vdColarEv(e){const t=(e.clipboardData||window.clipboardData).getData('text')||'';const ls=t.split(/[\r\n;]+/).map(x=>x.trim()).filter(Boolean);if(ls.length<2)return;e.preventDefault();const el=e.target,sem=[];ls.forEach(l=>{el.value=l;if(!vdAddAnimal())sem.push(l)});el.value='';if(sem.length)toast(`${sem.length} linha(s) sem marca não entraram: ${sem.join(', ')}`)}
+function vdColarEv(e){const t=(e.clipboardData||window.clipboardData).getData('text')||'';const ls=t.split(/[\r\n;]+/).map(x=>x.trim()).filter(Boolean);if(ls.length<2)return;e.preventDefault();const el=e.target,sem=[];ls.forEach(l=>{el.value=l;if(!vdAddAnimal())sem.push(l)});el.value='';if(sem.length)toast(`${sem.length} linha(s) não entraram: ${sem.join(', ')}`)}
 function vdColar(el){const ls=String(el.value).split(/[\n;]+/).map(x=>x.trim()).filter(Boolean);if(ls.length<2)return;el.value='';ls.forEach(l=>{el.value=l;vdAddAnimal()})}
 function vdTrocaRgd(k,el){const v=String(el.value||'').trim().toUpperCase().replace(/\s+/g,' ');
   if(!v){toast('O RGD não pode ficar vazio.');el.value=vdForm[k].rgd;return}
@@ -621,7 +622,7 @@ function vdDesenharForm(){
   l.innerHTML=(n?vdForm.map((a,k)=>`<div class="vd-it"><span class="vd-n">${k+1}</span>${vdSoVer?`<b>${esc(a.rgd)}</b>`:`<input class="vd-rgd-in" value="${esc(a.rgd)}" autocapitalize="characters" autocomplete="off" onchange="vdTrocaRgd(${k},this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`}${vdSoVer?`<span class="vd-mk">${esc(a.marca||'—')}</span>`:`<input class="vd-mk-in" list="dlMarcas" value="${esc(a.marca||'')}" placeholder="marca" autocapitalize="characters" onchange="vdForm[${k}].marca=this.value.trim().toUpperCase();vdDesenharForm()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`}${vdSoVer?'':`<button type="button" onclick="vdTira(${k})" aria-label="Tirar">×</button>`}</div>`).join(''):'<div class="vd-vazio">Nenhum animal ainda.</div>')
     +(n?`<div class="vd-tot"><span><b>${n}</b> cabeça${n===1?'':'s'}${valor?` × ${brl(valor)} = <b>${brl(valor*n)}</b>`:''}</span>${valor?`<div class="vd-div">${vdPorMarca(base).map(x=>`<span><b>${esc(x.marca)}</b> ${x.n} cab · ${brl(x.valor)}</span>`).join('')}</div>`:''}</div>`:'');
   const dl=$('#dlMarcas');if(dl)dl.innerHTML=[...new Set([...marcasVd,'MRA','JM','CR'])].map(x=>`<option value="${esc(x)}">`).join('');
-  const mk=$('#vdMarcas');if(mk){const ls=[...new Set(['MRA','JM','CR',...marcasVd,...vdForm.map(a=>a.marca).filter(Boolean)])];mk.innerHTML=ls.map(x=>`<button type="button" class="pill" onclick="vdMarcaChip('${esc(x)}')">${esc(x)}</button>`).join('')+`<button type="button" class="pill outra" onclick="vdOutra()">+ Outra</button>`}
+  const mk=$('#vdMarcas');if(mk){const ls=[...new Set(['MRA','JM','CR',...marcasVd,...vdForm.map(a=>a.marca).filter(Boolean)])];mk.innerHTML=ls.map(x=>`<button type="button" class="pill${x==='MRA'?' vd-padrao':''}" onclick="vdMarcaChip('${esc(x)}')">${esc(x)}${x==='MRA'?' ✓':''}</button>`).join('')+`<button type="button" class="pill outra" onclick="vdOutra()">+ Outra</button>`}
 }
 function vdGuardarListas(d){const ms=[...new Set(d.animais.map(a=>a.marca).filter(Boolean))].filter(x=>!marcasVd.includes(x)),up={};
   if(ms.length)up.marcasVenda=firebase.firestore.FieldValue.arrayUnion(...ms);if(d.comprador&&!compradores.includes(d.comprador))up.compradores=firebase.firestore.FieldValue.arrayUnion(d.comprador);
@@ -640,8 +641,8 @@ function abrirForm(id,base){
     corpo=`<div class="duas"><div class="field"><label>Data da venda *</label><input id="fData" ${ro} class="input" type="date" value="${i?v('data'):hoje()}"></div>
       <div class="field"><label>Valor por cabeça (R$) *</label><input id="fValor" ${ro} class="input" inputmode="decimal" placeholder="Ex: 3.000" value="${i&&vdCab(i)?esc(String(vdCab(i)).replace('.',',')):''}" oninput="vdDesenharForm()"></div></div>
       <div class="field"><label>Comprador</label><input id="fComp" ${ro} class="input" list="dlComp" value="${v('comprador')}" placeholder="(se quiser)"></div>
-      <div class="field"><label>Animais — digite o <b>RGD</b> e toque na <b>marca</b> (ou digite RGD - Marca e Enter)</label>
-        ${so?'':`<input id="fAnimal" class="input" placeholder="Ex: MRA 11000 - MRA" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();vdAddAnimal()}" onpaste="vdColarEv(event)">
+      <div class="field"><label>Animais — digite o <b>RGD</b> e Enter (entra como <b>MRA</b>). Outra marca: toque no botão.</label>
+        ${so?'':`<input id="fAnimal" class="input" placeholder="Ex: MRA 11000" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();vdAddAnimal()}" onpaste="vdColarEv(event)">
         <div class="vd-marcas" id="vdMarcas"></div>
         <div class="vd-outra hidden" id="vdOutraBox"><input id="vdOutraIn" class="input" placeholder="Nome da marca" autocapitalize="characters" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();vdOutraOk()}"><button type="button" class="btn btn-primary" onclick="vdOutraOk()">OK</button></div>`}
         <div class="vd-lista" id="vdLista"></div></div>
