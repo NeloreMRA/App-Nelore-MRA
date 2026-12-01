@@ -258,6 +258,10 @@ textarea.input{min-height:96px;resize:vertical}
 .cp-lr{margin-top:12px;font-size:14px;color:var(--suave)}.cp-lr b{color:#17211c}.cp-lr .dn{color:#b8483a}
 @media(max-width:860px){.cp-cfg{grid-template-columns:1fr 1fr}.cp-cfg .campo:nth-child(2),.cp-cfg .campo:nth-child(4){grid-column:1/-1}.cp-corpo{padding:10px}.cp-bar .input{max-width:none;flex:1 1 100%}
   .cp-t th,.cp-t td{padding:5px 5px}.cp-antc{display:none}.cp-t .cp-piq{width:40px}.cp-t .cp-peso{width:76px}.cp-lg{grid-template-columns:1fr 1fr}.cp-lg .campo:first-child{grid-column:1/-1}}
+.cf-plan td.cf-tdc{position:relative;padding:0;border-right:1px solid #eef1ee}.cf-cel{width:100%;min-width:70px;border:0;background:transparent;padding:7px 10px;font:inherit;outline:none}.cf-cel:focus{background:#fff;box-shadow:inset 0 0 0 2px #1f6a49}
+.cf-plan td.cf-tdc:focus-within .cf-alca{display:block}.cf-alca{display:none;position:absolute;right:-4px;bottom:-4px;width:10px;height:10px;background:#1f6a49;border:2px solid #fff;cursor:ns-resize;z-index:3;touch-action:none}
+.cf-plan td.cf-sel{background:#e3f1e8!important;box-shadow:inset 0 0 0 1px #1f6a49}.cf-plan tbody tr{cursor:default}.cf-x{border:0;background:none;cursor:pointer;font-size:15px;opacity:.6}.cf-x:hover{opacity:1}
+@media(max-width:860px){.cf-alca{width:16px;height:16px;right:-6px;bottom:-6px}}
 </style>
 </head>
 <body>
@@ -1068,7 +1072,7 @@ function ouvirConf(){
   if(pararConf)pararConf();
   $('#cfCorpo').innerHTML='<div class="vazio">Carregando...</div>';
   pararConf=col.where('aba','==','conf').onSnapshot({includeMetadataChanges:true},snap=>{
-    conf=snap.docs.map(d=>({id:d.id,...d.data(),_pend:d.metadata.hasPendingWrites}));desenharConf();
+    conf=snap.docs.map(d=>({id:d.id,...d.data(),_pend:d.metadata.hasPendingWrites}));const a=document.activeElement;if(cfArr||Date.now()-cfSegura<350||(a&&a.classList&&a.classList.contains('cf-cel'))){cfPend=true;return}desenharConf();
   },e=>{$('#cfCorpo').innerHTML=`<div class="vazio">Não consegui carregar.<br><small>${esc(e.message)}</small></div>`});
 }
 // histórico por animal (e por lote) + dias/GMD de cada pesagem
@@ -1156,12 +1160,40 @@ function cfResumoLote(){
      ${linhas.map(x=>`<tr style="cursor:default"><td class="l"><b>${esc(cfPiqTxt(x.piq))}</b></td>${x.rs.map((r,i)=>(i?`<td class="g${r&&r._gmd<0?' dn':''}">${r?cfG(r._gmd):''}</td>`:'')+`<td ${r?`onclick="cfEditar('${r.id}')" style="cursor:pointer"`:''}>${r?`<b>${cfP(r.peso)}</b><br><small class="cf-obs">${r.qtd?r.qtd+' cab.':''}</small>`:''}</td>`).join('')}${n>1?`<td>${x.ganho!=null?(x.ganho>=0?'+':'')+cfP(x.ganho):''}</td><td><b>${cfG(x.tot)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>
      <div class="cf-leg">Peso médio do lote em cada pesagem. Toque no peso para corrigir.</div>`;
 }
+// LANÇAMENTOS = planilha: edita direto na célula (salva ao sair), Enter desce, e dá pra ARRASTAR o quadradinho verde pra copiar o valor pras linhas de baixo/cima
+let cfLanIds=[],cfPend=false,cfArr=null,cfSegura=0;
 function cfLancamentos(){
   cfIndex();cfLotes();
   const ls=conf.filter(r=>cfN(r.cat)===confCat&&(!confPiq||String(r.piquete||'')===confPiq)).sort((a,b)=>b.data.localeCompare(a.data)||cfN(a.rgd).localeCompare(cfN(b.rgd),'pt-BR',{numeric:true}));
-  $('#cfCorpo').innerHTML=`<div class="cf-tw"><table class="cf-t"><thead><tr><th class="l">Data</th><th class="l">Piquete</th><th class="l">RGD / brinco</th><th class="l">Sexo</th><th>Peso (kg)</th><th class="g">GMD</th><th class="l">Observação</th><th class="l">Por</th></tr></thead><tbody>
-    ${ls.map(r=>`<tr onclick="cfEditar('${r.id}')"><td class="l">${fmtData(r.data)}</td><td class="l">${esc(cfLote(r)?cfPiqTxt(r.piquete):r.piquete||'')}</td><td class="l">${cfLote(r)?`<i>Lote · ${esc(r.qtd||'?')} cab.</i>`:`<b>${esc(r.rgd||'')}</b>`}</td><td class="l"><span class="sexo ${esc(r.sexo||'')}">${esc(r.sexo||'')}</span></td><td>${cfP(r.peso)}${cfLote(r)?' <small class="cf-obs">média</small>':''}</td><td class="g">${cfG(r._gmd)}</td><td class="l">${esc(r.obs||'')}</td><td class="l por">${r._pend?'<span class="pend">⏳</span>':esc(r.criadoPorNome||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="vazio">Nenhum lançamento.</td></tr>'}</tbody></table></div>`;
+  cfLanIds=ls.map(r=>r.id);
+  const cel=(r,i,f,v,extra='')=>podeEditar(r)?`<td class="cf-tdc"><input class="cf-cel" data-i="${i}" data-f="${f}" value="${esc(v)}" ${extra} onchange="cfCelSalva(this)" onkeydown="cfCelTecla(event,this)" onblur="cfCelSaiu()"><i class="cf-alca" onpointerdown="cfArrIni(event,this)"></i></td>`:`<td class="l">${esc(v)}</td>`;
+  $('#cfCorpo').innerHTML=`<div class="cf-tw"><table class="cf-t cf-plan"><thead><tr><th class="l">Data</th><th class="l">Piquete</th><th class="l">RGD / brinco</th><th class="l">Sexo</th><th>Peso (kg)</th><th class="g">GMD</th><th class="l">Observação</th><th class="l">Por</th><th></th></tr></thead><tbody>
+    ${ls.map((r,i)=>`<tr data-i="${i}">${cel(r,i,'data',r.data||'','type="date"')}${cel(r,i,'piquete',r.piquete||'',cfLote(r)?'placeholder="Todos"':'')}${cfLote(r)?`<td class="l"><i>Lote · ${esc(r.qtd||'?')} cab.</i></td>`:cel(r,i,'rgd',r.rgd||'','autocapitalize="characters"')}${cfLote(r)?'<td></td>':cel(r,i,'sexo',r.sexo||'','maxlength="1" autocapitalize="characters" style="width:44px"')}${cel(r,i,'peso',r.peso!=null?String(r.peso).replace('.',','):'','inputmode="decimal" style="text-align:right;width:84px"')}<td class="g${r._gmd<0?' dn':''}">${cfG(r._gmd)}</td>${cel(r,i,'obs',r.obs||'')}<td class="l por">${r._pend?'<span class="pend">⏳</span>':esc(r.criadoPorNome||'')}</td><td>${podeEditar(r)?`<button class="cf-x" title="Excluir" onclick="cfExcluir('${r.id}')">🗑</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="vazio">Nenhum lançamento.</td></tr>'}</tbody></table></div>
+    <div class="cf-leg">Clique na célula e digite (Enter desce). Para copiar um valor pras outras linhas, arraste o quadradinho verde do canto da célula.</div>`;
 }
+const cfValCampo=(f,v)=>{v=String(v??'').trim();if(f==='peso'){const n=numBR(v);return n==null?undefined:n}if(f==='rgd'||f==='sexo')return cfN(v);if(f==='data')return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;return v};
+function cfGravaCampo(id,f,v){const x=cfValCampo(f,v);if(x===undefined)return toast(f==='peso'?'Peso inválido.':'Data inválida.'),false;
+  const up={[f]:x,alteradoEm:firebase.firestore.FieldValue.serverTimestamp(),alteradoPor:meuNome};if(f==='data')up.mes=x.slice(0,7);
+  cfSegura=Date.now();setTimeout(cfCelSaiu,400);col.doc(id).update(up).catch(e=>toast('Não salvou: '+e.message));return true}
+function cfCelSalva(el){const id=cfLanIds[+el.dataset.i];if(id)cfGravaCampo(id,el.dataset.f,el.value)}
+function cfCelTecla(e,el){if(e.key!=='Enter')return;e.preventDefault();const n=document.querySelector(`.cf-cel[data-f="${el.dataset.f}"][data-i="${+el.dataset.i+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select&&n.select()}else el.blur()}
+// enquanto você edita a planilha, ela não se redesenha (senão perde o cursor); redesenha ao sair dela
+function cfCelSaiu(){setTimeout(()=>{const a=document.activeElement;if(cfPend&&!(a&&a.classList.contains('cf-cel'))&&!cfArr&&Date.now()-cfSegura>=350){cfPend=false;desenharConf()}},80)}
+function cfArrIni(e,alca){
+  e.preventDefault();const inp=alca.previousElementSibling;if(!inp)return;
+  if(inp.value!==inp.defaultValue)cfCelSalva(inp);
+  cfArr={f:inp.dataset.f,de:+inp.dataset.i,ate:+inp.dataset.i,v:inp.value};
+  try{alca.setPointerCapture(e.pointerId)}catch(_){}
+  alca.onpointermove=ev=>{const t=document.elementFromPoint(ev.clientX,ev.clientY),tr=t&&t.closest('.cf-plan tbody tr');if(!tr||tr.dataset.i==null)return;cfArr.ate=+tr.dataset.i;cfArrMarca();
+    const tw=$('.cf-tw');if(tw){const r=tw.getBoundingClientRect();if(ev.clientY>r.bottom-30)tw.scrollTop+=12;else if(ev.clientY<r.top+40)tw.scrollTop-=12}};
+  alca.onpointerup=alca.onpointercancel=()=>{alca.onpointermove=alca.onpointerup=alca.onpointercancel=null;const a=cfArr;cfArr=null;cfArrMarca(true);
+    const [i0,i1]=[Math.min(a.de,a.ate),Math.max(a.de,a.ate)];let n=0;
+    for(let i=i0;i<=i1;i++){if(i===a.de)continue;const el=document.querySelector(`.cf-cel[data-f="${a.f}"][data-i="${i}"]`);if(!el)continue;el.value=a.v;if(cfGravaCampo(cfLanIds[i],a.f,a.v))n++}
+    if(n)toast(`Copiado para ${n} linha(s).`);cfPend=true;cfCelSaiu()};
+  cfArrMarca();
+}
+function cfArrMarca(limpa){document.querySelectorAll('.cf-plan td.cf-sel').forEach(td=>td.classList.remove('cf-sel'));if(limpa||!cfArr)return;
+  const [i0,i1]=[Math.min(cfArr.de,cfArr.ate),Math.max(cfArr.de,cfArr.ate)];for(let i=i0;i<=i1;i++){const el=document.querySelector(`.cf-cel[data-f="${cfArr.f}"][data-i="${i}"]`);if(el)el.parentElement.classList.add('cf-sel')}}
 // toque no animal: abre direto pra ajustar (1 pesagem = formulário; várias = histórico com peso editável na linha e o GMD entre as pesagens)
 function cfAnimal(k){
   const a=(cfIndex()[k]||[]);if(a.length===1)return cfEditar(a[0].id);
