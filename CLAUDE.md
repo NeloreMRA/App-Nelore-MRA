@@ -166,3 +166,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Confinamento: tabela do resumo/lançamentos com largura do conteúdo (cresce a cada pesagem), não estica na tela toda.
 - Confinamento + Pesagem: rótulo 'Data da pesagem'; 'Anterior' = última pesagem ANTES da data escolhida (peso em negrito + 'dd/mm · N dias'); se a data já tem pesagem, puxa os pesos e avisa que é AJUSTE (salvar atualiza).
 - Confinamento: topo compacto (filtro, botões, 4 números e aviso menores) pra tabela subir. Tocar no animal: 1 pesagem abre direto o formulário; várias = histórico com peso e piquete editáveis na linha (salva ao sair do campo) + ✏️.
+- Confinamento: histórico do animal = Data, Piquete, Peso editáveis + faixa amarela entre as pesagens só com 'GMD x kg/dia' (vermelho se negativo); sem coluna Dias; categoria escondida no celular.
