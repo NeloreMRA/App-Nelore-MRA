@@ -118,7 +118,8 @@ const APPS=[
    telas:[['dashboard','Dashboard'],['animals','Matrizes'],['iatf','IATF'],['stock','Estoque - Sêmen'],['acasal','Acasalamentos'],['fiv','FIV'],['embrioes','Embriões'],['deleted','Exclusões'],['settings','Configurações']]},
   {id:'custos',nome:'Agricultura',desc:'Custos da safra e controle de diesel.',ico:'🚜',cor:'#b39a3b',fundo:'#f8f3df',interno:'custos/index.html',
    telas:[['dashboard','Dashboard'],['colheita','Colheita'],['adiantamentos','Adiantamentos'],['vendas','Silos e Vendas'],['venenos','Venenos'],['cadastros','Cadastros'],['safras','Safra'],['diesel-controle','Controle Diesel'],['diesel-estoque','Estoque Diesel'],['diesel-resumo','Resumo Diesel']]},
-  {id:'caderneta',nome:'Caderneta',desc:'Nascimentos e lançamentos do dia a dia. Funciona sem internet.',ico:'📒',cor:'#7a52c7',fundo:'#efe8ff',interno:'caderneta/index.html'},
+  {id:'caderneta',nome:'Caderneta',desc:'Nascimentos e lançamentos do dia a dia. Funciona sem internet.',ico:'📒',cor:'#7a52c7',fundo:'#efe8ff',interno:'caderneta/index.html',
+   telas:[['nasc','Nascimentos'],['geral','Lançamento Geral'],['prenhez','Prenha/Vazia'],['vendas','Vendas']]},
   {id:'estoque',nome:'Estoque Gado',desc:'Estoque do rebanho por mês, com dashboard.',ico:'🐂',cor:'#1b9e8f',fundo:'#e3f4f4',interno:'estoque/index.html'},
   {id:'contabil',nome:'Contábil MRA',desc:'Balancete e contas da fazenda.',ico:'📊',cor:'#2a78d6',fundo:'#e7f0ff',interno:'contabil/index.html',manut:true,
    telas:[['upload','Upload de arquivo'],['cadastro','Cadastro de grupos'],['dre','Movimentações (DRE)'],['busca','Busca'],['sem-centro','Sem centro']]},
@@ -214,7 +215,7 @@ async function telaConfig(){
     ${usuarios.map(u=>`<tr><td><strong>${esc(u.nome||'')}</strong></td><td>${esc(u.usuario||emailParaUsuario(u.email))}</td>
       ${APPS.map(a=>`<td class="c"><input type="checkbox" ${u.apps&&u.apps[a.id]?'checked':''} onchange="mudarPermissao('${u.uid}','${a.id}',this.checked)"></td>`).join('')}
       <td class="c"><span class="pill ${u.ativo===false?'off':'on'}">${u.ativo===false?'Bloqueado':'Ativo'}</span></td>
-      <td style="white-space:nowrap"><button class="mini" onclick="abrirTelas('${u.uid}')">Telas</button> <button class="mini" onclick="mudarAtivo('${u.uid}',${u.ativo===false})">${u.ativo===false?'Desbloquear':'Bloquear'}</button> <button class="mini" style="color:#a33627;border-color:#e7bbb5" onclick="excluirUsuario('${u.uid}')">Excluir</button></td></tr>`).join('')}
+      <td style="white-space:nowrap"><button class="mini" onclick="abrirTelas('${u.uid}')">Acessos</button> <button class="mini" onclick="mudarAtivo('${u.uid}',${u.ativo===false})">${u.ativo===false?'Desbloquear':'Bloquear'}</button> <button class="mini" style="color:#a33627;border-color:#e7bbb5" onclick="excluirUsuario('${u.uid}')">Excluir</button></td></tr>`).join('')}
     </tbody></table></div>`:'<div class="vazio">Nenhum usuário criado ainda.</div>'}
   </div>
   <div class="card"><h3>Espaço no Firebase</h3><div id="uso"><div class="vazio" style="padding:10px">Carregando...</div></div></div>`;
@@ -271,29 +272,32 @@ async function excluirUsuario(uid){
   if(!confirm(`Excluir o usuário "${u.usuario}" (${u.nome})?\n\nEle perde todo o acesso na hora.`))return;
   try{await fs.collection('users').doc(uid).delete();fs.collection('logins').doc(u.usuario||emailParaUsuario(u.email)).delete().catch(()=>{});toast('Usuário excluído.');telaConfig()}catch(e){toast('Não excluiu: '+e.message)}
 } window.excluirUsuario=excluirUsuario;
-/* Telas que o usuário vê dentro de cada app (vazio = todas) */
+/* Acessos do usuário: marca SÓ o que ele pode ver (nada marcado = sem acesso ao app).
+   Grava apps[app]=true/false e paginas[app]=telas marcadas ([] = todas, como os apps já entendem). */
+function telasDoUsuario(u,a){if(!(u.apps&&u.apps[a.id]))return [];const sel=(u.paginas&&u.paginas[a.id])||[];return a.telas?(sel.length?sel:a.telas.map(t=>t[0])):['_app']}
 function abrirTelas(uid){
   const u=usuarios.find(x=>x.uid===uid);if(!u)return;
-  const comTelas=APPS.filter(a=>a.telas);
   const m=document.createElement('div');m.id='modalTelas';
   m.style.cssText='position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:40';
-  m.innerHTML=`<div class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto;margin:0">
-    <h3>Telas de ${esc(u.nome||u.usuario)}</h3>
-    ${comTelas.map(a=>{const sel=(u.paginas&&u.paginas[a.id])||[];const todas=!sel.length;return `<div style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:8px">${esc(a.nome)}${u.apps&&u.apps[a.id]?'':' <span class="pill off">sem acesso ao app</span>'}</div>
-      <label class="check" style="margin-bottom:8px;display:inline-flex"><input type="checkbox" class="tl-todas" data-app="${a.id}" ${todas?'checked':''} onchange="$$('.tl[data-app=${a.id}]').forEach(c=>{c.checked=this.checked})"> Todas as telas</label>
-      <div class="checks">${a.telas.map(([k,l])=>`<label class="check"><input type="checkbox" class="tl" data-app="${a.id}" value="${k}" ${todas||sel.includes(k)?'checked':''} onchange="const t=$('.tl-todas[data-app=${a.id}]');t.checked=$$('.tl[data-app=${a.id}]').every(c=>c.checked)"> ${esc(l)}</label>`).join('')}</div></div>`}).join('')}
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-ghost" onclick="document.getElementById('modalTelas').remove()">Cancelar</button><button class="btn btn-primary" onclick="salvarTelas('${uid}')">Salvar</button></div>
+  m.innerHTML=`<div class="card" style="width:min(620px,100%);max-height:90vh;overflow:auto;margin:0">
+    <h3>O que ${esc(u.nome||u.usuario)} pode acessar</h3>
+    ${APPS.map(a=>{const tem=telasDoUsuario(u,a);const ops=a.telas||[['_app','Entrar no app']];return `<div style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:6px;display:flex;gap:10px;align-items:center">${a.ico} ${esc(a.nome)}${a.telas?` <a href="#" style="font-weight:600;font-size:13px;color:#1f6a49" onclick="marcarTodas('${a.id}');return false">marcar / desmarcar todas</a>`:''}</div>
+      <div class="checks">${ops.map(([k,l])=>`<label class="check"><input type="checkbox" class="tl" data-app="${a.id}" value="${k}" ${tem.includes(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div></div>`}).join('')}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-ghost" onclick="fecharTelas()">Cancelar</button><button class="btn btn-primary" onclick="salvarTelas('${uid}')">Salvar</button></div>
   </div>`;
   document.body.appendChild(m);
 } window.abrirTelas=abrirTelas;
+function fecharTelas(){const m=document.getElementById('modalTelas');if(m)m.parentNode.removeChild(m)} window.fecharTelas=fecharTelas;
+function marcarTodas(app){const cs=$$(`.tl[data-app=${app}]`);const l=!cs.every(c=>c.checked);cs.forEach(c=>c.checked=l)} window.marcarTodas=marcarTodas;
 async function salvarTelas(uid){
-  const pag={};
-  for(const a of APPS.filter(a=>a.telas)){
+  const u=usuarios.find(x=>x.uid===uid);if(!u)return;
+  const apps={...(u.apps||{})},pag={...(u.paginas||{})};
+  for(const a of APPS){
     const marcadas=$$(`.tl[data-app=${a.id}]`).filter(c=>c.checked).map(c=>c.value);
-    if(!marcadas.length)return toast(`Marque pelo menos uma tela em ${a.nome}.`);
-    pag[a.id]=marcadas.length===a.telas.length?[]:marcadas;
+    apps[a.id]=marcadas.length>0;
+    if(a.telas)pag[a.id]=marcadas.length===a.telas.length?[]:marcadas;
   }
-  try{await fs.collection('users').doc(uid).update({paginas:pag});document.getElementById('modalTelas').remove();toast('Telas salvas.');telaConfig()}catch(e){toast('Não salvou: '+e.message)}
+  try{await fs.collection('users').doc(uid).update({apps,paginas:pag});fecharTelas();toast('Acessos salvos.');telaConfig()}catch(e){toast('Não salvou: '+e.message)}
 } window.salvarTelas=salvarTelas;
 </script>
 <script>
