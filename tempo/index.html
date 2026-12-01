@@ -167,7 +167,11 @@ const addDias=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTC
 const CUR='temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m,uv_index,visibility';
 const HOR='temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,vapour_pressure_deficit,et0_fao_evapotranspiration,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm,cape,is_day';
 const DIA='weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,et0_fao_evapotranspiration,relative_humidity_2m_max,relative_humidity_2m_min,uv_index_max,sunrise,sunset';
-async function pega(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function pega(url,vez=1){
+  try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status===429?'o serviço do tempo pediu pra esperar (muitas consultas)':'o serviço do tempo respondeu erro '+r.status);return await r.json()}
+  catch(e){if(vez<2){await new Promise(ok=>setTimeout(ok,2500));return pega(url,vez+1)}throw e}
+}
+const motivo=e=>!navigator.onLine?'o aparelho está sem internet':/fetch|load|network|rede/i.test(String(e&&e.message))?'não consegui falar com o serviço do tempo (open-meteo.com) — pode ser bloqueio do navegador ou da rede':String(e&&e.message||e);
 async function buscarFaz(f){
   const base=`latitude=${f.lat}&longitude=${f.lon}&timezone=${encodeURIComponent(TZ)}&wind_speed_unit=kmh`;
   const hoje=HOJE(),ini=safraIni(hoje),fimArq=addDias(hoje,-8);
@@ -185,11 +189,12 @@ async function carregar(forcar){
   if(!forcar){try{const c=JSON.parse(localStorage.getItem(kc)||'null');if(c&&c.paraiso&&c.itaguassu){dados=c;desenhar();if(Date.now()-c.paraiso.em<15*60e3)return}}catch(e){}}
   $('#btnAtu').disabled=true;$('#btnAtu').textContent='⏳ Atualizando';
   try{
-    const r=await Promise.all(FAZ.map(buscarFaz));
-    dados={};FAZ.forEach((f,k)=>dados[f.id]=r[k]);
+    const r=await Promise.allSettled(FAZ.map(buscarFaz)),ok=r.filter(x=>x.status==='fulfilled');
+    if(!ok.length)throw r[0].reason;
+    const novo={...dados};FAZ.forEach((f,k)=>{if(r[k].status==='fulfilled')novo[f.id]=r[k].value});dados=novo;
     try{localStorage.setItem(kc,JSON.stringify(dados))}catch(e){}
     desenhar();if(forcar)toast('Previsão atualizada.');
-  }catch(e){console.error(e);if(!dados.paraiso)$('#conteudo').innerHTML=`<div class="vazio">Não consegui buscar a previsão.<br><small>Confira a internet e toque em 🔄 Atualizar.</small></div>`;else toast('Sem internet: mostrando a última previsão.')}
+  }catch(e){console.error(e);if(!FAZ.some(x=>dados[x.id]))$('#conteudo').innerHTML=`<div class="vazio">Não consegui buscar a previsão: ${esc(motivo(e))}.<br><br>Toque em 🔄 Atualizar pra tentar de novo.</div>`;else toast('Não atualizou ('+motivo(e)+'). Mostrando a última previsão.')}
   $('#btnAtu').disabled=false;$('#btnAtu').textContent='🔄 Atualizar';
 }
 setInterval(()=>{if(document.visibilityState==='visible'&&dados.paraiso&&Date.now()-dados.paraiso.em>30*60e3)carregar(true)},60e3);
@@ -240,7 +245,7 @@ const ESCALA=`<div class="escala"><div style="background:var(--c1);color:#123">F
 /* ---------- tela ---------- */
 function escolher(id){fazAtual=id;try{localStorage.setItem('app-nelore-mra-tempo-faz',id)}catch(e){}desenhar();window.scrollTo({top:0,behavior:'smooth'})}
 function desenhar(){
-  if(!dados.paraiso)return;
+  if(!dados[fazAtual]){const o=FAZ.find(x=>dados[x.id]);if(!o)return;fazAtual=o.id}
   const atu=dados[fazAtual].em,min=Math.round((Date.now()-atu)/60e3);
   $('#quando').textContent=min<1?'atualizado agora':min<60?`atualizado há ${min} min`:`atualizado ${new Date(atu).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
   // em cima: só os botões das fazendas (o "Agora" grande vem logo abaixo, sem repetir informação)
