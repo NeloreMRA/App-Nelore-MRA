@@ -1059,7 +1059,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').cat
      Dias/GMD = comparando com a pesagem anterior do MESMO animal (vale se trocou de piquete/categoria).
    • sem número (lote): {aba:'conf', tipo:'lote', data, mes, cat, piquete ('' = todos os piquetes), qtd, peso (médio)}
      GMD médio = comparando com a pesagem anterior do mesmo lote (categoria + piquete). */
-let conf=[],pararConf=null,confVis='res',confPiq='',cfSort={c:'tot',d:-1},cfFil={},cfMenuAberto=null;
+let conf=[],pararConf=null,confVis='res',confPiq='',cfSortL={c:'',d:1},cfSort={c:'tot',d:-1},cfFil={},cfMenuAberto=null;
 let confCat=(()=>{try{return localStorage.getItem('app-nelore-mra-caderneta-confcat')||''}catch(e){return ''}})();
 const cfN=s=>String(s||'').trim().toUpperCase().replace(/\s+/g,' ');
 const cfDias=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
@@ -1101,21 +1101,21 @@ function desenharConf(){
 function trocaConf(v){confCat=v;confPiq='';cfFil={};try{localStorage.setItem('app-nelore-mra-caderneta-confcat',v)}catch(e){}desenharConf()}
 const k4=(l,v,c)=>`<div class="cf-k" style="--c:${c}"><span>${l}</span><b>${v}</b></div>`;
 // ---- cabeçalho igual Excel: toca no título → ordenar / filtrar ----
-function cfTh(c,txt,cls='',filtra){const on=cfSort.c===c,f=cfFil[c]&&cfFil[c].size;return `<th class="${cls} cf-th${on||f?' on':''}" onclick="cfMenu(event,'${c}',${filtra?1:0})">${txt} <span>${on?(cfSort.d<0?'▼':'▲'):f?'⧩':'▾'}</span></th>`}
+function cfTh(c,txt,cls='',filtra){const S=c.startsWith('l_')?cfSortL:cfSort,on=S.c===c,f=cfFil[c]&&cfFil[c].size;return `<th class="${cls} cf-th${on||f?' on':''}" onclick="cfMenu(event,'${c}',${filtra?1:0})">${txt} <span>${on?(S.d<0?'▼':'▲'):f?'⧩':'▾'}</span></th>`}
 let cfValsMenu={};
 function cfMenu(ev,c,filtra){
   ev.stopPropagation();const old=$('.cf-menu');if(old){old.remove();if(cfMenuAberto===c){cfMenuAberto=null;return}}
   cfMenuAberto=c;const m=document.createElement('div');m.className='cf-menu';m.onclick=e=>e.stopPropagation();
   const vs=filtra?(cfValsMenu[c]||[]):[],sel=cfFil[c];
   m.innerHTML=`<button onclick="cfOrdena('${c}',-1)">↓ Maior para menor</button><button onclick="cfOrdena('${c}',1)">↑ Menor para maior</button>`
-    +(vs.length?`<hr>${vs.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${!sel||sel.has(v)?'checked':''} onchange="cfFiltra('${c}')"> ${esc(v||'(vazio)')}</label>`).join('')}<button onclick="cfFil['${c}']=null;cfFecharMenu();desenharConf()">Mostrar todos</button>`:'');
+    +(vs.length?`<hr>${vs.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${!sel||sel.has(v)?'checked':''} onchange="cfFiltra('${c}')"> ${esc((c==='l_data'?fmtData(v):v)||'(vazio)')}</label>`).join('')}<button onclick="cfFil['${c}']=null;cfFecharMenu();desenharConf()">Mostrar todos</button>`:'');
   document.body.appendChild(m);const r=ev.currentTarget.getBoundingClientRect();
   m.style.top=(r.bottom+window.scrollY+4)+'px';m.style.left=Math.max(8,Math.min(r.left+window.scrollX,window.scrollX+innerWidth-m.offsetWidth-8))+'px';
   setTimeout(()=>document.addEventListener('click',cfFecharMenu,{once:true}),0);
 }
 function cfFecharMenu(){const m=$('.cf-menu');if(m)m.remove();cfMenuAberto=null}
-function cfOrdena(c,d){cfSort={c,d};cfFecharMenu();desenharConf()}
-function cfFiltra(c){const cs=[...document.querySelectorAll('.cf-menu input')],on=cs.filter(x=>x.checked).map(x=>x.value);cfFil[c]=on.length===cs.length?null:new Set(on);desenharConf();const m=$('.cf-menu');if(m)m.remove();cfMenuAberto=null}
+function cfOrdena(c,d){if(c.startsWith('l_'))cfSortL={c,d};else cfSort={c,d};cfFecharMenu();desenharConf()}
+function cfFiltra(c){const cs=[...document.querySelectorAll('.cf-menu input')],on=cs.filter(x=>x.checked).map(x=>x.value);cfFil[c]=on.length===cs.length?null:new Set(on);desenharConf()}  // menu fica aberto pra marcar/desmarcar vários
 const cfCmp=(a,b)=>{if(a==null||a==='')return 1;if(b==null||b==='')return -1;return typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'pt-BR',{numeric:true})};
 // ---- RESUMO por animal ----
 function cfResumoAnimal(){
@@ -1164,10 +1164,15 @@ function cfResumoLote(){
 let cfLanIds=[],cfPend=false,cfArr=null,cfSegura=0;
 function cfLancamentos(){
   cfIndex();cfLotes();
-  const ls=conf.filter(r=>cfN(r.cat)===confCat&&(!confPiq||String(r.piquete||'')===confPiq)).sort((a,b)=>b.data.localeCompare(a.data)||cfN(a.rgd).localeCompare(cfN(b.rgd),'pt-BR',{numeric:true}));
+  const base=conf.filter(r=>cfN(r.cat)===confCat&&(!confPiq||String(r.piquete||'')===confPiq));
+  const vL={l_data:r=>r.data||'',l_piq:r=>cfLote(r)?cfPiqTxt(r.piquete):String(r.piquete||''),l_rgd:r=>cfLote(r)?'LOTE':cfN(r.rgd),l_sx:r=>r.sexo||'',l_peso:r=>r.peso,l_gmd:r=>r._gmd,l_obs:r=>r.obs||'',l_por:r=>r.criadoPorNome||''};
+  const uniq=f=>[...new Set(base.map(vL[f]).map(String))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+  cfValsMenu={l_data:uniq('l_data'),l_piq:uniq('l_piq'),l_sx:uniq('l_sx'),l_obs:uniq('l_obs'),l_por:uniq('l_por')};
+  let ls=base.filter(r=>Object.keys(cfValsMenu).every(f=>!cfFil[f]||cfFil[f].has(String(vL[f](r)))));
+  ls.sort((a,b)=>{if(cfSortL.c){const va=vL[cfSortL.c](a),vb=vL[cfSortL.c](b);if(va==null||va==='')return 1;if(vb==null||vb==='')return -1;const c=cfCmp(va,vb)*cfSortL.d;if(c)return c}return b.data.localeCompare(a.data)||cfN(a.rgd).localeCompare(cfN(b.rgd),'pt-BR',{numeric:true})});
   cfLanIds=ls.map(r=>r.id);
   const cel=(r,i,f,v,extra='')=>podeEditar(r)?`<td class="cf-tdc"><input class="cf-cel" data-i="${i}" data-f="${f}" value="${esc(v)}" ${extra} onchange="cfCelSalva(this)" onkeydown="cfCelTecla(event,this)" onblur="cfCelSaiu()"><i class="cf-alca" onpointerdown="cfArrIni(event,this)"></i></td>`:`<td class="l">${esc(v)}</td>`;
-  $('#cfCorpo').innerHTML=`<div class="cf-tw"><table class="cf-t cf-plan"><thead><tr><th class="l">Data</th><th class="l">Piquete</th><th class="l">RGD / brinco</th><th class="l">Sexo</th><th>Peso (kg)</th><th class="g">GMD</th><th class="l">Observação</th><th class="l">Por</th><th></th></tr></thead><tbody>
+  $('#cfCorpo').innerHTML=`<div class="cf-tw"><table class="cf-t cf-plan"><thead><tr>${cfTh('l_data','Data','l',1)}${cfTh('l_piq','Piquete','l',1)}${cfTh('l_rgd','RGD / brinco','l')}${cfTh('l_sx','Sexo','l',1)}${cfTh('l_peso','Peso (kg)')}${cfTh('l_gmd','GMD','g')}${cfTh('l_obs','Observação','l',1)}${cfTh('l_por','Por','l',1)}<th></th></tr></thead><tbody>
     ${ls.map((r,i)=>`<tr data-i="${i}">${cel(r,i,'data',r.data||'','type="date"')}${cel(r,i,'piquete',r.piquete||'',cfLote(r)?'placeholder="Todos"':'')}${cfLote(r)?`<td class="l"><i>Lote · ${esc(r.qtd||'?')} cab.</i></td>`:cel(r,i,'rgd',r.rgd||'','autocapitalize="characters"')}${cfLote(r)?'<td></td>':cel(r,i,'sexo',r.sexo||'','maxlength="1" autocapitalize="characters" style="width:44px"')}${cel(r,i,'peso',r.peso!=null?String(r.peso).replace('.',','):'','inputmode="decimal" style="text-align:right;width:84px"')}<td class="g${r._gmd<0?' dn':''}">${cfG(r._gmd)}</td>${cel(r,i,'obs',r.obs||'')}<td class="l por">${r._pend?'<span class="pend">⏳</span>':esc(r.criadoPorNome||'')}</td><td>${podeEditar(r)?`<button class="cf-x" title="Excluir" onclick="cfExcluir('${r.id}')">🗑</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="vazio">Nenhum lançamento.</td></tr>'}</tbody></table></div>
     <div class="cf-leg">Clique na célula e digite (Enter desce). Para copiar um valor pras outras linhas, arraste o quadradinho verde do canto da célula.</div>`;
 }
