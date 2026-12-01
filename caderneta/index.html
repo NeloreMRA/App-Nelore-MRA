@@ -235,10 +235,10 @@ textarea.input{min-height:96px;resize:vertical}
 .cp-h,.cp-l{display:grid;grid-template-columns:1.4fr 56px 1fr 92px 56px;gap:8px;align-items:center;padding:7px 10px}.cp-h{background:#f6f8f6;font-size:11px;font-weight:800;color:var(--suave);text-transform:uppercase}
 .cp-l{border-top:1px solid #eef1ee}.cp-piq{border:1px solid #d7ded9;border-radius:8px;padding:6px;text-align:center;font-size:15px;width:100%}.cp-ant{font-size:14px;line-height:1.2}.cp-ant small{display:block;color:var(--suave);font-size:11.5px;font-weight:600}
 .cp-peso{border:1.5px solid #d7ded9;border-radius:9px;padding:8px;text-align:right;font-weight:800;font-size:16px;width:100%}.cp-peso:focus{border-color:#1f6a49;outline:none;box-shadow:0 0 0 3px #1f6a4922}.cp-g{text-align:right;font-weight:800;color:#8a5a00}
-.cp-add{display:flex;gap:6px;padding:10px;border-top:1px dashed #d7ded9;background:#fbfcfb}.cp-add .input{padding:8px 10px;font-size:15px}.cp-add select{max-width:64px}
+.cp-add{display:flex;gap:6px;padding:10px;border-top:1px dashed #d7ded9;background:#fbfcfb}.cp-add .input{padding:8px 10px;font-size:15px}.cp-add select{max-width:60px}.cp-add #cpNovo{min-width:0}
 .cp-tot{padding:10px 12px;background:#f2f8f4;border-top:1px solid #e1e7e3;font-size:14px}
 @media(max-width:860px){.cf-sc{display:none}.cf-k4{grid-template-columns:1fr 1fr}.cf-duas{grid-template-columns:1fr}.cf-bts{margin-left:0;width:100%}.cf-bts .btn{flex:1}.cf-filtro .campo{flex:1}.cf-filtro .input{min-width:0;width:100%}.cf-filtro .campo.cf-cat{flex:1 1 100%}.cf-bts .btn{padding:10px 6px;font-size:14px}.cf-rk{grid-template-columns:30px 100px 1fr 46px}
-  .cp-h,.cp-l{grid-template-columns:1.2fr 44px .9fr 78px 44px;gap:6px;padding:7px 8px}}
+  .cp-h,.cp-l{grid-template-columns:1.2fr 44px .9fr 78px 44px;gap:6px;padding:7px 8px}.cp-add{flex-wrap:wrap}.cp-add #cpNovo{flex:1 1 100%}.cp-add #cpPq,.cp-add #cpNovoPeso{flex:1;max-width:none!important}}
 </style>
 </head>
 <body>
@@ -1116,11 +1116,14 @@ let cfLista=[],cfDataAnt='';
 // pesagem anterior a uma data, e a pesagem da própria data (se já existe, é ajuste)
 const cfAntDe=(k,d)=>{const a=(cfIndex()[k]||[]).filter(r=>r.data<d&&r.peso!=null);return a[a.length-1]||null};
 const cfNoDia=(k,d)=>conf.find(r=>cfN(r.rgd)===k&&r.data===d)||null;
-function cfPesagem(){
-  const cat=confCat,ult={};
-  conf.forEach(r=>{const k=cfN(r.rgd);if(!ult[k]||r.data>ult[k].data)ult[k]=r});
-  cfLista=Object.keys(ult).filter(k=>cfN(ult[k].cat)===cat&&(!confPiq||String(ult[k].piquete||'')===confPiq)&&(!confSx||ult[k].sexo===confSx)).sort((a,b)=>(ult[a].ord??1e9)-(ult[b].ord??1e9)||a.localeCompare(b,'pt-BR',{numeric:true}))
+// animais cuja última pesagem é dessa categoria, na ordem do curral
+function cfMontaLista(cat){
+  const ult={};conf.forEach(r=>{const k=cfN(r.rgd);if(!ult[k]||r.data>ult[k].data)ult[k]=r});
+  return Object.keys(ult).filter(k=>cfN(ult[k].cat)===cat&&(!confPiq||String(ult[k].piquete||'')===confPiq)&&(!confSx||ult[k].sexo===confSx)).sort((a,b)=>(ult[a].ord??1e9)-(ult[b].ord??1e9)||a.localeCompare(b,'pt-BR',{numeric:true}))
     .map(k=>({rgd:k,sexo:ult[k].sexo||'',piquete:ult[k].piquete||'',peso:'',mexeu:false}));
+}
+function cfPesagem(){
+  const cat=confCat;cfLista=cfMontaLista(cat);
   cfModal('⚖️ Nova pesagem',`<div class="duas"><div class="field"><label>Data da pesagem *</label><input id="cpData" class="input" type="date" value="${hoje()}" onchange="cfDesLista()"></div>
       <div class="field"><label>Categoria *</label><input id="cpCat" class="input" list="dlCfCat" value="${esc(cat)}" autocapitalize="characters" placeholder="Ex: TOURO 4R 2026" onchange="cfTrocaCat(this.value)"></div></div>
     <datalist id="dlCfCat">${cfCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
@@ -1128,7 +1131,11 @@ function cfPesagem(){
    `<button class="btn btn-ghost" onclick="fecharForm()">Cancelar</button><button class="btn btn-primary" style="margin-left:auto" onclick="cfSalvarPesagem()">Salvar pesagem</button>`);
   cfDataAnt='';cfDesLista();setTimeout(()=>{const p=document.querySelector('.cp-peso');if(p&&innerWidth>860)p.focus()},60);
 }
-function cfTrocaCat(v){const c=cfN(v);$('#cpCat').value=c;if(cfLista.some(x=>x.mexeu))return;confCat=c;const d=$('#cpData').value;cfPesagem();$('#cpData').value=d;cfDataAnt='';cfDesLista()}
+// trocou a categoria: refaz só a lista (sem fechar a janela nem perder o campo onde você está)
+function cfTrocaCat(v){const c=cfN(v);$('#cpCat').value=c;if(cfLista.some(x=>x.mexeu))return;setTimeout(()=>cfTrocaCat2(c),0)}
+function cfTrocaCat2(c){if(!$('#cpLista'))return;const novos=cfLista.filter(x=>x.novo);cfLista=cfMontaLista(c).concat(novos.filter(n=>!cfMontaLista(c).some(x=>x.rgd===n.rgd)));
+  const foco=document.activeElement&&document.activeElement.id,keep={};['cpNovo','cpSx','cpPq','cpNovoPeso'].forEach(k=>{const e=$('#'+k);if(e)keep[k]=e.value});
+  cfDataAnt='';cfDesLista();Object.entries(keep).forEach(([k,v])=>{const e=$('#'+k);if(e)e.value=v});if(foco&&$('#'+foco))$('#'+foco).focus()}
 function cfDesLista(){
   const d=($('#cpData')||{}).value||hoje();
   // trocou a data: puxa os pesos que já existem nesse dia (ajuste), sem apagar o que você digitou
@@ -1139,7 +1146,7 @@ function cfDesLista(){
   const gm=x=>{const p=numBR(x.peso);return p!=null&&x.ant?(p-x.ant.peso)/cfDias(x.ant.data,d):null};
   $('#cpLista').innerHTML=`<div class="cp-h"><span>Animal</span><span>Piq.</span><span>Anterior</span><span>Peso</span><span>GMD</span></div>
     ${cfLista.map((x,i)=>`<div class="cp-l"><span><b>${esc(x.rgd)}</b>${x.novo?` <span class="sexo ${esc(x.sexo)}">${esc(x.sexo)}</span>`:''}</span><input class="cp-piq" value="${esc(x.piquete)}" onchange="cfLista[${i}].piquete=this.value.trim()"><span class="cp-ant">${x.ant?`<b>${cfP(x.ant.peso)} kg</b><small>${fmtData(x.ant.data).slice(0,5)} · ${cfDias(x.ant.data,d)} dias</small>`:'<small>1ª pesagem</small>'}</span><input class="cp-peso" data-i="${i}" inputmode="decimal" enterkeyhint="next" value="${esc(x.peso)}" placeholder="kg" oninput="cfLista[${i}].peso=this.value;cfLista[${i}].mexeu=true;cfGmdLinha(${i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=document.querySelector('.cp-peso[data-i=&quot;${i+1}&quot;]');(n||document.getElementById('cpNovo')).focus()}"><span class="cp-g" id="cpG${i}">${cfG(gm(x))}</span></div>`).join('')}
-    <div class="cp-add"><input id="cpNovo" class="input" placeholder="+ Animal novo: RGD ou brinco" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();cfNovo()}"><select id="cpSx" class="input"><option value="M">M</option><option value="F">F</option></select><input id="cpPq" class="input" placeholder="Piq." style="max-width:70px"><button class="btn btn-ghost" onclick="cfNovo()">OK</button></div>
+    <div class="cp-add"><input id="cpNovo" class="input" placeholder="+ Animal novo: RGD ou brinco" autocapitalize="characters" autocomplete="off" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#cpNovoPeso').focus()}"><select id="cpSx" class="input"><option value="M">M</option><option value="F">F</option></select><input id="cpPq" class="input" placeholder="Piq." style="max-width:62px"><input id="cpNovoPeso" class="input" inputmode="decimal" placeholder="Peso" style="max-width:84px" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();cfNovo()}"><button class="btn btn-ghost" onclick="cfNovo()">OK</button></div>
     <div class="cp-tot" id="cpTot"></div>`;
   cfTot();
 }
@@ -1149,9 +1156,10 @@ function cfTot(){const d=($('#cpData')||{}).value,ps=cfLista.filter(x=>numBR(x.p
 function cfNovo(){const el=$('#cpNovo'),k=cfN(el.value);if(!k){el.focus();return}
   if(cfLista.some(x=>x.rgd===k)){toast(k+' já está na lista.');el.select();return}
   const ult=(cfIndex()[k]||[]).slice(-1)[0]||null;
-  cfLista.push({rgd:k,sexo:$('#cpSx').value,piquete:$('#cpPq').value.trim()||(ult&&ult.piquete)||'',peso:'',mexeu:false,novo:true});
-  const pq=$('#cpPq').value,sx=$('#cpSx').value;cfDataAnt='';cfDesLista();$('#cpPq').value=pq;$('#cpSx').value=sx;
-  const p=document.querySelector(`.cp-peso[data-i="${cfLista.length-1}"]`);if(p)p.focus()}
+  const pe=$('#cpNovoPeso').value.trim();if(pe&&numBR(pe)==null){toast('Peso inválido.');$('#cpNovoPeso').select();return}
+  cfLista.push({rgd:k,sexo:$('#cpSx').value,piquete:$('#cpPq').value.trim()||(ult&&ult.piquete)||'',peso:pe,mexeu:!!pe,novo:true});
+  const pq=$('#cpPq').value,sx=$('#cpSx').value,d=$('#cpData').value;cfDesLista();$('#cpPq').value=pq;$('#cpSx').value=sx;
+  if(pe){$('#cpNovo').focus()}else{const p=document.querySelector(`.cp-peso[data-i="${cfLista.length-1}"]`);if(p)p.focus()}}
 function cfSalvarPesagem(){
   const d=$('#cpData').value,cat=cfN($('#cpCat').value);if(!d||!cat)return toast('Preencha data e categoria.');
   const ps=cfLista.filter(x=>numBR(x.peso)!=null);if(!ps.length)return toast('Digite pelo menos um peso.');
