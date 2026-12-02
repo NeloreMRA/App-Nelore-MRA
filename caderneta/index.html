@@ -245,7 +245,7 @@ textarea.input{min-height:96px;resize:vertical}
 .cp-tela{position:fixed;inset:0;z-index:40;background:#f3f5f3;display:flex;flex-direction:column}
 .cp-top{display:flex;align-items:center;background:#153e2c;color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}.cp-top b{font-size:17px}.cp-top button{margin-left:auto;border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 .cp-corpo{flex:1;overflow:auto;padding:12px 16px;max-width:1200px;width:100%;margin:0 auto}
-.cp-cfg{background:#fff;border:1px solid #e1e7e3;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:160px 1.4fr 1fr 1.3fr;gap:10px;align-items:end;margin-bottom:10px}
+.cp-cfg{background:#fff;border:1px solid #e1e7e3;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:170px 1.6fr 1fr;gap:10px;align-items:end;margin-bottom:10px}
 .cp-cfg .campo{display:flex;flex-direction:column;gap:4px;min-width:0}.cp-cfg label{font-size:11.5px;color:var(--suave);font-weight:700}.cp-cfg .input{padding:8px 10px;font-size:15px}.cp-catsel{border:2px solid #1f6a49!important;font-weight:700}
 .cp-tg{display:flex;gap:6px}.cp-tg button{flex:1;border:1px solid #d7ded9;background:#fff;border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px;cursor:pointer}.cp-tg button.on{background:#153e2c;color:#fff;border-color:#153e2c}
 .cp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.cp-bar .input{flex:1;min-width:200px;max-width:340px;padding:8px 10px;font-size:15px}
@@ -256,12 +256,15 @@ textarea.input{min-height:96px;resize:vertical}
 .cp-pe{display:flex;gap:10px;align-items:center;background:#fff;border-top:1px solid #e1e7e3;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.cp-pe #cpTot{margin-right:auto;font-size:14px}
 .cp-lote{background:#fff;border:1px solid #e1e7e3;border-radius:12px;padding:14px;max-width:720px}.cp-lt{font-size:15px;margin-bottom:10px}.cp-lg{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px}.cp-lg .campo{display:flex;flex-direction:column;gap:4px}.cp-lg label{font-size:12px;color:var(--suave);font-weight:700}.cp-lg .input{font-size:18px;font-weight:800;text-align:right}
 .cp-lr{margin-top:12px;font-size:14px;color:var(--suave)}.cp-lr b{color:#17211c}.cp-lr .dn{color:#b8483a}
-@media(max-width:860px){.cp-cfg{grid-template-columns:1fr 1fr}.cp-cfg .campo:nth-child(2),.cp-cfg .campo:nth-child(4){grid-column:1/-1}.cp-corpo{padding:10px}.cp-bar .input{max-width:none;flex:1 1 100%}
+@media(max-width:860px){.cp-cfg{grid-template-columns:1fr 1fr}.cp-cfg .campo:nth-child(2){grid-column:1/-1;order:-1}.cp-tela .cp-add{flex-wrap:wrap}.cp-tela .cp-add #cpNovo{flex:1 1 100%}.cp-tela .cp-add #cpNovoPeso{flex:1;max-width:none}.cp-corpo{padding:10px}.cp-bar .input{max-width:none;flex:1 1 100%}
   .cp-t th,.cp-t td{padding:5px 5px}.cp-antc{display:none}.cp-t .cp-piq{width:40px}.cp-t .cp-peso{width:76px}.cp-lg{grid-template-columns:1fr 1fr}.cp-lg .campo:first-child{grid-column:1/-1}}
 .cf-plan td.cf-tdc{position:relative;padding:0;border-right:1px solid #eef1ee}.cf-cel{width:100%;min-width:70px;border:0;background:transparent;padding:7px 10px;font:inherit;outline:none}.cf-cel:focus{background:#fff;box-shadow:inset 0 0 0 2px #1f6a49}
 .cf-plan td.cf-tdc:focus-within .cf-alca{display:block}.cf-alca{display:none;position:absolute;right:-4px;bottom:-4px;width:10px;height:10px;background:#1f6a49;border:2px solid #fff;cursor:ns-resize;z-index:3;touch-action:none}
 .cf-plan td.cf-sel{background:#e3f1e8!important;box-shadow:inset 0 0 0 1px #1f6a49}.cf-plan tbody tr{cursor:default}.cf-x{border:0;background:none;cursor:pointer;font-size:15px;opacity:.6}.cf-x:hover{opacity:1}
 @media(max-width:860px){.cf-alca{width:16px;height:16px;right:-6px;bottom:-6px}}
+.cp-nova{display:flex;gap:6px}.cp-nova .input{flex:1;min-width:0}
+.cp-tela .cp-add #cpNovo{max-width:340px}.cp-tela .cp-add #cpSx{max-width:84px;min-width:74px}.cp-tela .cp-add .btn{white-space:nowrap}
+@media(max-width:860px){.cp-tela .cp-add #cpNovo{max-width:none}}
 </style>
 </head>
 <body>
@@ -1080,10 +1083,14 @@ function cfIndex(){
   const por={};conf.forEach(r=>{if(cfLote(r))return;const k=cfN(r.rgd);if(!k||!r.data)return;(por[k]=por[k]||[]).push(r)});
   Object.values(por).forEach(cfCadeia);return por;
 }
-function cfLotes(){const por={};conf.forEach(r=>{if(!cfLote(r)||!r.data)return;const k=cfN(r.cat)+'|'+String(r.piquete||'');(por[k]=por[k]||[]).push(r)});Object.values(por).forEach(cfCadeia);return por}
+// lote = pesos sem número (e pesagens de lote antigas com cabeças + peso médio), juntados por categoria + piquete + data
+const cfAnon=r=>!cfLote(r)&&!cfN(r.rgd);
+function cfLotes(){const g={};conf.forEach(r=>{if(!r.data||r.peso==null||!(cfLote(r)||cfAnon(r)))return;const k=cfN(r.cat)+'|'+String(r.piquete||''),x=g[k+'|'+r.data]=g[k+'|'+r.data]||{k,data:r.data,soma:0,qtd:0,ids:[]},q=cfLote(r)?(Number(r.qtd)||1):1;x.soma+=r.peso*q;x.qtd+=q;x.ids.push(r.id)});
+  const por={};Object.values(g).forEach(x=>{(por[x.k]=por[x.k]||[]).push({data:x.data,peso:x.soma/x.qtd,qtd:x.qtd,id:x.ids.length===1?x.ids[0]:null})});Object.values(por).forEach(cfCadeia);return por}
 function cfCadeia(a){a.sort((x,y)=>x.data.localeCompare(y.data));a.forEach((r,i)=>{const p=a[i-1];r._dias=p?cfDias(p.data,r.data):null;r._gmd=p&&r._dias>0&&r.peso!=null&&p.peso!=null?(r.peso-p.peso)/r._dias:null;r._ant=p||null})}
 function cfCats(){const u={};conf.forEach(r=>{const c=cfN(r.cat);if(c&&(!u[c]||r.data>u[c]))u[c]=r.data||''});return Object.keys(u).sort((a,b)=>u[b].localeCompare(u[a])||a.localeCompare(b))}
-const cfCatLote=c=>{const rs=conf.filter(r=>cfN(r.cat)===c).sort((a,b)=>String(b.data).localeCompare(String(a.data)));return !!(rs[0]&&cfLote(rs[0]))};
+const cfCatLote=c=>conf.some(r=>cfN(r.cat)===c&&(cfLote(r)||cfAnon(r)));
+const cfTemNum=c=>conf.some(r=>cfN(r.cat)===c&&!cfLote(r)&&cfN(r.rgd));
 function cfPiqsDe(c){return [...new Set(conf.filter(r=>cfN(r.cat)===c).map(r=>String(r.piquete||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}))}
 function desenharConf(){
   const cats=cfCats();
@@ -1095,8 +1102,8 @@ function desenharConf(){
   $('#cfVis').innerHTML=`<button class="${confVis==='res'?'on':''}" onclick="confVis='res';desenharConf()">📊 Resumo</button><button class="${confVis==='lan'?'on':''}" onclick="confVis='lan';desenharConf()">📋 Lançamentos</button>`;
   if(!cats.length){$('#cfCorpo').innerHTML='<div class="vazio">Nenhuma pesagem ainda.<br>Toque em <b>+ Pesagem</b> ou <b>⬆ Importar</b>.</div>';return}
   if(confVis==='lan')return cfLancamentos();
-  if(cfCatLote(confCat))return cfResumoLote();
-  cfResumoAnimal();
+  if(cfCatLote(confCat)){$('#cfCorpo').innerHTML='<div id="cfLoteBox"></div><div id="cfAnimBox" style="margin-top:16px"></div>';cfResumoLote('#cfLoteBox');if(cfTemNum(confCat))cfResumoAnimal('#cfAnimBox');return}
+  cfResumoAnimal('#cfCorpo');
 }
 function trocaConf(v){confCat=v;confPiq='';cfFil={};try{localStorage.setItem('app-nelore-mra-caderneta-confcat',v)}catch(e){}desenharConf()}
 const k4=(l,v,c)=>`<div class="cf-k" style="--c:${c}"><span>${l}</span><b>${v}</b></div>`;
@@ -1118,7 +1125,7 @@ function cfOrdena(c,d){if(c.startsWith('l_'))cfSortL={c,d};else cfSort={c,d};cfF
 function cfFiltra(c){const cs=[...document.querySelectorAll('.cf-menu input')],on=cs.filter(x=>x.checked).map(x=>x.value);cfFil[c]=on.length===cs.length?null:new Set(on);desenharConf()}  // menu fica aberto pra marcar/desmarcar vários
 const cfCmp=(a,b)=>{if(a==null||a==='')return 1;if(b==null||b==='')return -1;return typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'pt-BR',{numeric:true})};
 // ---- RESUMO por animal ----
-function cfResumoAnimal(){
+function cfResumoAnimal(alvo){
   const naCat=conf.filter(r=>!cfLote(r)&&cfN(r.cat)===confCat);
   const ult={};naCat.forEach(r=>{const k=cfN(r.rgd);if(k&&(!ult[k]||r.data>ult[k].data))ult[k]=r});
   cfValsMenu={piq:[...new Set(Object.values(ult).map(u=>String(u.piquete||'')))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true})),sx:[...new Set(Object.values(ult).map(u=>u.sexo||''))].sort()};
@@ -1138,7 +1145,7 @@ function cfResumoAnimal(){
   const medG=datas.map((d,i)=>cfMed(linhas.map(x=>x.gs[i]))),medP=datas.map((d,i)=>cfMed(linhas.map(x=>x.ps[i])));
   const rank=linhas.filter(x=>x.tot!=null).slice().sort((a,b)=>b.tot-a.tot),maxT=rank.length?Math.max(...rank.map(x=>x.tot),0.01):1;
   const barra=(x,i,cor)=>`<div class="cf-rk" onclick="cfAnimal('${esc(x.k)}')"><span class="p">${i}º</span><b>${esc(x.k)}</b><i style="width:${Math.max(4,x.tot/maxT*100)}%;background:${cor}"></i><span class="n">${cfG(x.tot)}</span></div>`;
-  $('#cfCorpo').innerHTML=`<div class="cf-k4">${k4('Animais',animais.length,'#5d6a62')}${k4('Peso médio'+(ultD?' ('+fmtData(ultD).slice(0,5)+')':''),pesoMed!=null?cfP(pesoMed)+' kg':'—','#a0673a')}${k4('GMD da última pesagem',gUlt!=null?cfG(gUlt)+' kg/dia':'—','#e7b549')}${k4('GMD desde a entrada',gTot!=null?cfG(gTot)+' kg/dia':'—','#1f6a49')}</div>`
+  $(alvo).innerHTML=`<div class="cf-k4">${k4('Animais',animais.length,'#5d6a62')}${k4('Peso médio'+(ultD?' ('+fmtData(ultD).slice(0,5)+')':''),pesoMed!=null?cfP(pesoMed)+' kg':'—','#a0673a')}${k4('GMD da última pesagem',gUlt!=null?cfG(gUlt)+' kg/dia':'—','#e7b549')}${k4('GMD desde a entrada',gTot!=null?cfG(gTot)+' kg/dia':'—','#1f6a49')}</div>`
    +(rank.length?`<div class="cf-duas"><div class="cf-card"><h3>🏆 Top 5 GMD</h3>${rank.slice(0,5).map((x,i)=>barra(x,i+1,'#2f9e5b')).join('')}</div>${rank.length>5?`<div class="cf-card"><h3>⚠️ 5 piores GMD</h3>${rank.slice(Math.max(5,rank.length-5)).reverse().map(x=>barra(x,rank.indexOf(x)+1,x.tot<gTot*0.85?'#d4483b':'#e2b23a')).join('')}</div>`:''}</div>`:`<div class="cf-aviso">O GMD aparece a partir da 2ª pesagem.</div>`)
    +`<div class="cf-tw"><table class="cf-t"><thead><tr>${cfTh('rgd','RGD / brinco','l')}${cfTh('piq','Piquete','l',1)}${cfTh('sx','Sexo','l',1)}${datas.map((d,i)=>(i?cfTh('g'+i,'GMD','g'):'')+cfTh('p'+i,fmtData(d).slice(0,5)+'<br><small>'+d.slice(0,4)+'</small>')).join('')}${n>1?cfTh('ganho','Ganho')+cfTh('tot','GMD total'):''}</tr></thead><tbody>
      ${linhas.map(x=>`<tr onclick="cfAnimal('${esc(x.k)}')"><td class="l"><b>${esc(x.k)}</b>${x.u.obs?` <small class="cf-obs">${esc(x.u.obs)}</small>`:''}</td><td class="l">${esc(x.u.piquete||'')}</td><td class="l"><span class="sexo ${esc(x.u.sexo||'')}">${esc(x.u.sexo||'')}</span></td>${x.ps.map((p,i)=>(i?`<td class="g${x.gs[i]!=null&&medG[i]!=null&&x.gs[i]<medG[i]?' dn':''}">${cfG(x.gs[i])}</td>`:'')+`<td>${cfP(p)}</td>`).join('')}${n>1?`<td>${x.ganho!=null?(x.ganho>=0?'+':'')+cfP(x.ganho):''}</td><td class="${x.tot!=null&&gTot!=null&&x.tot<gTot?'dn':''}"><b>${cfG(x.tot)}</b></td>`:''}</tr>`).join('')||`<tr><td colspan="9" class="vazio">Nenhum animal com esse filtro.</td></tr>`}
@@ -1146,7 +1153,7 @@ function cfResumoAnimal(){
      <div class="cf-leg">Toque no título da coluna para ordenar ou filtrar. Em vermelho: GMD abaixo da média.</div>`;
 }
 // ---- RESUMO do lote (sem número): uma linha por piquete (ou "Todos") com peso médio e GMD médio ----
-function cfResumoLote(){
+function cfResumoLote(alvo){
   const ls=cfLotes(),ks=Object.keys(ls).filter(k=>k.startsWith(confCat+'|')&&(!confPiq||k===confCat+'|'+confPiq));
   const datas=[...new Set(ks.flatMap(k=>ls[k].map(r=>r.data)))].sort(),n=datas.length;
   const linhas=ks.map(k=>{const a=ls[k],piq=k.split('|')[1],rs=datas.map(d=>a.find(r=>r.data===d)||null),idx=rs.map((r,i)=>r&&r.peso!=null?i:-1).filter(i=>i>=0),f=idx[0],l=idx[idx.length-1];
@@ -1154,11 +1161,11 @@ function cfResumoLote(){
   const ultR=linhas.map(x=>x.u).filter(Boolean),cab=ultR.reduce((s,r)=>s+(Number(r.qtd)||0),0);
   const pMed=ultR.length?ultR.reduce((s,r)=>s+(r.peso||0)*(Number(r.qtd)||1),0)/ultR.reduce((s,r)=>s+(Number(r.qtd)||1),0):null;
   const gUlt=cfMed(ultR.map(r=>r._gmd)),gTot=cfMed(linhas.map(x=>x.tot));
-  $('#cfCorpo').innerHTML=`<div class="cf-k4">${k4('Cabeças',cab||'—','#5d6a62')}${k4('Peso médio',pMed!=null?cfP(Math.round(pMed*10)/10)+' kg':'—','#a0673a')}${k4('GMD da última pesagem',gUlt!=null?cfG(gUlt)+' kg/dia':'—','#e7b549')}${k4('GMD desde a entrada',gTot!=null?cfG(gTot)+' kg/dia':'—','#1f6a49')}</div>`
+  $(alvo).innerHTML=`<div class="cf-k4">${k4('Cabeças',cab||'—','#5d6a62')}${k4('Peso médio',pMed!=null?cfP(Math.round(pMed*10)/10)+' kg':'—','#a0673a')}${k4('GMD da última pesagem',gUlt!=null?cfG(gUlt)+' kg/dia':'—','#e7b549')}${k4('GMD desde a entrada',gTot!=null?cfG(gTot)+' kg/dia':'—','#1f6a49')}</div>`
    +(n<2?`<div class="cf-aviso">O GMD aparece a partir da 2ª pesagem.</div>`:'')
    +`<div class="cf-tw"><table class="cf-t"><thead><tr><th class="l">Piquete</th>${datas.map((d,i)=>(i?'<th class="g">GMD</th>':'')+`<th>${fmtData(d).slice(0,5)}<br><small>${d.slice(0,4)}</small></th>`).join('')}${n>1?'<th>Ganho</th><th>GMD total</th>':''}</tr></thead><tbody>
-     ${linhas.map(x=>`<tr style="cursor:default"><td class="l"><b>${esc(cfPiqTxt(x.piq))}</b></td>${x.rs.map((r,i)=>(i?`<td class="g${r&&r._gmd<0?' dn':''}">${r?cfG(r._gmd):''}</td>`:'')+`<td ${r?`onclick="cfEditar('${r.id}')" style="cursor:pointer"`:''}>${r?`<b>${cfP(r.peso)}</b><br><small class="cf-obs">${r.qtd?r.qtd+' cab.':''}</small>`:''}</td>`).join('')}${n>1?`<td>${x.ganho!=null?(x.ganho>=0?'+':'')+cfP(x.ganho):''}</td><td><b>${cfG(x.tot)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>
-     <div class="cf-leg">Peso médio do lote em cada pesagem. Toque no peso para corrigir.</div>`;
+     ${linhas.map(x=>`<tr style="cursor:default"><td class="l"><b>${esc(cfPiqTxt(x.piq))}</b></td>${x.rs.map((r,i)=>(i?`<td class="g${r&&r._gmd<0?' dn':''}">${r?cfG(r._gmd):''}</td>`:'')+`<td ${r&&r.id?`onclick="cfEditar('${r.id}')" style="cursor:pointer"`:''}>${r?`<b>${cfP(r.peso)}</b><br><small class="cf-obs">${r.qtd?r.qtd+' cab.':''}</small>`:''}</td>`).join('')}${n>1?`<td>${x.ganho!=null?(x.ganho>=0?'+':'')+cfP(x.ganho):''}</td><td><b>${cfG(x.tot)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>
+     <div class="cf-leg">Peso médio do lote em cada pesagem (pesos sem número). Para corrigir, use 📋 Lançamentos.</div>`;
 }
 // LANÇAMENTOS = planilha: edita direto na célula (salva ao sair), Enter desce, e dá pra ARRASTAR o quadradinho verde pra copiar o valor pras linhas de baixo/cima
 let cfLanIds=[],cfPend=false,cfArr=null,cfSegura=0;
@@ -1173,7 +1180,7 @@ function cfLancamentos(){
   cfLanIds=ls.map(r=>r.id);
   const cel=(r,i,f,v,extra='')=>podeEditar(r)?`<td class="cf-tdc"><input class="cf-cel" data-i="${i}" data-f="${f}" value="${esc(v)}" ${extra} onchange="cfCelSalva(this)" onkeydown="cfCelTecla(event,this)" onblur="cfCelSaiu()"><i class="cf-alca" onpointerdown="cfArrIni(event,this)"></i></td>`:`<td class="l">${esc(v)}</td>`;
   $('#cfCorpo').innerHTML=`<div class="cf-tw"><table class="cf-t cf-plan"><thead><tr>${cfTh('l_data','Data','l',1)}${cfTh('l_piq','Piquete','l',1)}${cfTh('l_rgd','RGD / brinco','l')}${cfTh('l_sx','Sexo','l',1)}${cfTh('l_peso','Peso (kg)')}${cfTh('l_gmd','GMD','g')}${cfTh('l_obs','Observação','l',1)}${cfTh('l_por','Por','l',1)}<th></th></tr></thead><tbody>
-    ${ls.map((r,i)=>`<tr data-i="${i}">${cel(r,i,'data',r.data||'','type="date"')}${cel(r,i,'piquete',r.piquete||'',cfLote(r)?'placeholder="Todos"':'')}${cfLote(r)?`<td class="l"><i>Lote · ${esc(r.qtd||'?')} cab.</i></td>`:cel(r,i,'rgd',r.rgd||'','autocapitalize="characters"')}${cfLote(r)?'<td></td>':cel(r,i,'sexo',r.sexo||'','maxlength="1" autocapitalize="characters" style="width:44px"')}${cel(r,i,'peso',r.peso!=null?String(r.peso).replace('.',','):'','inputmode="decimal" style="text-align:right;width:84px"')}<td class="g${r._gmd<0?' dn':''}">${cfG(r._gmd)}</td>${cel(r,i,'obs',r.obs||'')}<td class="l por">${r._pend?'<span class="pend">⏳</span>':esc(r.criadoPorNome||'')}</td><td>${podeEditar(r)?`<button class="cf-x" title="Excluir" onclick="cfExcluir('${r.id}')">🗑</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="vazio">Nenhum lançamento.</td></tr>'}</tbody></table></div>
+    ${ls.map((r,i)=>`<tr data-i="${i}">${cel(r,i,'data',r.data||'','type="date"')}${cel(r,i,'piquete',r.piquete||'',cfLote(r)?'placeholder="Todos"':'')}${cfLote(r)?`<td class="l"><i>Lote · ${esc(r.qtd||'?')} cab.</i></td>`:cel(r,i,'rgd',r.rgd||'','autocapitalize="characters" placeholder="sem nº"')}${cfLote(r)?'<td></td>':cel(r,i,'sexo',r.sexo||'','maxlength="1" autocapitalize="characters" style="width:44px"')}${cel(r,i,'peso',r.peso!=null?String(r.peso).replace('.',','):'','inputmode="decimal" style="text-align:right;width:84px"')}<td class="g${r._gmd<0?' dn':''}">${cfG(r._gmd)}</td>${cel(r,i,'obs',r.obs||'')}<td class="l por">${r._pend?'<span class="pend">⏳</span>':esc(r.criadoPorNome||'')}</td><td>${podeEditar(r)?`<button class="cf-x" title="Excluir" onclick="cfExcluir('${r.id}')">🗑</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="vazio">Nenhum lançamento.</td></tr>'}</tbody></table></div>
     <div class="cf-leg">Clique na célula e digite (Enter desce). Para copiar um valor pras outras linhas, arraste o quadradinho verde do canto da célula.</div>`;
 }
 const cfValCampo=(f,v)=>{v=String(v??'').trim();if(f==='peso'){const n=numBR(v);return n==null?undefined:n}if(f==='rgd'||f==='sexo')return cfN(v);if(f==='data')return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;return v};
@@ -1210,7 +1217,8 @@ function cfSalvaCampo(id,k,v){let x=v.trim();if(k==='peso'){x=numBR(v);if(x==nul
 function cfModal(t,corpo,pe){fecharForm();const m=document.createElement('div');m.className='modal';m.id='form';m.onclick=e=>{if(e.target===m)fecharForm()};
   m.innerHTML=`<div class="folha"><div class="folha-cab"><h2>${t}</h2><button class="x" onclick="fecharForm()">×</button></div><div class="folha-corpo">${corpo}</div><div class="folha-pe">${pe}</div></div>`;document.body.appendChild(m)}
 
-/* ---------- + PESAGEM (tela cheia): data, categoria (lista + nova), piquete (um ou todos), por animal ou sem número ---------- */
+/* ---------- + PESAGEM (tela cheia): data, categoria (abre vazia), piquete (um ou todos).
+   Cada linha = um peso. Com RGD/brinco: GMD por animal. Sem número: só o peso, e o GMD é o médio do lote. ---------- */
 let CP={},cfLista=[];
 const cfAntDe=(k,d)=>{const a=(cfIndex()[k]||[]).filter(r=>r.data<d&&r.peso!=null);return a[a.length-1]||null};
 const cfNoDia=(k,d)=>conf.find(r=>!cfLote(r)&&cfN(r.rgd)===k&&r.data===d)||null;
@@ -1220,104 +1228,93 @@ function cfMontaLista(cat){
     .map(k=>({rgd:k,sexo:ult[k].sexo||'',piquete:String(ult[k].piquete||''),peso:'',mexeu:false}));
 }
 function cfPesagem(){
-  const cats=cfCats(),cat=confCat||cats[0]||'';
-  CP={data:hoje(),cat,piq:cat===confCat?confPiq:'',modo:cat&&cfCatLote(cat)?'lote':'animal',busca:'',chip:'todos',sort:{c:'ord',d:1},qtd:'',pesoM:'',pesoT:''};
-  cfLista=cfMontaLista(cat);cfPreencheDia();
+  CP={data:hoje(),cat:'',piq:'',sort:{c:'ord',d:1},busca:''};cfLista=[];
   fecharForm();const m=document.createElement('div');m.className='cp-tela';m.id='form';
   m.innerHTML=`<div class="cp-top"><b>⚖️ Nova pesagem</b><button onclick="cfFecharPesagem()">✕ Fechar</button></div><div class="cp-corpo"><div class="cp-cfg" id="cpCfg"></div><div id="cpLista"></div></div><div class="cp-pe"><span id="cpTot"></span><button class="btn btn-ghost" onclick="cfFecharPesagem()">Cancelar</button><button class="btn btn-primary" onclick="cfSalvarPesagem()">Salvar pesagem</button></div>`;
   document.body.appendChild(m);document.body.style.overflow='hidden';cfDesCfg();cfDesLista();
 }
-function cfFecharPesagem(){if((cfLista.some(x=>x.mexeu)||CP.pesoM||CP.pesoT)&&!confirm('Sair sem salvar?'))return;document.body.style.overflow='';fecharForm()}
+function cfFecharPesagem(){if(cfLista.some(x=>x.mexeu)&&!confirm('Sair sem salvar?'))return;document.body.style.overflow='';fecharForm()}
 function cfDesCfg(){
   const cats=cfCats(),piqs=CP.cat?cfPiqsDe(CP.cat):[];
-  $('#cpCfg').innerHTML=`<div class="campo"><label>Data da pesagem</label><input class="input" type="date" id="cpData" value="${CP.data}" onchange="CP.data=this.value;cfPreencheDia();cfDesLista()"></div>
-    <div class="campo"><label>Categoria</label>${CP.nova?`<div style="display:flex;gap:6px"><input class="input" id="cpNovaCat" placeholder="Ex: VACA DESCARTE" autocapitalize="characters" onkeydown="if(event.key==='Enter')cfNovaCatOk()"><button class="btn btn-primary" onclick="cfNovaCatOk()">OK</button></div>`:`<select class="input cp-catsel" onchange="cfTrocaCatP(this.value)">${cats.includes(CP.cat)||!CP.cat?'':`<option selected>${esc(CP.cat)}</option>`}${!CP.cat?'<option value="">— escolha —</option>':''}${cats.map(c=>`<option ${c===CP.cat?'selected':''}>${esc(c)}</option>`).join('')}<option value="__nova">+ Nova categoria</option></select>`}</div>
-    <div class="campo"><label>Piquete</label>${CP.novoPiq?`<div style="display:flex;gap:6px"><input class="input" id="cpNovoPiq" placeholder="Nº do piquete" onkeydown="if(event.key==='Enter')cfNovoPiqOk()"><button class="btn btn-primary" onclick="cfNovoPiqOk()">OK</button></div>`:`<select class="input" onchange="if(this.value==='__novo'){CP.novoPiq=1;cfDesCfg();setTimeout(()=>{const e=$('#cpNovoPiq');if(e)e.focus()},30)}else{CP.piq=this.value;cfDesLista()}"><option value="">Todos</option>${[...new Set(piqs.concat(CP.piq?[CP.piq]:[]))].map(p=>`<option ${p===CP.piq?'selected':''}>${esc(p)}</option>`).join('')}<option value="__novo">+ Outro piquete</option></select>`}</div>
-    <div class="campo"><label>Como pesa</label><div class="cp-tg"><button class="${CP.modo==='animal'?'on':''}" onclick="CP.modo='animal';cfDesCfg();cfDesLista()">Por animal</button><button class="${CP.modo==='lote'?'on':''}" onclick="CP.modo='lote';cfDesCfg();cfDesLista()">Sem número</button></div></div>`;
+  $('#cpCfg').innerHTML=`<div class="campo"><label>Data da pesagem</label><input class="input" type="date" id="cpData" value="${CP.data}" onchange="CP.data=this.value;cfRecarrega()"></div>
+    <div class="campo"><label>Categoria</label>${CP.nova?`<div class="cp-nova"><input class="input" id="cpNovaCat" placeholder="Ex: VACA DESCARTE" autocapitalize="characters" onkeydown="if(event.key==='Enter')cfNovaCatOk()"><button class="btn btn-primary" onclick="cfNovaCatOk()">OK</button><button class="btn btn-ghost" title="Voltar pra lista" onclick="CP.nova=0;cfDesCfg()">↩ Lista</button></div>`
+      :`<select class="input cp-catsel" onchange="cfTrocaCatP(this.value)"><option value="" ${!CP.cat?'selected':''}>— escolha a categoria —</option>${cats.map(c=>`<option ${c===CP.cat?'selected':''}>${esc(c)}</option>`).join('')}${CP.cat&&!cats.includes(CP.cat)?`<option selected>${esc(CP.cat)}</option>`:''}<option value="__nova">+ Nova categoria</option></select>`}</div>
+    <div class="campo"><label>Piquete</label>${CP.novoPiq?`<div class="cp-nova"><input class="input" id="cpNovoPiq" placeholder="Nº do piquete" onkeydown="if(event.key==='Enter')cfNovoPiqOk()"><button class="btn btn-primary" onclick="cfNovoPiqOk()">OK</button><button class="btn btn-ghost" onclick="CP.novoPiq=0;cfDesCfg()">↩</button></div>`
+      :`<select class="input" onchange="if(this.value==='__novo'){CP.novoPiq=1;cfDesCfg();setTimeout(()=>{const e=$('#cpNovoPiq');if(e)e.focus()},30)}else{CP.piq=this.value;cfRecarrega()}"><option value="">Todos</option>${[...new Set(piqs.concat(CP.piq?[CP.piq]:[]))].map(p=>`<option ${p===CP.piq?'selected':''}>${esc(p)}</option>`).join('')}<option value="__novo">+ Outro piquete</option></select>`}</div>`;
 }
 function cfTrocaCatP(v){if(v==='__nova'){CP.nova=1;cfDesCfg();setTimeout(()=>{const e=$('#cpNovaCat');if(e)e.focus()},30);return}
   if(cfLista.some(x=>x.mexeu)&&!confirm('Trocar a categoria apaga os pesos digitados. Continuar?')){cfDesCfg();return}
-  CP.cat=v;CP.piq='';CP.modo=cfCatLote(v)?'lote':'animal';cfLista=cfMontaLista(v);CP.qtd=CP.pesoM=CP.pesoT='';cfPreencheDia();cfDesCfg();cfDesLista()}
-function cfNovaCatOk(){const c=cfN($('#cpNovaCat').value);if(!c){$('#cpNovaCat').focus();return}CP.nova=0;CP.cat=c;CP.piq='';if(!cfCats().includes(c))cfLista=[];else cfLista=cfMontaLista(c);cfDesCfg();cfDesLista()}
-function cfNovoPiqOk(){const p=$('#cpNovoPiq').value.trim();CP.novoPiq=0;CP.piq=p;cfDesCfg();cfDesLista()}
-// pesos que já existem na data escolhida (aí é ajuste)
-function cfPreencheDia(){
-  cfLista.forEach(x=>{if(x.mexeu)return;const r=cfNoDia(x.rgd,CP.data);x.peso=r&&r.peso!=null?String(r.peso).replace('.',','):'';if(r&&r.piquete)x.piquete=String(r.piquete)});
-  const l=conf.find(r=>cfLote(r)&&cfN(r.cat)===CP.cat&&String(r.piquete||'')===CP.piq&&r.data===CP.data);
-  if(l&&!CP.loteMexeu){CP.qtd=l.qtd??'';CP.pesoM=l.peso!=null?String(l.peso).replace('.',','):'';CP.pesoT=''}
+  CP.cat=v;CP.piq='';cfRecarrega(true);cfDesCfg()}
+function cfNovaCatOk(){const c=cfN($('#cpNovaCat').value);if(!c){$('#cpNovaCat').focus();return}CP.nova=0;CP.cat=c;CP.piq='';cfRecarrega(true);cfDesCfg()}
+function cfNovoPiqOk(){const p=$('#cpNovoPiq').value.trim();CP.novoPiq=0;CP.piq=p;cfDesCfg();cfRecarrega()}
+// monta a lista: animais com número da categoria + os pesos sem número já lançados nessa data (pra ajustar)
+function cfRecarrega(tudo){
+  const meus=cfLista.filter(x=>x.mexeu&&!tudo);
+  cfLista=CP.cat?cfMontaLista(CP.cat):[];
+  cfLista.forEach(x=>{const r=cfNoDia(x.rgd,CP.data);if(r){x.peso=r.peso!=null?String(r.peso).replace('.',','):'';if(r.piquete)x.piquete=String(r.piquete)}});
+  conf.filter(r=>!cfLote(r)&&!cfN(r.rgd)&&cfN(r.cat)===CP.cat&&r.data===CP.data&&String(r.piquete||'')===CP.piq).sort((a,b)=>(a.ord??0)-(b.ord??0))
+    .forEach(r=>cfLista.push({rgd:'',anon:true,id:r.id,sexo:r.sexo||'',piquete:String(r.piquete||''),peso:r.peso!=null?String(r.peso).replace('.',','):'',mexeu:false}));
+  meus.forEach(m=>{const x=m.rgd&&cfLista.find(y=>y.rgd===m.rgd);if(x){x.peso=m.peso;x.mexeu=true}else if(!m.rgd||!x)cfLista.push(m)});
+  cfDesLista();
 }
+// GMD médio do lote: média de hoje x média da pesagem anterior (mesma categoria e piquete)
+function cfMediaAnt(){const a=(cfLotes()[CP.cat+'|'+CP.piq]||[]).filter(r=>r.data<CP.data&&r.peso!=null);return a[a.length-1]||null}
 function cfVisiveis(){
   const d=CP.data,b=cfN(CP.busca),bd=b.replace(/\D/g,'');
-  const ls=cfLista.map((x,i)=>({x,i,ant:cfAntDe(x.rgd,d)})).filter(({x})=>(!CP.piq||x.piquete===CP.piq)&&(!b||x.rgd.includes(b)||(bd&&x.rgd.replace(/\D/g,'').includes(bd)))&&(CP.chip==='todos'||(CP.chip==='falta'?numBR(x.peso)==null:numBR(x.peso)!=null)));
+  const ls=cfLista.map((x,i)=>({x,i,ant:x.rgd?cfAntDe(x.rgd,d):null})).filter(({x})=>(x.anon||!CP.piq||x.piquete===CP.piq)&&(!b||(x.rgd&&(x.rgd.includes(b)||(bd&&x.rgd.replace(/\D/g,'').includes(bd))))));
   const gm=o=>{const p=numBR(o.x.peso);return p!=null&&o.ant?(p-o.ant.peso)/cfDias(o.ant.data,d):null};
   const v=o=>({ord:o.i,rgd:o.x.rgd,piq:o.x.piquete,ant:o.ant&&o.ant.peso,peso:numBR(o.x.peso),gmd:gm(o)})[CP.sort.c];
   if(CP.sort.c!=='ord')ls.sort((a,b)=>{const va=v(a),vb=v(b);if(va==null||va==='')return 1;if(vb==null||vb==='')return -1;return cfCmp(va,vb)*CP.sort.d});
   return ls;
 }
-function cfOrdP(c){CP.sort=CP.sort.c===c?{c,d:-CP.sort.d}:{c,d:c==='rgd'||c==='piq'?1:-1};cfDesLista()}
+function cfOrdP(c){CP.sort=CP.sort.c===c?{c,d:-CP.sort.d}:{c,d:c==='rgd'||c==='piq'?1:-1};cfDesCorpo()}
 function cfDesLista(){
-  if(!CP.cat){$('#cpLista').innerHTML='<div class="vazio">Escolha a categoria (ou crie uma nova).</div>';$('#cpTot').textContent='';return}
-  if(CP.modo==='lote')return cfDesLote();
-  const d=CP.data,vs=cfVisiveis(),aj=cfLista.filter(x=>cfNoDia(x.rgd,d)).length,pes=cfLista.filter(x=>numBR(x.peso)!=null).length;
+  if(!CP.cat){$('#cpLista').innerHTML='<div class="vazio">Escolha a categoria (ou crie uma nova) pra começar.</div>';$('#cpTot').textContent='';return}
+  const d=CP.data,aj=cfLista.filter(x=>x.anon||cfNoDia(x.rgd,d)).length;
   const th=(c,t,cls='')=>`<th class="${cls}" onclick="cfOrdP('${c}')">${t} <span>${CP.sort.c===c?(CP.sort.d<0?'▼':'▲'):'▾'}</span></th>`;
-  $('#cpLista').innerHTML=(aj?`<div class="cf-aviso">✏️ ${fmtData(d)} já tem pesagem de <b>${aj}</b> animal(is): aqui você <b>ajusta</b> esses pesos.</div>`:'')
-   +`<div class="cp-bar"><input class="input" id="cpBusca" placeholder="🔎 Achar número (ex: 10965)" value="${esc(CP.busca)}" oninput="CP.busca=this.value;cfDesCorpo()" autocomplete="off">
-      ${[['todos','Todos',cfLista.filter(x=>!CP.piq||x.piquete===CP.piq).length],['falta','Falta pesar',cfLista.filter(x=>(!CP.piq||x.piquete===CP.piq)&&numBR(x.peso)==null).length],['pesados','Pesados',pes]].map(([k,l,q])=>`<button class="cp-chip${CP.chip===k?' on':''}" onclick="CP.chip='${k}';cfDesLista()">${l} <b>${q}</b></button>`).join('')}</div>
-    <div class="cf-tw cp-tw"><table class="cf-t cp-t"><thead><tr>${th('rgd','Animal','l')}${th('piq','Piq.','l')}${th('ant','Anterior','l cp-antc')}${th('peso','Peso hoje')}${th('gmd','GMD','g')}</tr></thead><tbody id="cpCorpo"></tbody></table></div>
-    <div class="cp-add"><input id="cpNovo" class="input" placeholder="+ Animal novo: RGD ou brinco" autocapitalize="characters" autocomplete="off" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#cpNovoPeso').focus()}"><select id="cpSx" class="input"><option value="M">M</option><option value="F">F</option></select><input id="cpPq" class="input" placeholder="Piq." value="${esc(CP.piq)}"><input id="cpNovoPeso" class="input" inputmode="decimal" placeholder="Peso" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();cfNovo()}"><button class="btn btn-ghost" onclick="cfNovo()">OK</button></div>`;
+  $('#cpLista').innerHTML=(aj?`<div class="cf-aviso">✏️ ${fmtData(d)} já tem pesagem: aqui você <b>ajusta</b> esses pesos.</div>`:'')
+   +(cfLista.some(x=>x.rgd)?`<div class="cp-bar"><input class="input" id="cpBusca" placeholder="🔎 Achar número (ex: 10965)" value="${esc(CP.busca)}" oninput="CP.busca=this.value;cfDesCorpo()" autocomplete="off"></div>`:'')
+   +`<div class="cf-tw cp-tw"><table class="cf-t cp-t"><thead><tr>${th('rgd','Animal','l')}${th('piq','Piq.','l')}${th('ant','Anterior','l cp-antc')}${th('peso','Peso')}${th('gmd','GMD','g')}<th></th></tr></thead><tbody id="cpCorpo"></tbody></table></div>
+    <div class="cp-add"><input id="cpNovo" class="input" placeholder="RGD ou brinco (se tiver)" autocapitalize="characters" autocomplete="off" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#cpNovoPeso').focus()}"><select id="cpSx" class="input"><option value="">Sexo</option><option value="M">M</option><option value="F">F</option></select><input id="cpPq" class="input" placeholder="Piq." value="${esc(CP.piq)}"><input id="cpNovoPeso" class="input" inputmode="decimal" placeholder="Peso" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();cfNovo()}"><button class="btn btn-primary" onclick="cfNovo()">+ Lançar</button></div>
+    <div class="cf-leg">Sem número? Deixe o RGD vazio: digite só o peso e Enter, um atrás do outro.</div>`;
   cfDesCorpo();
 }
 function cfDesCorpo(){
-  const d=CP.data,vs=cfVisiveis(),el=$('#cpCorpo');if(!el)return;
+  const d=CP.data,vs=cfVisiveis(),el=$('#cpCorpo');if(!el)return;let sn=0;
   el.innerHTML=vs.map((o,j)=>{const x=o.x,p=numBR(x.peso),g=p!=null&&o.ant?(p-o.ant.peso)/cfDias(o.ant.data,d):null;
-    return `<tr class="${p!=null?'ok':''}"><td class="l"><b>${esc(x.rgd)}</b>${x.novo?` <span class="sexo ${esc(x.sexo)}">${esc(x.sexo)}</span>`:''}</td><td class="l"><input class="cp-piq" value="${esc(x.piquete)}" onchange="cfLista[${o.i}].piquete=this.value.trim()"></td><td class="l cp-antc">${o.ant?`<b>${cfP(o.ant.peso)} kg</b> <small>${fmtData(o.ant.data).slice(0,5)} · ${cfDias(o.ant.data,d)} dias</small>`:'<small>1ª pesagem</small>'}</td><td><input class="cp-peso" data-j="${j}" inputmode="decimal" enterkeyhint="next" value="${esc(x.peso)}" placeholder="kg" oninput="cfLista[${o.i}].peso=this.value;cfLista[${o.i}].mexeu=true;cfLinhaG(this,${o.i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=document.querySelector('.cp-peso[data-j=&quot;${j+1}&quot;]');(n||document.getElementById('cpNovo')).focus()}"></td><td class="g${g<0?' dn':''}" id="cpG${o.i}">${cfG(g)}</td></tr>`}).join('')||`<tr><td colspan="5" class="vazio">${cfLista.length?'Nenhum animal com esse filtro.':'Nenhum animal ainda nessa categoria: coloque pelo "+ Animal novo" (ou use ⬆ Importar).'}</td></tr>`;
+    return `<tr class="${p!=null?'ok':''}"><td class="l">${x.rgd?`<b>${esc(x.rgd)}</b>`:`<span class="cf-obs">sem nº ${++sn}</span>`}${x.sexo&&(x.novo||x.anon)?` <span class="sexo ${esc(x.sexo)}">${esc(x.sexo)}</span>`:''}</td><td class="l"><input class="cp-piq" value="${esc(x.piquete)}" onchange="cfLista[${o.i}].piquete=this.value.trim();cfLista[${o.i}].mexeu=true"></td><td class="l cp-antc">${o.ant?`<b>${cfP(o.ant.peso)} kg</b> <small>${fmtData(o.ant.data).slice(0,5)} · ${cfDias(o.ant.data,d)} dias</small>`:x.rgd?'<small>1ª pesagem</small>':''}</td><td><input class="cp-peso" data-j="${j}" inputmode="decimal" enterkeyhint="next" value="${esc(x.peso)}" placeholder="kg" oninput="cfLista[${o.i}].peso=this.value;cfLista[${o.i}].mexeu=true;cfLinhaG(this,${o.i})" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=document.querySelector('.cp-peso[data-j=&quot;${j+1}&quot;]');(n||document.getElementById('cpNovo')).focus()}"></td><td class="g${g<0?' dn':''}" id="cpG${o.i}">${cfG(g)}</td><td>${x.novo||x.anon?`<button class="cf-x" title="Tirar" onclick="cfTira(${o.i})">✕</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="6" class="vazio">${cfLista.length?'Nenhum animal com esse número.':'Lance os pesos aqui embaixo.'}</td></tr>`;
   cfTot();
 }
-function cfLinhaG(inp,i){const d=CP.data,x=cfLista[i],p=numBR(x.peso),a=cfAntDe(x.rgd,d),el=$('#cpG'+i);if(el){const g=p!=null&&a?(p-a.peso)/cfDias(a.data,d):null;el.textContent=cfG(g);el.classList.toggle('dn',g<0)}inp.closest('tr').classList.toggle('ok',p!=null);cfTot()}
-function cfTot(){const el=$('#cpTot');if(!el)return;if(CP.modo==='lote')return;const d=CP.data,ps=cfLista.filter(x=>numBR(x.peso)!=null),g=cfMed(ps.map(x=>{const a=cfAntDe(x.rgd,d);return a?(numBR(x.peso)-a.peso)/cfDias(a.data,d):null}));
-  el.innerHTML=`<b>${ps.length}</b> de ${cfLista.length} pesados${g!=null?` · GMD médio <b>${cfG(g)}</b>`:''}`}
-function cfNovo(){const el=$('#cpNovo'),k=cfN(el.value);if(!k){el.focus();return}
-  if(cfLista.some(x=>x.rgd===k)){toast(k+' já está na lista.');el.select();return}
-  const pe=$('#cpNovoPeso').value.trim();if(pe&&numBR(pe)==null){toast('Peso inválido.');$('#cpNovoPeso').select();return}
-  const ult=(cfIndex()[k]||[]).slice(-1)[0]||null;
-  cfLista.push({rgd:k,sexo:$('#cpSx').value,piquete:$('#cpPq').value.trim()||CP.piq||(ult&&String(ult.piquete||''))||'',peso:pe,mexeu:!!pe,novo:true});
-  const sx=$('#cpSx').value,pq=$('#cpPq').value;CP.busca='';CP.chip='todos';cfDesLista();$('#cpSx').value=sx;$('#cpPq').value=pq;$('#cpNovo').focus()}
-// ---- sem número: uma linha (o piquete escolhido ou Todos) ----
-function cfDesLote(){
-  const d=CP.data,a=(cfLotes()[CP.cat+'|'+CP.piq]||[]).filter(r=>r.data<d&&r.peso!=null),ant=a[a.length-1]||null;
-  const ja=conf.find(r=>cfLote(r)&&cfN(r.cat)===CP.cat&&String(r.piquete||'')===CP.piq&&r.data===d);
-  $('#cpLista').innerHTML=(ja?`<div class="cf-aviso">✏️ ${fmtData(d)} já tem essa pesagem: aqui você <b>ajusta</b>.</div>`:'')
-   +`<div class="cp-lote"><div class="cp-lt"><b>${esc(CP.cat)}</b> · Piquete: <b>${esc(cfPiqTxt(CP.piq))}</b></div>
-     <div class="cp-lg"><div class="campo"><label>Cabeças</label><input class="input" id="clQtd" inputmode="numeric" value="${esc(CP.qtd)}" oninput="CP.qtd=this.value;CP.loteMexeu=1;cfLoteCalc('q')"></div>
-     <div class="campo"><label>Peso médio (kg)</label><input class="input" id="clMed" inputmode="decimal" value="${esc(CP.pesoM)}" oninput="CP.pesoM=this.value;CP.loteMexeu=1;cfLoteCalc('m')"></div>
-     <div class="campo"><label>ou Peso total da balança (kg)</label><input class="input" id="clTot" inputmode="decimal" value="${esc(CP.pesoT)}" oninput="CP.pesoT=this.value;CP.loteMexeu=1;cfLoteCalc('t')"></div></div>
-     <div class="cp-lr">Anterior: ${ant?`<b>${cfP(ant.peso)} kg</b> em ${fmtData(ant.data)} (${cfDias(ant.data,d)} dias${ant.qtd?' · '+ant.qtd+' cab.':''})`:'<b>1ª pesagem</b> desse lote'}<span id="clGmd"></span></div></div>`;
-  CP._ant=ant;cfLoteCalc();
+function cfTira(i){const x=cfLista[i];if(x.anon&&x.id){if(!confirm('Excluir esse peso já salvo?'))return;col.doc(x.id).delete().catch(e=>toast('Não excluiu: '+e.message))}cfLista.splice(i,1);cfDesCorpo()}
+function cfLinhaG(inp,i){const d=CP.data,x=cfLista[i],p=numBR(x.peso),a=x.rgd?cfAntDe(x.rgd,d):null,el=$('#cpG'+i);if(el){const g=p!=null&&a?(p-a.peso)/cfDias(a.data,d):null;el.textContent=cfG(g);el.classList.toggle('dn',g<0)}inp.closest('tr').classList.toggle('ok',p!=null);cfTot()}
+function cfTot(){
+  const el=$('#cpTot');if(!el)return;const d=CP.data,ps=cfLista.filter(x=>numBR(x.peso)!=null);
+  const med=cfMed(ps.map(x=>numBR(x.peso))),gi=cfMed(ps.map(x=>{const a=x.rgd?cfAntDe(x.rgd,d):null;return a?(numBR(x.peso)-a.peso)/cfDias(a.data,d):null}));
+  const ma=cfMediaAnt(),gl=med!=null&&ma&&ps.some(x=>!x.rgd)?(med-ma.peso)/cfDias(ma.data,d):null;
+  el.innerHTML=`<b>${ps.length}</b> pesado(s)${med!=null?` · média <b>${cfP(Math.round(med*10)/10)} kg</b>`:''}${gl!=null?` · GMD médio <b class="${gl<0?'dn':''}">${cfG(gl)}</b>`:gi!=null?` · GMD médio <b>${cfG(gi)}</b>`:''}`;
 }
-function cfLoteCalc(de){
-  const q=numBR(CP.qtd),m=numBR(CP.pesoM),t=numBR(CP.pesoT);
-  if(de==='t'&&q&&t!=null){CP.pesoM=String(Math.round(t/q*10)/10).replace('.',',');$('#clMed').value=CP.pesoM}
-  if(de==='m'){CP.pesoT='';$('#clTot').value=''}
-  if(de==='q'&&t!=null&&q){CP.pesoM=String(Math.round(t/q*10)/10).replace('.',',');$('#clMed').value=CP.pesoM}
-  const pm=numBR(CP.pesoM),a=CP._ant,el=$('#clGmd');
-  if(el)el.innerHTML=pm!=null&&a?` → GMD médio <b class="${pm<a.peso?'dn':''}">${cfG((pm-a.peso)/cfDias(a.data,CP.data))} kg/dia</b>`:'';
-  $('#cpTot').innerHTML=pm!=null?`Lote: <b>${cfP(pm)} kg</b> de média${q?` · ${q} cab.`:''}`:'';
+function cfNovo(){
+  const el=$('#cpNovo'),k=cfN(el.value),pe=$('#cpNovoPeso').value.trim();
+  if(!k&&!pe){$('#cpNovoPeso').focus();return}
+  if(pe&&numBR(pe)==null){toast('Peso inválido.');$('#cpNovoPeso').select();return}
+  if(k&&cfLista.some(x=>x.rgd===k)){const x=cfLista.find(y=>y.rgd===k);if(pe){x.peso=pe;x.mexeu=true}el.value='';$('#cpNovoPeso').value='';cfDesCorpo();el.focus();return}
+  if(!k&&!pe)return;
+  const ult=k?(cfIndex()[k]||[]).slice(-1)[0]||null:null;
+  cfLista.push({rgd:k,anon:!k,sexo:$('#cpSx').value,piquete:$('#cpPq').value.trim()||CP.piq||(ult&&String(ult.piquete||''))||'',peso:pe,mexeu:true,novo:!!k});
+  el.value='';$('#cpNovoPeso').value='';CP.busca='';const b=$('#cpBusca');if(b)b.value='';
+  if(!$('#cpBusca')&&k)cfDesLista();else cfDesCorpo();
+  (k?$('#cpNovo'):$('#cpNovoPeso')).focus();
+  const tw=$('.cp-corpo');if(tw)tw.scrollTop=tw.scrollHeight;
 }
 function cfSalvarPesagem(){
   const d=CP.data,cat=cfN(CP.cat);if(!d||!cat)return toast('Escolha data e categoria.');
   const up=(id,dados)=>col.doc(id).update({...dados,alteradoEm:firebase.firestore.FieldValue.serverTimestamp(),alteradoPor:meuNome}).catch(e=>toast('Não salvou: '+e.message));
   const novo=dados=>col.doc().set({...novoDoc(dados),aba:'conf'}).catch(e=>toast('Não salvou: '+e.message));
-  if(CP.modo==='lote'){
-    const pm=numBR(CP.pesoM),q=numBR(CP.qtd);if(pm==null)return toast('Digite o peso médio (ou o total e as cabeças).');
-    const dados={tipo:'lote',data:d,mes:d.slice(0,7),cat,piquete:CP.piq||'',qtd:q??'',peso:pm};
-    const ja=conf.find(r=>cfLote(r)&&cfN(r.cat)===cat&&String(r.piquete||'')===(CP.piq||'')&&r.data===d);ja?up(ja.id,dados):novo(dados);
-    confCat=cat;document.body.style.overflow='';fecharForm();toast('Pesagem do lote salva.');return;
-  }
-  const ps=cfLista.filter(x=>numBR(x.peso)!=null);if(!ps.length)return toast('Digite pelo menos um peso.');
-  ps.forEach(x=>{const dados={data:d,mes:d.slice(0,7),cat,piquete:String(x.piquete||''),rgd:x.rgd,sexo:x.sexo||'',peso:numBR(x.peso),ord:cfLista.indexOf(x)};
-    const ja=cfNoDia(x.rgd,d);ja?up(ja.id,dados):novo(dados)});
+  const ps=cfLista.filter(x=>numBR(x.peso)!=null&&(x.mexeu||x.anon));if(!ps.length)return toast('Digite pelo menos um peso.');
+  ps.forEach(x=>{const dados={data:d,mes:d.slice(0,7),cat,piquete:String(x.piquete||''),rgd:x.rgd||'',sexo:x.sexo||'',peso:numBR(x.peso),ord:cfLista.indexOf(x)};
+    const ja=x.anon?(x.id?{id:x.id}:null):cfNoDia(x.rgd,d);ja?up(ja.id,dados):novo(dados)});
   confCat=cat;try{localStorage.setItem('app-nelore-mra-caderneta-confcat',cat)}catch(e){}
-  document.body.style.overflow='';fecharForm();toast(`Pesagem salva: ${ps.length} animal(is).`);
+  document.body.style.overflow='';fecharForm();toast(`Pesagem salva: ${ps.length} peso(s).`);
 }
 // editar / excluir um lançamento
 function cfEditar(id){
