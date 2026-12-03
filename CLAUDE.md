@@ -198,3 +198,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 
 ## Portal
 - Textos dos cartões dos apps curtos e diretos (ex.: "IATF, sêmen e FIV", "Safra e diesel"), letra 14,5px mais escura.
+- Abate (v4): uma data só (sem embarque); topo Data | Frigorífico | Saiu da fazenda. RGDs dentro de uma caixa (último primeiro, mostra 2 e "+N" abre todos; "20.000" vira 20000). Lote com Rendimento (%): sem peso morto é a estimativa (editável, 52 M/51 F); com peso morto é calculado (cinza). Botão "＋ Outro lote" verde tracejado. Bônus/descontos sempre aberto. Resultado completo fixo à direita no PC (embaixo no celular), com R$/@ bruta e classificação. Excel/PDF com Situação, Carcaça kg/cab, Líquido/cab e RGDs por lote.
