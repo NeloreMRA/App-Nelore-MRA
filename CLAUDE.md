@@ -189,3 +189,7 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Aba "Vendas" passou a se chamar **Venda de Gado** (chave continua `vendas`). Salvar uma venda cria/atualiza um doc `geral` situação **Venda** (`vendaId` ↔ `geralId`); excluir a venda exclui o geral. Vendas antigas só ganham o lançamento no Geral quando forem editadas e salvas.
 - SITUACOES: Entrada, Saída, Venda, Abate, Morte, Outros. Cor pela situação (`SIT_COR`), não pela posição.
 - Backup: aba "Caderneta Venda de Gado".
+
+## Caderneta · Relatório do mês
+- Botão "📄 Relatório do mês" no topo (celular: só o ícone). `relMes()` junta Nascimentos, Prenha/Vazia (diagnósticos com data no mês, todas as estações), Confinamento (por categoria: cabeças, peso médio, GMD médio vs pesagem anterior do mesmo RGD), Abate, Venda de Gado e Lançamento Geral (sem os que vieram sozinhos da venda/abate). Só as abas que o usuário pode ver. PDF, Imprimir e Excel (aba Resumo + uma aba por assunto).
+- PDF agora também no Lançamento Geral, Prenha/Vazia (`pdfPz`) e Confinamento (`cfPdf`/`cfImprimir`: imprime a tabela que está na tela).
