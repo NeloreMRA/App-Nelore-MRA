@@ -1584,7 +1584,7 @@ function abRecalc(){
   const tot={qtd:c.cab,'Peso vivo':abNum(c.pv,0),'Média kg':abNum(c.cab?c.pv/c.cab:null,1),'Peso morto':abNum(c.pm,1),'Rend. %':c.rend!=null?abNum(c.rend,2):'','Total @':abNum(c.arr,2),'@ / cab':abNum(c.arrCab,2),
     Bruto:abNum(c.bruto,2),Funrural:abNum(c.fun,2),Frete:abNum(c.frete,2),NF:abNum(c.nf,2),'Comissão':abNum(c.comT,2),'Líquido final':abNum(c.ls.reduce((t,l)=>t+l.final,0),2)};
   const tt=$('#abTotL');if(tt)tt.innerHTML=AB_PC.map((col,k)=>`<td class="${col.r?'r':''}">${k===0?'TOTAL':col.k==='qtd'?c.cab:tot[col.t]??''}</td>`).join('')+'<td></td>';
-  const mk=abPorMarca(c);$('#abMarca').innerHTML=mk.length?`<table class="cf-t ab-mt"><tr><th class="l">Marca</th><th>Cab.</th><th class="r">Líquido final</th></tr>${mk.map(m=>`<tr><td class="l"><b>${esc(m.marca)}</b></td><td>${m.cab}</td><td class="r">${abR(m.final)}</td></tr>`).join('')}</table>`:'';
+  const mk=abPorMarca(c);$('#abMarca').innerHTML=mk.length?`<table class="cf-t ab-mt"><tr><th class="l">Marca</th><th>Qtd cab.</th><th>Líquido por cab.</th><th class="r">Líquido total</th></tr>${mk.map(m=>`<tr><td class="l"><b>${esc(m.marca)}</b></td><td>${m.cab}</td><td>${abR(m.cab?m.final/m.cab:null)}</td><td class="r">${abR(m.final)}</td></tr>`).join('')}<tr class="cf-m"><td class="l">TOTAL</td><td>${c.cab}</td><td>${abR(c.porCab)}</td><td class="r">${abR(c.final)}</td></tr></table>`:'';
   const L=(l,v,cls='')=>`<div class="ab-l ${cls}"><span>${l}</span><b>${v}</b></div>`;
   $('#abRes').innerHTML=`<h3>🧾 Resultado ${c.cab?`<span class="ab-tag ${c.prev?'prev':'ok'}">${c.prev?'Previsão':'Fechado'}</span>`:''}</h3>
     <div class="ab-big"><div><small>Cabeças</small><b>${c.cab||0}</b></div><div><small>Arrobas</small><b>${abNum(c.arr)}</b></div><div><small>Você recebe</small><b class="v">${abR0(c.final)}</b></div><div><small>R$ por @</small><b>${abR(c.arrFinal)}</b></div></div><hr>
@@ -1676,7 +1676,7 @@ function abExcel(id){
     X.tit(ws,`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)} · ${c.prev?'PREVISÃO':'FECHADO'}`);
     X.cab(ws,AB_COLS,[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]);const F={};AB_FMT.forEach((t,k)=>{if(t!=='t')F[k+1]=t==='r'?X.BRL:t==='n0'?X.N0:t==='n1'?X.N1:X.N2});
     c.ls.filter(l=>l.qtd).forEach(l=>X.lin(ws,abLinVals(l).map(v=>v??''),F));X.lin(ws,abTotVals(c).map(v=>v??''),F,1);
-    ws.addRow([]);ws.addRow([]);X.cab(ws,['Por marca','','','Cab.','Líquido final'],[4,5]);abPorMarca(c).forEach(m=>{const r=X.lin(ws,[m.marca,'','',m.cab,m.final],{5:X.BRL});ws.mergeCells(r.number,1,r.number,3)});
+    ws.addRow([]);ws.addRow([]);X.cab(ws,['Por marca','','','Qtd cab.','Líquido por cab.','Líquido total'],[4,5,6]);abPorMarca(c).forEach(m=>{const r=X.lin(ws,[m.marca,'','',m.cab,m.cab?m.final/m.cab:'',m.final],{5:X.BRL,6:X.BRL});ws.mergeCells(r.number,1,r.number,3)});{const r=X.lin(ws,['TOTAL','','',c.cab,c.porCab??'',c.final],{5:X.BRL,6:X.BRL},1);ws.mergeCells(r.number,1,r.number,3)}
     ws.addRow([]);ws.addRow([]);const t=X.cab(ws,['Resultado','','','','Valor'],[5]);ws.mergeCells(t.number,1,t.number,4);
     abResLinhas(a,c).forEach(([l,v,tot])=>{const r=X.lin(ws,[l,'','','',v],{5:X.BRL},tot);ws.mergeCells(r.number,1,r.number,4)});
     ws.addRow([]);ws.addRow([]);[['F','Fêmeas'],['M','Machos']].forEach(([s,n])=>{if(!c.cls[s].some(Boolean))return;X.cab(ws,['Classificação '+n,...AB_FX[s].map(x=>x[0])]);X.lin(ws,['Cabeças',...c.cls[s].map(v=>v||'')])});
@@ -1688,7 +1688,7 @@ function abDoc(a){const c=abCalc(a),an=a.animais||[],f=(v,d=1)=>v==null||!isFini
   const cls=[['F','Fêmeas'],['M','Machos']].filter(([s])=>c.cls[s].some(Boolean)).map(([s,n])=>pdfTab(['Classificação '+n,...AB_FX[s].map(x=>x[0])],[['Cabeças',...c.cls[s].map(v=>v||'')]],[1,2,3,4,5])).join('');
   return pdfDoc(`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)} · ${c.prev?'PREVISÃO':'FECHADO'}`,
     pdfTab(AB_COLS.slice(0,-1),[...c.ls.filter(l=>l.qtd).map(abLinVals),abTotVals(c)].map(v=>v.slice(0,-1).map((x,k)=>{const t=AB_FMT[k];return x==null||x===''?'':t==='t'?x:t==='r'?abR(x):t==='n0'?f(x,0):t==='n1'?f(x):f(x,2)})),[1,2,3],[4,5,6,7,8,9,10,11,12,13,14,15,16,17])
-    +pdfTab(['Por marca','Cab.','Líquido final'],abPorMarca(c).map(m=>[m.marca,m.cab,abR(m.final)]),[1],[2])+res+cls+(an.length?pdfTab(['Nº','RGD','Marca'],an.map((x,k)=>[k+1,x.rgd,x.marca||'']),[0,2]):'')+(a.obs?`<p>Observação: ${pdfEsc(a.obs)}</p>`:''))}
+    +pdfTab(['Por marca','Qtd cab.','Líquido por cab.','Líquido total'],[...abPorMarca(c).map(m=>[m.marca,m.cab,abR(m.cab?m.final/m.cab:null),abR(m.final)]),['TOTAL',c.cab,abR(c.porCab),abR(c.final)]],[1],[2,3])+res+cls+(an.length?pdfTab(['Nº','RGD','Marca'],an.map((x,k)=>[k+1,x.rgd,x.marca||'']),[0,2]):'')+(a.obs?`<p>Observação: ${pdfEsc(a.obs)}</p>`:''))}
 
 function abPdf(id){const a=abPega(id);if(a)gerarPdf(abArq(a),abDoc(a),1100,true)}
 function abImprimir(id){const a=abPega(id);if(a)abImprimeHtml(abDoc(a))}
