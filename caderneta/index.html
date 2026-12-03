@@ -281,7 +281,7 @@ textarea.input{min-height:96px;resize:vertical}
 .ab-maislote{margin-bottom:12px}.ab-maislote small{font-weight:500;color:var(--suave)}
 .ab-mais{margin-top:10px}.ab-mais summary{cursor:pointer;font-weight:700;color:var(--verde-esc);font-size:14px;padding:4px 0}.ab-mais[open] summary{margin-bottom:8px}
 .ab-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ab-big small{display:block;font-size:12px;color:var(--suave);font-weight:600}.ab-big b{font-size:20px}.ab-big b.v{color:#1f6a49}
-.ab-aviso{margin-top:8px;background:#fff8e6;color:#6b4a00;border-radius:9px;padding:7px 10px;font-size:13px}
+.ab-aviso{display:inline-block;margin-top:8px;background:#fff3d6;color:#8a5a00;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
 .ab-rgdbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ab-rgdbar .input{max-width:280px;flex:1}#abRgdN{color:var(--suave);font-size:13.5px}
 .ab-rgds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-height:360px;overflow:auto}.ab-rgds .vd-it{border-right:1px solid var(--linha)}
 .ab-exp{margin-left:auto;display:flex;gap:6px}.cp-top .ab-exp button{margin-left:0}.cp-top .ab-exp+button{margin-left:10px}
@@ -1520,20 +1520,20 @@ function abDesEd(){
       <div class="ab-lt1"><div class="campo"><label>Marca</label><input class="input ab-mk" value="${esc(l.marca||'')}" placeholder="MRA" list="dlMarcas" autocapitalize="characters" oninput="AB.linhas[${i}].marca=this.value;abRecalc()"></div>
         <div class="campo"><label>Sexo</label><div class="ab-sx"><button class="${l.sexo!=='F'?'on':''}" onclick="AB.linhas[${i}].sexo='M';abDesEd()">Macho</button><button class="${l.sexo==='F'?'on':''}" onclick="AB.linhas[${i}].sexo='F';abDesEd()">Fêmea</button></div></div>
         <div class="campo"><label>Cabeças</label>${li(i,'qtd','0','inputmode="numeric"')}</div>
-        <div class="campo ab-rgc"><label>RGDs <small>(opcional) · digite e Enter</small> <span class="ab-rgn" id="abRgn${i}"></span></label><input class="input" placeholder="Ex: 11000" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();abRgdAdd(${i},this)}" onpaste="abRgdColar(event,${i})"></div></div>
+        <div class="campo ab-rgc"><label>RGDs <span class="ab-rgn" id="abRgn${i}"></span></label><input class="input" placeholder="Ex: 11000" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();abRgdAdd(${i},this)}" onpaste="abRgdColar(event,${i})"></div></div>
       ${(l.rgds||[]).length?`<div class="ab-chips">${l.rgds.map((r,k)=>`<span class="ab-chip">${esc(r)}<b onclick="AB.linhas[${i}].rgds.splice(${k},1);abDesEd()">×</b></span>`).join('')}</div>`:''}
       <div class="ab-lt2"><div class="campo"><label>Peso vivo total (kg)</label>${li(i,'pv','na fazenda','inputmode="decimal"')}</div>
         <div class="campo"><label>Peso morto total (kg)</label>${li(i,'pm','do frigorífico','inputmode="decimal"')}</div>
         <div class="campo"><label>Valor da @ (R$)</label>${li(i,'valor','R$','inputmode="decimal"')}</div></div>
       <div class="ab-lres" id="abLr${i}"></div></div>`).join('')}
-    <button class="btn btn-ghost ab-maislote" onclick="const u=AB.linhas[AB.linhas.length-1]||{};AB.linhas.push({marca:u.marca||'MRA',sexo:u.sexo==='M'?'F':'M',qtd:'',pv:'',pm:'',rend:'',valor:'',fun:u.fun||'1,63',rgds:[]});abDesEd()">+ Outro lote <small>(outra marca ou sexo)</small></button>
-    <div class="ab-sec ab-desp"><h3>💸 Despesas <small>saem do valor que você recebe</small></h3>
+    <button class="btn btn-ghost ab-maislote" onclick="const u=AB.linhas[AB.linhas.length-1]||{};AB.linhas.push({marca:u.marca||'MRA',sexo:u.sexo==='M'?'F':'M',qtd:'',pv:'',pm:'',rend:'',valor:'',fun:u.fun||'1,63',rgds:[]});abDesEd()">+ Outro lote</button>
+    <div class="ab-sec ab-desp"><h3>💸 Despesas</h3>
       <div class="ab-g3"><div class="campo"><label>Frete total (R$)</label><input class="input ab-num" inputmode="decimal" placeholder="R$ 0" value="${esc(AB.frete||'')}" oninput="AB.frete=this.value;abRecalc()"></div>
         <div class="campo"><label>Funrural (%)</label><input class="input ab-num" inputmode="decimal" value="${esc(fun)}" oninput="AB.linhas.forEach(l=>l.fun=this.value);abRecalc()"></div>
         ${dsc('nf','NF / Fundersul (R$)')}</div>
       <div class="ab-com">${(AB.comissoes||[]).map((c,i)=>`<div class="ab-crow"><input class="input" placeholder="Comissão de quem?" value="${esc(c.nome||'')}" oninput="AB.comissoes[${i}].nome=this.value;abRecalc()"><input class="input ab-num" inputmode="decimal" placeholder="0" value="${esc(c.pct||'')}" oninput="AB.comissoes[${i}].pct=this.value;abRecalc()" style="max-width:96px"><select class="input" style="max-width:66px;padding:8px 4px" onchange="AB.comissoes[${i}].tipo=this.value;abRecalc()"><option ${c.tipo!=='R$'?'selected':''}>%</option><option ${c.tipo==='R$'?'selected':''}>R$</option></select><span class="ab-cv" id="abCom${i}"></span><button class="cf-x" onclick="AB.comissoes.splice(${i},1);abDesEd()">✕</button></div>`).join('')}<button class="btn btn-ghost" onclick="AB.comissoes.push({nome:'',pct:'1',tipo:'%'});abDesEd()">+ Comissão</button></div>
       <div class="ab-dtot" id="abDesp"></div></div>
-    <details class="ab-sec ab-ajus" ${['precoce','bonusQual','descQual','outros'].some(k=>abN(d[k]))?'open':''}><summary>⚖️ Bônus e descontos do frigorífico <small>(se tiver no romaneio)</small></summary>
+    <details class="ab-sec ab-ajus" ${['precoce','bonusQual','descQual','outros'].some(k=>abN(d[k]))?'open':''}><summary>⚖️ Bônus e descontos do frigorífico</summary>
       <div class="ab-g4">${dsc('precoce','Precoce (+)')}${dsc('bonusQual','Bônus qualidade (+)')}${dsc('descQual','Desconto qualidade (−)')}${dsc('outros','Outros descontos (−)')}</div></details>
     <div class="ab-sec"><div class="campo" style="margin:0"><label>Observação</label><input class="input" value="${esc(AB.obs||'')}" oninput="AB.obs=this.value"></div>
       <label class="ab-chk"><input type="checkbox" ${AB.geral?'checked':''} onchange="AB.geral=this.checked"> Lançar no Lançamento Geral como saída (Abate)</label></div>
@@ -1549,7 +1549,7 @@ function abRecalc(){
   const L=(l,v,cls='')=>`<div class="ab-l ${cls}"><span>${l}</span><b>${v}</b></div>`;
   const tb=(s,t)=>{const fx=AB_FX[s],q=c.cls[s];return q.some(Boolean)?`<div><b>${t}</b><table class="cf-t ab-ct"><tr>${fx.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${q.map(v=>`<td>${v||''}</td>`).join('')}</tr></table></div>`:''};
   $('#abRes').innerHTML=`<div class="ab-big"><div><small>Cabeças</small><b>${c.cab||0}</b></div><div><small>Arrobas</small><b>${abNum(c.arr)}</b></div><div><small>Você recebe</small><b class="v">${abR0(c.final)}</b></div><div><small>R$ por @</small><b>${abR(c.arrFinal)}</b></div></div>
-    ${c.prev&&c.cab?'<div class="ab-aviso">⚠️ Sem o peso morto do frigorífico: é uma <b>previsão</b> (rendimento de 52% machos e 51% fêmeas).</div>':''}
+    ${c.prev&&c.cab?'<div class="ab-aviso">Previsão</div>':''}
     <details class="ab-mais"><summary>Ver a conta completa</summary>
       ${L('Peso vivo',abNum(c.pv,0)+' kg')}${L('Peso morto',abNum(c.pm,0)+' kg')}${L('Rendimento',c.rend!=null?abNum(c.rend)+'%':'—')}${L('@ média por cabeça',abNum(c.arrCab,2))}<hr>
       ${L('Valor bruto',abR(c.bruto))}${L('Funrural',' − '+abR(c.fun))}${c.extras?L('Descontos / bônus',(c.extras<0?' − ':' + ')+abR(Math.abs(c.extras))):''}${L('Líquido do frigorífico',abR(c.liqFrig),'fort')}
@@ -1667,7 +1667,7 @@ function raDes(){const {L,T,prev}=raDados(),r=v=>v?abR0(v):'',n=v=>v||'';
   $('#raCorpo').innerHTML=`<div class="cf-tw" style="width:100%;max-height:none"><table class="cf-t" style="width:100%"><thead><tr>${RA_COLS.map((h,k)=>`<th class="${k?'':'l'}${k===1||k===3?' ra-cab':''}">${h}</th>`).join('')}</tr></thead><tbody>
     ${L.map(x=>`<tr style="cursor:default"><td class="l">${x.n}</td><td class="ra-cab">${n(x.vc)}</td><td>${r(x.vr)}</td><td class="ra-cab">${n(x.ac)}</td><td>${r(x.ar)}</td><td><b>${r(x.vr+x.ar)}</b></td></tr>`).join('')}
     <tr class="cf-m"><td class="l">TOTAL</td><td class="ra-cab">${T.vc}</td><td>${abR0(T.vr)}</td><td class="ra-cab">${T.ac}</td><td>${abR0(T.ar)}</td><td>${abR0(T.vr+T.ar)}</td></tr></tbody></table></div>
-    <div class="cf-leg">Abate = líquido final (depois de funrural, descontos, comissões e frete).${prev?` ${prev} abate(s) ainda em previsão não entram.`:''}</div>`}
+    `}
 function raExcel(){const {L,T}=raDados();abXlsx('Resumo do ano '+RA.ano,(wb,X)=>{const ws=wb.addWorksheet('Resumo '+RA.ano);ws.columns=[14,14,18,14,20,18].map(w=>({width:w}));
   X.tit(ws,'Resumo do ano '+RA.ano,'Venda de gado + Abate (líquido final, só os fechados)');X.cab(ws,RA_COLS,[2,3,4,5,6]);const F={3:X.BRL,5:X.BRL,6:X.BRL};
   L.forEach(x=>X.lin(ws,[x.n,x.vc||'',x.vr||'',x.ac||'',x.ar||'',x.vr+x.ar||''],F));X.lin(ws,['TOTAL',T.vc,T.vr,T.ac,T.ar,T.vr+T.ar],F,1)})}
@@ -1713,7 +1713,7 @@ function rmSecoes(){const M=RM.mes,D=RM.d,no=x=>String(x.data||'').startsWith(M)
     S.push({t:'📝 Lançamento Geral',res:v.length?Object.entries(cnt).map(([k,n])=>`${k}: ${n}`).join(' · '):'Nenhum outro lançamento.',cab:['Data','Situação','Qtd','Animais','Observação'],c:[0,2],ls:v.map(i=>[fmtData(i.data),i.situacao||'',gQtd(i)||'',gAn(i).join(' '),obsGeral(i)])})}
   return S}
 function rmDes(){const S=rmSecoes();
-  $('#rmCorpo').innerHTML=`<div class="rm-res">${S.map(s=>`<div class="rm-l"><b>${s.t}</b><span>${esc(s.res)}</span></div>`).join('')}</div><div class="cf-leg">O PDF traz o resumo e as listas de cada assunto do mês.</div>`}
+  $('#rmCorpo').innerHTML=`<div class="rm-res">${S.map(s=>`<div class="rm-l"><b>${s.t}</b><span>${esc(s.res)}</span></div>`).join('')}</div>`}
 function rmDoc(){const S=rmSecoes(),res=`<table class="res" style="width:100%"><thead><tr><th>Assunto</th><th>Resumo do mês</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${pdfEsc(s.t.replace(/^\S+\s/,''))}</b></td><td>${pdfEsc(s.res)}</td></tr>`).join('')}</tbody></table>`;
   return pdfDoc('Relatório do mês · '+nomeMes(RM.mes),'Caderneta · Fazenda Paraíso',res+S.filter(s=>s.ls.length).map(s=>`<h2 style="font-size:15px;color:#1f5f43;margin:6px 0">${pdfEsc(s.t.replace(/^\S+\s/,''))}</h2>`+pdfTab(s.cab,s.tot?[...s.ls,s.tot]:s.ls,s.c||[],s.d||[])).join(''))}
 function rmPdf(){gerarPdf('Relatorio '+nomeMes(RM.mes),rmDoc(),1000,false)}
