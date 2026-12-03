@@ -195,3 +195,6 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - PDF agora também no Lançamento Geral, Prenha/Vazia (`pdfPz`) e Confinamento (`cfPdf`/`cfImprimir`: imprime a tabela que está na tela).
 - Abate (v2, mais simples): editor em cartões por lote (Marca, Sexo Macho/Fêmea, Cabeças, Peso vivo, Peso morto, Valor da @) com os RGDs DENTRO do lote (`linhas[i].rgds`; só número ganha a marca do lote na frente). `animais` do abate é montado dos lotes ao salvar. Funrural (um só, vale pra todos os lotes), descontos, comissões, embarque e origem ficam em "Mais". Resultado grande (cabeças, @, você recebe, R$/@) e "Ver a conta completa".
 - Abate (v3): RGDs ao lado de Cabeças (linha: Marca | Sexo | Cabeças | RGDs), todos os campos com 46px de altura (alinhados). Seção **💸 Despesas** (fundo bege): Frete, Funrural %, NF/Fundersul, Comissões e a soma (funrural R$, frete por cabeça, total de despesas e por cabeça). **Bônus e descontos do frigorífico** (fundo azul, fechado). Embarque/origem num "mais" em cima.
+
+## Portal
+- Textos dos cartões dos apps curtos e diretos (ex.: "IATF, sêmen e FIV", "Safra e diesel"), letra 14,5px mais escura.
