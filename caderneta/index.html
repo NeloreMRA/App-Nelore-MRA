@@ -40,6 +40,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .aba{border:0;background:none;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:700;color:var(--suave);white-space:nowrap}
 .aba.on{background:#fff;color:var(--verde-esc);box-shadow:0 1px 3px #0002}
 .aba-cel{display:none}
+.btn-rel{border:1px solid #ffffff44;background:#ffffff1a;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}.btn-rel:hover{background:#ffffff2e}
+.rm-res{display:grid;gap:6px}.rm-l{display:flex;gap:12px;align-items:baseline;border:1px solid #e1e7e3;border-radius:10px;padding:9px 12px}.rm-l b{min-width:170px;font-size:14.5px}.rm-l span{color:var(--suave);font-size:14px}
 /* cabeçalho da lista */
 .cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .barra-f{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 12px;margin-bottom:14px}
@@ -159,7 +161,7 @@ textarea.input{min-height:96px;resize:vertical}
 .pz-sel{width:100%;border:1px solid #d7ded9;border-radius:8px;padding:6px 8px;font-size:14.5px;font-weight:800;outline:none}
 .pz-sel.P{background:#e3f3e8;color:#1f6a49;border-color:#b9dcc6}.pz-sel.V{background:#fbeeec;color:#a33627;border-color:#ecc3bd}.pz-sel.T{background:#fdf0dc;color:#9a5a12;border-color:#efd3a6}
 .reg.vdc{display:block;padding:12px 14px}
-.vdc-top{display:flex;align-items:baseline;gap:8px}.vdc-tot{font-size:17px;font-weight:800;color:var(--verde-esc)}.vdc-dt{margin-left:auto;font-size:12.5px;color:var(--muito-suave);position:relative;top:7px}.vdc-x{align-self:center;border:0;background:none;color:#a7b1aa;font-size:11px;width:20px;height:20px;line-height:20px;padding:0;border-radius:5px}.vdc-x:hover{background:#fbeeec;color:#a33627}
+.vdc-top{display:flex;align-items:baseline;gap:8px}.vdc-tot{font-size:17px;font-weight:800;color:var(--verde-esc)}.vdc-dt{margin-left:auto;font-size:12.5px;color:var(--muito-suave)}.vdc-x{align-self:center;border:0;background:none;color:#a7b1aa;font-size:11px;width:20px;height:20px;line-height:20px;padding:0;border-radius:5px}.vdc-x:hover{background:#fbeeec;color:#a33627}
 .vdc-sub{font-size:12.5px;color:var(--suave);margin:1px 0 6px}
 .vd-oculto{display:none!important}
 .g-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.g-chips:empty{display:none}.g-x{cursor:pointer}.g-x:hover{background:#fde7e5;color:#9b3127}
@@ -207,6 +209,7 @@ textarea.input{min-height:96px;resize:vertical}
   .pz-reg{grid-template-columns:minmax(0,1fr) 118px 30px;row-gap:0}.pz-reg .info{grid-column:1;grid-row:2}.pz-reg .info.por,.pz-reg .pz-obs,.pz-cab .info.obs{display:none!important}.pz-obs-cel{display:inline}.pz-reg .info{white-space:normal}.pz-reg .rgd{grid-row:1}
   .pz-reg .pz-sel{grid-column:2;grid-row:1/3}.pz-reg .xdel{grid-column:3;grid-row:1/3}
   .pz-cab{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.pz-cab>*{grid-row:1!important;grid-column:auto!important}.pz-cab .info.por,.pz-cab>span:last-child{display:none!important}
+  .btn-rel span{display:none}.btn-rel{padding:8px 11px;font-size:17px}.rm-l{flex-direction:column;gap:2px}
   .aba-cel{display:flex;align-items:center;width:100%;border:1px solid #d7ded9;background:#fff;border-radius:12px;padding:11px 14px;font-size:16px;font-weight:800;color:var(--verde-esc);margin-bottom:12px;box-shadow:0 1px 3px #0001}.aba-cel i{margin-left:auto;font-style:normal;color:var(--suave)}
   .abas{display:none;position:absolute;left:16px;right:16px;z-index:30;width:auto;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#fff;border:1px solid #d7ded9;box-shadow:0 8px 24px #0003;margin-top:-6px}.abas.aberta{display:grid}
   .aba{padding:13px 10px;font-size:15px;text-align:left;background:#f3f5f3}.aba.on{background:#153e2c;color:#fff}
@@ -295,6 +298,7 @@ textarea.input{min-height:96px;resize:vertical}
   <img src="../logo.webp" alt="Nelore MRA">
   <div><div class="t">Caderneta</div><div class="s" id="quem"></div></div>
   <div class="acoes">
+    <button class="btn-rel" onclick="relMes()" title="Relatório do mês">📄 <span>Relatório do mês</span></button>
     <button class="icobtn so-cel" onclick="abrirMenu(event)" aria-label="Mais opções">⋯</button>
   </div>
 </div></header>
@@ -321,7 +325,7 @@ textarea.input{min-height:96px;resize:vertical}
         <div class="campo pz-desk"><label>Resultado</label><select id="pzRes"><option value="">—</option><option>Prenha</option><option>Vazia</option><option>PRT</option></select></div>
         <div class="campo pz-desk"><label>&nbsp;</label><button class="btn btn-primary" onclick="lancarPz($('#pzRes').value)">+ Lançar</button></div>
         <div class="pz-bts pz-cel"><button class="pz-b P" onclick="lancarPz('Prenha')">Prenha</button><button class="pz-b V" onclick="lancarPz('Vazia')">Vazia</button><button class="pz-b T" onclick="lancarPz('PRT')">PRT</button></div>
-        <div class="campo so-desk" style="margin-left:auto"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn btn-ghost" onclick="exportarPz()">⬇ Excel</button><button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button></div></div>
+        <div class="campo so-desk" style="margin-left:auto"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="btn btn-ghost" onclick="exportarPz()">⬇ Excel</button><button class="btn btn-ghost" onclick="pdfPz()">📄 PDF</button><button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button></div></div>
       </div>
       <div class="pz-chips" id="pzChips"></div>
       <div class="pz-lista" id="pzLista"><div class="vazio">Carregando...</div></div>
@@ -544,7 +548,7 @@ const obsHtml=o=>o?(OBS_LISTA.some(x=>String(o).toLowerCase().startsWith(x.toLow
 function minisHtml(i){return (i.fotos||[]).map(f=>miniFotos[f]?`<img src="${miniFotos[f]}" alt="" onclick="event.stopPropagation();verFotoId('${f}')">`:'<span>📷</span>').join('')}
 function carregarMinis(v){v.forEach(i=>(i.fotos||[]).forEach(f=>{if(!(f in miniFotos)){miniFotos[f]='';colFotos.doc(f).get().then(d=>{if(d.exists){miniFotos[f]=d.data().dados;desenhar()}}).catch(()=>{})}}))}
 function desenhar(){
-  {const b=$('#btnPdfCad');if(b)b.style.display=aba==='vendas'||aba==='nasc'?'':'none'}
+  {const b=$('#btnPdfCad');if(b)b.style.display=aba==='vendas'||aba==='nasc'||aba==='geral'?'':'none'}
   if(aba==='prenhez')return desenharPz();
   guardarFiltros();
   itens=todos.filter(i=>i.aba===aba&&(!mes||i.mes===mes));
@@ -596,7 +600,7 @@ function abaLista(ev){ev.stopPropagation();const a=$('#abas');if(a.classList.tog
 function abrirMenu(ev){
   ev.stopPropagation();const old=$('.menu');if(old){old.remove();return}
   const m=document.createElement('div');m.className='menu';
-  m.innerHTML=aba==='abate'?`<button onclick="abExcelTodos()">⬇ Excel</button><button onclick="abPdfTodos()">📄 PDF</button><button onclick="abImprimirTodos()">🖨 Imprimir</button><button onclick="resumoAno()">📊 Resumo do ano</button>`:aba==='conf'?`<button onclick="cfExcel()">⬇ Excel</button><button onclick="cfImportar()">⬆ Importar Excel</button>`:aba==='prenhez'?`<button onclick="exportarPz()">⬇ Excel</button><button onclick="window.print()">🖨 Imprimir</button>`:`<button onclick="exportarMes()">⬇ Excel</button>${aba==='vendas'||aba==='nasc'?'<button onclick="exportarMes(true)">📄 PDF</button>':''}${aba==='vendas'?'<button onclick="resumoAno()">📊 Resumo do ano</button>':''}<button onclick="window.print()">🖨 Imprimir</button>`;
+  m.innerHTML=aba==='conf'?`<button onclick="cfExcel()">⬇ Excel</button><button onclick="cfPdf()">📄 PDF</button><button onclick="cfImprimir()">🖨 Imprimir</button><button onclick="cfImportar()">⬆ Importar Excel</button>`:aba==='abate'?`<button onclick="abExcelTodos()">⬇ Excel</button><button onclick="abPdfTodos()">📄 PDF</button><button onclick="abImprimirTodos()">🖨 Imprimir</button><button onclick="resumoAno()">📊 Resumo do ano</button>`:aba==='conf'?`<button onclick="cfExcel()">⬇ Excel</button><button onclick="cfImportar()">⬆ Importar Excel</button>`:aba==='prenhez'?`<button onclick="exportarPz()">⬇ Excel</button><button onclick="pdfPz()">📄 PDF</button><button onclick="window.print()">🖨 Imprimir</button>`:`<button onclick="exportarMes()">⬇ Excel</button><button onclick="exportarMes(true)">📄 PDF</button>${aba==='vendas'?'<button onclick="resumoAno()">📊 Resumo do ano</button>':''}<button onclick="window.print()">🖨 Imprimir</button>`;
   document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0);
 }
 
@@ -995,6 +999,9 @@ function exportarMes(pdf){
   const v=visiveis().slice().reverse();if(!v.length){toast('Nada pra exportar.');return}
   let ws;
   if(aba==='vendas')return vdEscolherExcel(v,pdf);
+  if(pdf){const per=mes?nomeMes(mes):'Todos os meses',cnt={};v.forEach(i=>{cnt[i.situacao||'—']=(cnt[i.situacao||'—']||0)+gQtd(i)});
+    return gerarPdf('Lancamento Geral '+per,pdfDoc('Lançamento Geral',per,pdfTab(['Data','Situação','Animais (RGD)','Qtd','Observação','Por'],v.map(i=>[fmtData(i.data),i.situacao||'',gAn(i).join(' '),gQtd(i)||'',obsGeral(i),i.criadoPorNome||'']),[0,3])
+      +pdfResumo('Resumo por situação','Cabeças',Object.entries(cnt),Object.values(cnt).reduce((a,b)=>a+b,0),false)))}
   if(aba==='nasc'){
     ws=XLSX.utils.json_to_sheet(v.map(i=>({RGD_MAE:i.rgdMae||'',N_RECEPTORA:i.receptora||'',SEXO:i.sexo||'',DATA_NASCIMENTO:fmtData(i.data),PESO_KG:numBR(i.peso)??'',PELAGEM:i.pelagem||'',OBSERVACAO:i.obs||'',LANCADO_POR:i.criadoPorNome||''})));
     ws['!cols']=[{wch:14},{wch:14},{wch:6},{wch:16},{wch:9},{wch:16},{wch:30},{wch:18}];
@@ -1088,6 +1095,9 @@ function exportarPz(){
   ws['!cols']=[{wch:14},{wch:12},{wch:12},{wch:34},{wch:18}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Prenhez');XLSX.writeFile(wb,`caderneta_prenhez_${estPz.replace(/[^0-9A-Za-z]+/g,'-')}.xlsx`);
 }
+function pdfPz(){const v=visiveisPz();if(!v.length){toast('Nada pra exportar.');return}const c=r=>v.filter(x=>x.resultado===r).length;
+  gerarPdf('Prenha Vazia '+estPz,pdfDoc('Prenha/Vazia','Estação '+estPz,pdfTab(['RGD','Resultado','Data','Observação','Por'],v.map(x=>[x.rgd,x.resultado||'',fmtData(x.data),x.obs||'',x.por||'']),[1,2])
+    +pdfResumo('Resumo','Cabeças',[['Prenha',c('Prenha')],['Vazia',c('Vazia')],['PRT',c('PRT')]],v.length,false)))}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
 <script src="../teclado.js"></script>
@@ -1134,7 +1144,7 @@ function desenharConf(){
   const piqs=confCat?cfPiqsDe(confCat):[];if(confPiq&&!piqs.includes(confPiq))confPiq='';
   $('#cfFiltro').innerHTML=`<div class="campo cf-cat"><label>Categoria</label>${cats.length?`<select class="input" onchange="trocaConf(this.value)">${cats.map(c=>`<option ${c===confCat?'selected':''}>${esc(c)}</option>`).join('')}</select>`:'<div class="input" style="color:var(--suave)">Nenhuma ainda</div>'}</div>
     ${cats.length?`<div class="campo"><label>Piquete</label><select class="input" onchange="confPiq=this.value;desenharConf()"><option value="">Todos</option>${piqs.map(p=>`<option ${p===confPiq?'selected':''}>${esc(p)}</option>`).join('')}</select></div>`:''}
-    <div class="cf-bts"><button class="btn btn-ghost" onclick="cfImportar()">⬆ Importar</button><button class="btn btn-ghost" onclick="cfExcel()">⬇ Excel</button><button class="btn btn-primary" onclick="cfPesagem()">+ Pesagem</button></div>`;
+    <div class="cf-bts"><button class="btn btn-ghost" onclick="cfImportar()">⬆ Importar</button><button class="btn btn-ghost" onclick="cfExcel()">⬇ Excel</button><button class="btn btn-ghost so-desk" onclick="cfPdf()">📄 PDF</button><button class="btn btn-ghost so-desk" onclick="cfImprimir()">🖨 Imprimir</button><button class="btn btn-primary" onclick="cfPesagem()">+ Pesagem</button></div>`;
   $('#cfVis').innerHTML=`<button class="${confVis==='res'?'on':''}" onclick="confVis='res';desenharConf()">📊 Resumo</button><button class="${confVis==='lan'?'on':''}" onclick="confVis='lan';desenharConf()">📋 Lançamentos</button>`;
   if(!cats.length){$('#cfCorpo').innerHTML='<div class="vazio">Nenhuma pesagem ainda.<br>Toque em <b>+ Pesagem</b> ou <b>⬆ Importar</b>.</div>';return}
   if(confVis==='lan')return cfLancamentos();
@@ -1397,6 +1407,12 @@ function cfGravarImp(){
   fecharForm();toast(`Importado: ${n} novo(s)${a?`, ${a} atualizado(s)`:''}.`);
 }
 // ---- Excel: datas lado a lado (resumo) + lançamentos ----
+// PDF / Imprimir do Confinamento: a(s) tabela(s) que estão na tela (resumo ou lançamentos), sem campos e botões
+function cfDoc(){const ts=[...document.querySelectorAll('#cfCorpo table.cf-t')];if(!ts.length)return null;
+  const h=ts.map(t=>{const c=t.cloneNode(true);c.querySelectorAll('input,select').forEach(i=>i.replaceWith(document.createTextNode(/^\d{4}-\d{2}-\d{2}$/.test(i.value)?fmtData(i.value):(i.value||''))));c.querySelectorAll('button,.cf-alca').forEach(x=>x.remove());c.removeAttribute('class');return c.outerHTML}).join('');
+  return pdfDoc('Confinamento · '+(confCat||''),confPiq?'Piquete '+confPiq:'Todos os piquetes',h.replace(/▾|▴|▲|▼/g,''))}
+function cfPdf(){const d=cfDoc();if(!d)return toast('Nada pra exportar.');gerarPdf('Confinamento '+(confCat||''),d,1000,true)}
+function cfImprimir(){const d=cfDoc();if(!d)return toast('Nada pra imprimir.');abImprimeHtml(d)}
 function cfExcel(){
   if(typeof XLSX==='undefined')return toast('Sem internet para gerar o Excel.');
   cfIndex();const lotes=cfLotes(),naCat=conf.filter(r=>cfN(r.cat)===confCat),wb=XLSX.utils.book_new();
@@ -1629,6 +1645,52 @@ function raExcel(){const {L,T}=raDados();abXlsx('Resumo do ano '+RA.ano,(wb,X)=>
   L.forEach(x=>X.lin(ws,[x.n,x.vc||'',x.vr||'',x.ac||'',x.ar||'',x.vr+x.ar||''],F));X.lin(ws,['TOTAL',T.vc,T.vr,T.ac,T.ar,T.vr+T.ar],F,1)})}
 function raDoc(){const {L,T}=raDados(),r=v=>v?abR(v):'';return pdfDoc('Resumo do ano '+RA.ano,'Venda de gado + Abate (líquido final, só os fechados)',pdfTab(RA_COLS,[...L.map(x=>[x.n,x.vc||'',r(x.vr),x.ac||'',r(x.ar),r(x.vr+x.ar)]),['TOTAL',T.vc,abR(T.vr),T.ac,abR(T.ar),abR(T.vr+T.ar)]],[1,3],[2,4,5]))}
 function raPdf(){gerarPdf('Resumo do ano '+RA.ano,raDoc(),900,false)}
+/* ---------- RELATÓRIO DO MÊS: tudo que aconteceu no mês num documento só (PDF, Imprimir e Excel) ----------
+   Junta Nascimentos, Prenha/Vazia, Confinamento, Abate, Venda de Gado e Lançamento Geral (só as abas que o usuário pode ver).
+   No Geral não repete o que veio sozinho da Venda de Gado e do Abate (vendaId/abateId). */
+let RM={mes:'',d:null};
+const rmPode=a=>!ABAS_OK||ABAS_OK.includes(a);
+async function relMes(){fecharForm();const m=document.createElement('div');m.className='modal';m.id='form';m.onclick=e=>{if(e.target===m)fecharForm()};
+  m.innerHTML=`<div class="folha" style="width:min(820px,100%)"><div class="folha-cab"><h2>📄 Relatório do mês</h2><select class="input" id="rmMes" style="width:auto;margin-left:8px" onchange="RM.mes=this.value;rmDes()"></select><button class="x" onclick="fecharForm()">×</button></div>
+    <div class="folha-corpo" id="rmCorpo"><div class="vazio">Juntando tudo...</div></div>
+    <div class="folha-pe"><button class="btn btn-primary" onclick="rmPdf()">📄 PDF</button><button class="btn btn-ghost" onclick="abImprimeHtml(rmDoc())">🖨 Imprimir</button><button class="btn btn-ghost" onclick="rmExcel()">⬇ Excel</button><button class="btn btn-ghost" style="margin-left:auto" onclick="fecharForm()">Fechar</button></div></div>`;
+  document.body.appendChild(m);
+  const [nasc,geral,vendas,abate,cf]=await Promise.all(['nasc','geral','vendas','abate','conf'].map(a=>rmPode(a)?raPega(a):Promise.resolve([])));
+  let pzs=[];if(rmPode('prenhez'))pzs=(await Promise.all(listaEstacoes().map(e=>refPz(e).get().then(d=>Object.values((d.exists&&d.data().animais)||{}).map(x=>({...x,_est:e}))).catch(()=>[])))).flat();
+  RM.d={nasc,geral,vendas,abate,cf,pzs};
+  const ms=[...new Set([hoje().slice(0,7),...[nasc,geral,vendas,abate,cf].flat().map(x=>String(x.data||'').slice(0,7)),...pzs.map(x=>String(x.data||'').slice(0,7))].filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
+  if(!RM.mes||!ms.includes(RM.mes))RM.mes=mes&&ms.includes(mes)?mes:ms[0];
+  const s=$('#rmMes');if(!s)return;s.innerHTML=ms.map(x=>`<option value="${x}" ${x===RM.mes?'selected':''}>${nomeMes(x)}</option>`).join('');rmDes()}
+// monta as seções do mês: [{t:título, cab:[...], ls:[[...]], tot:[...]|null, res:'texto do resumo'}]
+function rmSecoes(){const M=RM.mes,D=RM.d,no=x=>String(x.data||'').startsWith(M),S=[],num=v=>v==null||!isFinite(v)?'':abNum(v,0);
+  if(rmPode('nasc')){const v=D.nasc.filter(no).sort((a,b)=>String(a.data).localeCompare(String(b.data))),mc=v.filter(i=>i.sexo==='M').length,fc=v.filter(i=>i.sexo==='F').length;
+    S.push({t:'🐮 Nascimentos',res:v.length?`${v.length} nascimento(s) · ${mc} macho(s) · ${fc} fêmea(s)`:'Nenhum nascimento.',cab:['Data','RGD da mãe','Nº receptora','Sexo','Peso (kg)','Pelagem','Observação'],c:[0,3,4],ls:v.map(i=>[fmtData(i.data),i.rgdMae||'',i.receptora||'',i.sexo||'',i.peso||'',i.pelagem||'',i.obs||''])})}
+  if(rmPode('prenhez')){const v=D.pzs.filter(no),c=r=>v.filter(x=>x.resultado===r).length;
+    S.push({t:'🩺 Prenha/Vazia',res:v.length?`${v.length} diagnóstico(s) · ${c('Prenha')} prenha(s) · ${c('Vazia')} vazia(s)${c('PRT')?` · ${c('PRT')} PRT`:''}${v.length?` · ${abNum(c('Prenha')/v.length*100)}% prenhez`:''}`:'Nenhum diagnóstico.',
+      cab:['Estação','Resultado','Cabeças'],c:[0,2],ls:[...new Set(v.map(x=>x._est))].flatMap(e=>['Prenha','Vazia','PRT'].map(r=>[e,r,v.filter(x=>x._est===e&&x.resultado===r).length]).filter(l=>l[2]))})}
+  if(rmPode('conf')){const v=D.cf.filter(x=>no(x)&&x.peso!=null&&x.peso!==''),cats=[...new Set(v.map(x=>cfN(x.cat)))].sort();
+    // GMD por animal numerado: compara com a pesagem anterior do mesmo RGD
+    const ant=r=>D.cf.filter(x=>!cfLote(x)&&cfN(x.rgd)&&cfN(x.rgd)===cfN(r.rgd)&&cfN(x.cat)===cfN(r.cat)&&x.data<r.data&&x.peso!=null&&x.peso!=='').sort((a,b)=>b.data.localeCompare(a.data))[0];
+    const ls=cats.map(c=>{const r=v.filter(x=>cfN(x.cat)===c),cab=r.reduce((t,x)=>t+(cfLote(x)?Number(x.qtd)||0:1),0),pt=r.reduce((t,x)=>t+Number(x.peso)*(cfLote(x)?Number(x.qtd)||0:1),0);
+      const gs=r.filter(x=>!cfLote(x)&&cfN(x.rgd)).map(x=>{const a=ant(x);if(!a)return null;const d=(new Date(x.data)-new Date(a.data))/864e5;return d>0?(x.peso-a.peso)/d:null}).filter(g=>g!=null);
+      return [c,[...new Set(r.map(x=>fmtData(x.data)))].join(', '),cab,cab?abNum(pt/cab,1):'',gs.length?abNum(gs.reduce((a,b)=>a+b,0)/gs.length,2):'']});
+    S.push({t:'⚖️ Confinamento',res:v.length?`${ls.reduce((t,l)=>t+l[2],0)} cabeça(s) pesada(s) em ${cats.length} categoria(s)`:'Nenhuma pesagem.',cab:['Categoria','Pesagens','Cabeças','Peso médio (kg)','GMD médio (kg/dia)'],c:[2],d:[3,4],ls})}
+  if(rmPode('abate')){const v=D.abate.filter(no).sort((a,b)=>String(a.data).localeCompare(String(b.data))),cs=v.map(abCalc),f=k=>cs.reduce((t,c)=>t+(c[k]||0),0);
+    S.push({t:'🥩 Abate',res:v.length?`${v.length} abate(s) · ${f('cab')} cabeças · ${abNum(f('arr'))} @ · líquido ${abR(f('final'))}`:'Nenhum abate.',cab:['Data','Frigorífico','Situação','Cab.','Total @','Rend. %','R$ / @ líquida','Líquido final'],c:[0,2,3],d:[4,5,6,7],
+      ls:v.map((a,k)=>{const c=cs[k];return [fmtData(a.data),a.local||'',c.prev?'Previsão':'Fechado',c.cab,abNum(c.arr),c.rend!=null?abNum(c.rend):'',abR(c.arrFinal),abR(c.final)]}),tot:v.length>1?['TOTAL','','',f('cab'),abNum(f('arr')),'','',abR(f('final'))]:null})}
+  if(rmPode('vendas')){const v=D.vendas.filter(no).sort((a,b)=>String(a.data).localeCompare(String(b.data))),cab=v.reduce((t,i)=>t+(i.animais||[]).length,0),tot=v.reduce((t,i)=>t+vdTotal(i),0);
+    S.push({t:'💰 Venda de Gado',res:v.length?`${v.length} venda(s) · ${cab} cabeças · ${abR(tot)}`:'Nenhuma venda.',cab:['Data','Comprador','Cab.','Valor / cab','Total','Animais'],c:[0,2],d:[3,4],
+      ls:v.map(i=>[fmtData(i.data),i.comprador||'',(i.animais||[]).length,brl(vdCab(i)),brl(vdTotal(i)),vdAnimaisTxt(i)]),tot:v.length>1?['TOTAL','',cab,'',brl(tot),'']:null})}
+  if(rmPode('geral')){const v=D.geral.filter(x=>no(x)&&!x.vendaId&&!x.abateId).sort((a,b)=>String(a.data).localeCompare(String(b.data))),cnt={};v.forEach(i=>{cnt[i.situacao||'—']=(cnt[i.situacao||'—']||0)+gQtd(i)});
+    S.push({t:'📝 Lançamento Geral',res:v.length?Object.entries(cnt).map(([k,n])=>`${k}: ${n}`).join(' · '):'Nenhum outro lançamento.',cab:['Data','Situação','Qtd','Animais','Observação'],c:[0,2],ls:v.map(i=>[fmtData(i.data),i.situacao||'',gQtd(i)||'',gAn(i).join(' '),obsGeral(i)])})}
+  return S}
+function rmDes(){const S=rmSecoes();
+  $('#rmCorpo').innerHTML=`<div class="rm-res">${S.map(s=>`<div class="rm-l"><b>${s.t}</b><span>${esc(s.res)}</span></div>`).join('')}</div><div class="cf-leg">O PDF traz o resumo e as listas de cada assunto do mês.</div>`}
+function rmDoc(){const S=rmSecoes(),res=`<table class="res" style="width:100%"><thead><tr><th>Assunto</th><th>Resumo do mês</th></tr></thead><tbody>${S.map(s=>`<tr><td><b>${pdfEsc(s.t.replace(/^\S+\s/,''))}</b></td><td>${pdfEsc(s.res)}</td></tr>`).join('')}</tbody></table>`;
+  return pdfDoc('Relatório do mês · '+nomeMes(RM.mes),'Caderneta · Fazenda Paraíso',res+S.filter(s=>s.ls.length).map(s=>`<h2 style="font-size:15px;color:#1f5f43;margin:6px 0">${pdfEsc(s.t.replace(/^\S+\s/,''))}</h2>`+pdfTab(s.cab,s.tot?[...s.ls,s.tot]:s.ls,s.c||[],s.d||[])).join(''))}
+function rmPdf(){gerarPdf('Relatorio '+nomeMes(RM.mes),rmDoc(),1000,false)}
+function rmExcel(){const S=rmSecoes();abXlsx('Relatorio '+nomeMes(RM.mes),(wb,X)=>{const ws=wb.addWorksheet('Resumo');ws.columns=[{width:22},{width:90}];X.tit(ws,'Relatório do mês · '+nomeMes(RM.mes),'Caderneta');X.cab(ws,['Assunto','Resumo do mês']);S.forEach(s=>X.lin(ws,[s.t.replace(/^\S+\s/,''),s.res]));
+  S.filter(s=>s.ls.length).forEach(s=>{const w=wb.addWorksheet(s.t.replace(/^\S+\s/,'').replace(/[\\/*?:\[\]]/g,'-').slice(0,31));w.columns=s.cab.map(h=>({width:Math.max(12,h.length+4)}));X.cab(w,s.cab);s.ls.forEach(l=>X.lin(w,l));if(s.tot)X.lin(w,s.tot,{},1)})})}
 </script>
 </body>
 </html>
