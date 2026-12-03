@@ -287,7 +287,7 @@ textarea.input{min-height:96px;resize:vertical}
 .ab-barra{display:flex;align-items:center;gap:10px;margin:12px 2px 8px}.ab-barra h3{margin:0;font-size:15px}.ab-nova{border:1.5px solid #1f6a49;background:#e8f3ec;color:#1f6a49;border-radius:9px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer}.ab-nova:hover{background:#d6ebdd}
 .ab-plan th.in{background:#e8f3ec;color:#1f6a49}.ab-plan th.fx{background:#eef1ef}.ab-plan th.r{background:#fff3d6;color:#8a5a00}.ab-plan td.fx{background:#f3f5f4;color:#3d4a42}.ab-plan td.r{background:#fff8e6;color:#8a5a00;font-weight:800}.ab-plan td.in{background:#fff}
 .ab-plan tr.ab-toplab th{background:none;border:0;color:#8a4b14;font-size:10.5px;padding:2px 7px 0;text-align:right}.ab-plan tr.ab-topin td{border:0;padding:2px 7px 8px;text-align:right;white-space:nowrap}.ab-top{width:84px;padding:6px 8px;font-size:14px;font-weight:700;border-color:#e6cfb2;background:#fdf6ee;display:inline-block}
-.ab-combt{border:1.5px dashed #c98b4f;background:#fdf6ee;color:#8a4b14;border-radius:8px;padding:6px 10px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}.ab-rgbt{border:1px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ab-combt{border:1px solid #e6cfb2;background:#fdf6ee;color:#17211c;border-radius:10px;padding:6px 8px;font-weight:700;font-size:14px;min-width:84px;text-align:right;cursor:pointer;white-space:nowrap}.ab-rgbt{border:1px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer;white-space:nowrap}
 .ab-topcel{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fdf6ee;border:1px solid #f0dcc4;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ab-topcel .campo{margin:0}.ab-topcel .ab-top,.ab-topcel .ab-combt{width:100%}.ab-topcel label{color:#8a4b14}
 .ab-card{position:relative;background:#fff;border:1px solid #e1e7e3;border-left:4px solid #1f6a49;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ab-card>.cf-x{position:absolute;top:6px;right:6px}.ab-card.ab-prev{border-left-color:#e7b549}
 .ab-cg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-right:22px}.ab-cg .campo{margin:0}.ab-cg .ab-cel{width:100%;border:1px solid #d7ded9;border-radius:9px;padding:9px 8px;font-size:16px;background:#fff}.ab-cg .ab-rgbt{width:100%;padding:10px 6px}.ab-cg .ab-rgbt:empty::before{content:'＋'}
@@ -1539,7 +1539,7 @@ function abTopo(k){const fun=(AB.linhas[0]||{}).fun||'1,63';
   if(k==='frete')return `<input class="input ab-num ab-top" inputmode="decimal" placeholder="R$" value="${esc(AB.frete||'')}" oninput="AB.frete=this.value;abRecalc()">`;
   if(k==='nf')return `<input class="input ab-num ab-top" inputmode="decimal" placeholder="R$" value="${esc((AB.desc||{}).nf||'')}" oninput="AB.desc.nf=this.value;abRecalc()">`;
   return `<button class="ab-combt" onclick="abComAbre()" id="abComBt"></button>`}
-const AB_TOPT={fun:'Funrural %',frete:'Frete total',nf:'NF / Fundersul',com:'Comissão'};
+const AB_TOPT={fun:'Funrural %',frete:'Frete total',nf:'NF / Fundersul',com:'Comissão total'};
 function abDesEd(){
   const f=(k,l,t='text',ex='')=>`<div class="campo"><label>${l}</label><input class="input" ${t==='date'?'type="date"':''} value="${esc(AB[k]||'')}" oninput="AB['${k}']=this.value;abRecalc()" ${ex}></div>`;
   const dsc=(k,l)=>`<div class="campo"><label>${l}</label><input class="input ab-num" inputmode="decimal" placeholder="R$" value="${esc(AB.desc[k]||'')}" oninput="AB.desc['${k}']=this.value;abRecalc()"></div>`;
@@ -1580,7 +1580,7 @@ function abRecalc(){
     if(rd){const est=!abN(AB.linhas[i].pm);rd.readOnly=!est;rd.classList.toggle('ab-calc',!est);if(!est)rd.value=l.pv?abNum(l.rend,2):'';else if(document.activeElement!==rd)rd.value=AB.linhas[i].rend||(l.sexo==='F'?'51':'52')}
     const tr=document.querySelector(`.ab-plan tbody tr[data-i="${i}"],.ab-card[data-i="${i}"]`);if(tr)tr.classList.toggle('ab-prev',!!(l.prev&&l.qtd));
     const b=$('#abRgBt'+i),n=(AB.linhas[i].rgds||[]).length;if(b)b.textContent=n?`${n} RGD${n>1?'s':''}`:'＋'});
-  const cb=$('#abComBt');if(cb)cb.textContent=c.comT?abR(c.comT):'＋ Comissão';
+  const cb=$('#abComBt');if(cb)cb.textContent=c.comT?abNum(c.comT,2):'＋';
   const tot={qtd:c.cab,'Peso vivo':abNum(c.pv,0),'Média kg':abNum(c.cab?c.pv/c.cab:null,1),'Peso morto':abNum(c.pm,1),'Rend. %':c.rend!=null?abNum(c.rend,2):'','Total @':abNum(c.arr,2),'@ / cab':abNum(c.arrCab,2),
     Bruto:abNum(c.bruto,2),Funrural:abNum(c.fun,2),Frete:abNum(c.frete,2),NF:abNum(c.nf,2),'Comissão':abNum(c.comT,2),'Líquido final':abNum(c.ls.reduce((t,l)=>t+l.final,0),2)};
   const tt=$('#abTotL');if(tt)tt.innerHTML=AB_PC.map((col,k)=>`<td class="${col.r?'r':''}">${k===0?'TOTAL':col.k==='qtd'?c.cab:tot[col.t]??''}</td>`).join('')+'<td></td>';
