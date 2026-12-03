@@ -173,3 +173,12 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Confinamento Lançamentos = planilha: edita na célula (data, piquete, RGD, sexo, peso, obs) e salva ao sair; Enter desce (Shift+Enter sobe); quadradinho verde no canto da célula arrasta pra copiar o valor pras linhas (pointer events, funciona no celular); 🗑 exclui. Snapshot não redesenha enquanto edita (cfPend/cfSegura).
 - Confinamento Lançamentos: título das colunas ordena (maior/menor) e filtra (Data, Piquete, Sexo, Observação, Por) igual Excel; menu de filtro fica aberto pra marcar vários.
 - Confinamento + Pesagem (02/12/2026): abre SEM categoria ('— escolha —'); '+ Nova categoria' tem '↩ Lista' pra voltar; tirou 'Como pesa' e os chips Todos/Falta/Pesados. Cada linha é um peso: com RGD/brinco = GMD por animal; RGD vazio = 'sem nº' (grava rgd:'') e o GMD é o médio do lote (média do dia x média anterior da mesma categoria+piquete). Linha de baixo: RGD (opcional), Sexo, Piq., Peso, + Lançar; sem RGD o cursor volta pro Peso (peso, Enter, peso, Enter). cfLotes junta pesos sem nº + lotes antigos (tipo lote) por categoria|piquete|data. Categoria com pesos sem nº mostra o resumo do lote e, se tiver animais com número, a tabela deles embaixo.
+
+## Caderneta · Abate (aba `abate`)
+- Baseada na planilha ABATE.xlsx do dono. Doc `{aba:'abate', data, dataEmb, origem, local, linhas:[{marca,sexo,qtd,pv,pm,rend,valor,fun,rgds}], frete, comissoes:[{nome,pct,tipo:'%'|'R$'}], desc:{nf,descQual,precoce,bonusQual,outros}, obs, geral, geralId}`.
+- Conta (`abCalc`): @ = peso morto ÷ 15; sem peso morto = PREVISÃO (rendimento estimado, padrão 52% M / 51% F). Bruto = @ × R$/@; funrural % sobre o bruto; líquido frigorífico = líquido + precoce + bônus − NF − desc − outros; final = − comissões − frete.
+- Classificação por @/cab: fêmeas <14,14-16,16-18,18-20,>20; machos <16,16-18,18-20,20-22,>22.
+- Salvar com "Lançar no Lançamento Geral" cria/atualiza um doc `geral` situação Abate (`abateId` ↔ `geralId`); excluir o abate exclui o geral.
+- Números salvos voltam ao campo com vírgula (senão `numBR` tira o ponto). `abN` aceita número.
+- Abas novas na ordem: Nascimentos, Prenha/Vazia, Confinamento, Abate, Vendas, Lançamento Geral. Celular: botão `#abaCel` com a aba atual abre a lista em grade (`abaLista`).
+- Backup: aba "Caderneta Abate" no excel_tudo.py (uma linha por marca/sexo).
