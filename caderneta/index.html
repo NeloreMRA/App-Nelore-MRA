@@ -285,7 +285,7 @@ textarea.input{min-height:96px;resize:vertical}
 .ab-plan select.cf-cel{border:0;background:none;font-weight:700;font-size:14px}.ab-plan tr.ab-prev td.g{color:#a07a20;font-style:italic}.ab-rgcel button{border:1px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer;white-space:nowrap}
 .ab-baixo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}.ab-mt td,.ab-mt th{padding:6px 10px}.ab-clt td{text-align:center;padding:6px 8px}.ab-clt td small{display:block;font-size:11px;color:var(--suave)}.ab-clt td b{font-size:15px}.ab-clt td.l{text-align:left}
 .ab-barra{display:flex;align-items:center;gap:10px;margin:12px 2px 8px}.ab-barra h3{margin:0;font-size:15px}.ab-nova{border:1.5px solid #1f6a49;background:#e8f3ec;color:#1f6a49;border-radius:9px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer}.ab-nova:hover{background:#d6ebdd}
-.ab-plan th.in{background:#e8f3ec;color:#1f6a49}.ab-plan th.fx{background:#eef1ef}.ab-plan th.r{background:#fff3d6;color:#8a5a00}.ab-plan td.fx{background:#f3f5f4;color:#3d4a42}.ab-plan td.r{background:#fff8e6;color:#8a5a00;font-weight:800}.ab-plan td.in{background:#fff}.ab-plan tbody tr:hover td.fx{background:#f3f5f4}.ab-plan tbody tr:hover td.r{background:#fff8e6}.ab-plan tbody tr:hover td.in,.ab-plan tbody tr:hover td{background:#fff}.ab-plan tbody tr:hover td.fx{background:#f3f5f4}
+.ab-plan th.in{background:#e8f3ec;color:#1f6a49}.ab-plan th.fx{background:#eef1ef}.ab-plan th.r{background:#fff3d6;color:#8a5a00}.ab-plan td.fx{background:#f3f5f4;color:#3d4a42}.ab-plan td.r{background:#fff8e6;color:#8a5a00;font-weight:800}.ab-plan td.in{background:#fff}.ab-plan thead tr:last-child th,.ab-plan tbody td,.ab-plan tfoot td{border-right:1px solid #e3e8e5}.ab-plan tbody td:last-child,.ab-plan thead tr:last-child th:last-child,.ab-plan tfoot td:last-child{border-right:0}.ab-plan tbody tr:hover td.fx{background:#f3f5f4}.ab-plan tbody tr:hover td.r{background:#fff8e6}.ab-plan tbody tr:hover td.in,.ab-plan tbody tr:hover td{background:#fff}.ab-plan tbody tr:hover td.fx{background:#f3f5f4}
 .ab-plan tr.ab-toplab th{background:none;border:0;color:#8a4b14;font-size:10.5px;padding:2px 7px 0;text-align:right}.ab-plan tr.ab-topin td{border:0;padding:2px 7px 8px;text-align:right;white-space:nowrap}.ab-top{width:78px;padding:6px 8px;font-size:14px;font-weight:700;border-color:#e6cfb2;background:#fdf6ee;display:inline-block}
 .ab-combt{border:1px solid #e6cfb2;background:#fdf6ee;color:#17211c;border-radius:10px;padding:6px 8px;font-weight:700;font-size:14px;min-width:78px;text-align:right;cursor:pointer;white-space:nowrap}.ab-rgbt{border:1px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer;white-space:nowrap}
 .ab-topcel{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fdf6ee;border:1px solid #f0dcc4;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ab-topcel .campo{margin:0}.ab-topcel .ab-top,.ab-topcel .ab-combt{width:100%}.ab-topcel label{color:#8a4b14}
@@ -1476,9 +1476,9 @@ const abR0=v=>v==null||!isFinite(v)?'—':'R$ '+Math.round(v).toLocaleString('pt
 const abNum=(v,d=1)=>v==null||!isFinite(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const AB_FX={F:[['< 14@',0,14],['14 a 16@',14,16],['16 a 18@',16,18],['18 a 20@',18,20],['> 20@',20,1e9]],M:[['< 16@',0,16],['16 a 18@',16,18],['18 a 20@',18,20],['20 a 22@',20,22],['> 22@',22,1e9]]};
 function abCalc(a){
-  const ls=(a.linhas||[]).map(l=>{const qtd=abN(l.qtd),pv=abN(l.pv),pmR=abN(l.pm),rendE=abN(l.rend)||(l.sexo==='F'?51:52),prev=!pmR;
+  const ls=(a.linhas||[]).map(l=>{const qtd=abN(l.qtd),pv=abN(l.pv),pmR=abN(l.pm),rendE=abN(l.rend),prev=!pmR;
     const pm=pmR||pv*rendE/100,arr=pm/15,bruto=arr*abN(l.valor),fun=bruto*abN(l.fun)/100;
-    return {...l,funPct:abN(l.fun),qtd,pv,pm,prev,rend:pv?pm/pv*100:(prev?rendE:null),mediaKg:qtd?pv/qtd:null,arr,arrCab:qtd?arr/qtd:null,bruto,fun,liq:bruto-fun}});
+    return {...l,funPct:abN(l.fun),qtd,pv,pm,prev,rend:pv&&pm?pm/pv*100:(prev&&rendE?rendE:null),mediaKg:qtd?pv/qtd:null,arr,arrCab:qtd?arr/qtd:null,bruto,fun,liq:bruto-fun}});
   const s=k=>ls.reduce((t,l)=>t+(l[k]||0),0),cab=s('qtd'),pv=s('pv'),pm=s('pm'),arr=s('arr'),bruto=s('bruto'),fun=s('fun'),liq=s('liq');
   const d=a.desc||{},nf=abN(d.nf),bonusG=abN(d.precoce)+abN(d.bonusQual)-abN(d.descQual)-abN(d.outros),bonus=bonusG+ls.reduce((t,l)=>t+abN(l.bon),0),extras=bonus-nf,liqFrig=liq+extras;
   const coms=(a.comissoes||[]).filter(c=>c.nome||abN(c.pct)).map(c=>({...c,valor:c.tipo!=='%'?abN(c.pct):liqFrig*abN(c.pct)/100})),comT=coms.reduce((t,c)=>t+c.valor,0),frete=abN(a.frete);
@@ -1577,7 +1577,7 @@ function abRecalc(){
   const c=abCalc(AB);
   document.querySelectorAll('[data-cl]').forEach(e=>{const [i,k]=e.dataset.cl.split(':').map(Number),l=c.ls[i];e.textContent=l&&(l.qtd||l.pv||l.pm)?AB_PC[k].c(l):''});
   c.ls.forEach((l,i)=>{const rd=document.querySelector(`.ab-cel[data-i="${i}"][data-k="rend"]`);
-    if(rd){const est=!abN(AB.linhas[i].pm);rd.readOnly=!est;rd.classList.toggle('ab-calc',!est);if(!est)rd.value=l.pv?abNum(l.rend,2):'';else if(document.activeElement!==rd)rd.value=AB.linhas[i].rend||(l.sexo==='F'?'51':'52')}
+    if(rd){const est=!abN(AB.linhas[i].pm);rd.readOnly=!est;rd.classList.toggle('ab-calc',!est);if(!est)rd.value=l.pv?abNum(l.rend,2):'';else if(document.activeElement!==rd)rd.value=AB.linhas[i].rend||''}
     const tr=document.querySelector(`.ab-plan tbody tr[data-i="${i}"],.ab-card[data-i="${i}"]`);if(tr)tr.classList.toggle('ab-prev',!!(l.prev&&l.qtd));
     const b=$('#abRgBt'+i),n=(AB.linhas[i].rgds||[]).length;if(b)b.textContent=n?`${n} RGD${n>1?'s':''}`:'＋'});
   const cb=$('#abComBt');if(cb)cb.textContent=c.comT?abNum(c.comT,2):'＋';
