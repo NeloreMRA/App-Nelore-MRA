@@ -263,29 +263,43 @@ textarea.input{min-height:96px;resize:vertical}
 .ab-res .ab-l{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}.ab-res .ab-l span{color:var(--suave)}.ab-res .ab-l.fort b{color:var(--verde-esc)}.ab-res .ab-l.big{font-size:18px}.ab-res .ab-l.big b{color:#1f6a49}.ab-res hr{border:0;border-top:1px dashed #d7ded9;margin:6px 0}
 .ab-cls{display:flex;gap:20px;flex-wrap:wrap}.ab-ct td,.ab-ct th{text-align:center;min-width:70px}.ab-ct tbody tr,.ab-ct tr{cursor:default}
 #abTot{margin-right:auto;font-size:14px}
-#abEd{max-width:860px}.ab-h{font-size:15px;margin:14px 2px 8px}.ab-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#abEd{max-width:1600px}.ab-plan th,.ab-plan td{padding:5px 5px}.ab-plan th{font-size:10px;white-space:normal;line-height:1.15}.ab-plan{font-size:13px}.ab-plan select.cf-cel{width:44px;padding:0}.ab-wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}.ab-res{position:sticky;top:0;margin:0}.ab-res h3{margin:0 0 8px;font-size:15px}.ab-res hr{border:0;border-top:1px dashed #d7ded9;margin:8px 0}.ab-res .ab-big{grid-template-columns:1fr 1fr}.ab-res .ab-cls{margin-top:8px;gap:8px}.ab-res .ab-ct th,.ab-res .ab-ct td{min-width:0;padding:4px;font-size:11px}.ab-h{font-size:15px;margin:14px 2px 8px}.ab-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ab-lote{background:#fff;border:1px solid #e1e7e3;border-left:4px solid #1f6a49;border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .ab-lote{position:relative}.ab-lote>.cf-x{position:absolute;top:8px;right:8px}
-.ab-lt1,.ab-lt2{display:grid;grid-template-columns:120px 190px 110px minmax(0,1fr);gap:10px;align-items:end;padding-right:26px}.ab-lt2{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.ab-lt1,.ab-lt2{display:grid;grid-template-columns:110px 180px 100px minmax(0,1fr);gap:10px;align-items:end;padding-right:26px}.ab-lt2{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+.ab-rgbox{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;min-height:46px;border:1px solid #d7ded9;border-radius:10px;background:#fff;padding:4px 6px;overflow:hidden}.ab-rgbox:focus-within{border-color:#72a386}.ab-rgbox.aberto{flex-wrap:wrap}
+.ab-rgbox input{flex:1 1 70px;min-width:70px;border:0;outline:none;font-size:16px;padding:6px 4px;order:-1;background:none}.ab-rgbox .ab-chip{white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ab-rgbox.aberto .ab-chip{flex:0 0 auto}.ab-rgmais{flex:0 0 auto}.ab-rgmais{border:0;background:#1f6a49;color:#fff;border-radius:7px;padding:4px 9px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+#abRgPop .ab-rgbox input{flex-basis:100%;border-bottom:1px solid #e1e7e3}.ab-plan .cf-cel.ab-calc{background:#f3f5f3;color:var(--verde-esc)}.input.ab-calc{background:#f3f5f3;color:var(--verde-esc);font-weight:700}
 .ab-lote .campo{margin:0}.ab-lote .campo label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ab-lote .campo label small{font-weight:500;color:var(--suave)}
 .ab-lote .input,.ab-sx{height:46px}.ab-mk{font-weight:800}.ab-sx button{flex:1;padding:0 10px}
 .ab-desp{background:#fdf6ee;border-color:#f0dcc4}.ab-desp h3{color:#8a4b14}.ab-desp .btn-ghost{background:#fff}
 .ab-dtot{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;padding-top:8px;border-top:1px dashed #e6cfb2;font-size:13.5px;color:#7a5a3a}.ab-dtot:empty{display:none}.ab-dtot b{color:#8a4b14}.ab-dtot .t{flex:1 1 100%;font-size:14.5px}
 .ab-ajus{background:#f3f7fb;border-color:#d9e4ef}.ab-ajus summary{cursor:pointer;font-weight:800;font-size:15px;color:#2d5378}.ab-ajus summary small{font-weight:500;color:var(--suave)}.ab-ajus[open] summary{margin-bottom:10px}
-.ab-lote .ab-chips{margin-top:8px}
+
 .ab-sx{display:flex;border:1px solid #d7ded9;border-radius:10px;overflow:hidden}.ab-sx button{border:0;background:#fff;padding:10px 16px;font-weight:700;font-size:14.5px;color:var(--suave);cursor:pointer}.ab-sx button.on{background:#153e2c;color:#fff}
-.ab-lt2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.ab-lt2 .campo{margin:0}
+.ab-lt2 .campo{margin:0}
 .ab-rg{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.ab-rg>.input{max-width:260px}.ab-rgn{color:var(--suave);font-size:13px;font-weight:700}
 .ab-chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:5px}.ab-chip{background:#eef3f0;border-radius:7px;padding:3px 4px 3px 9px;font-weight:700;font-size:13.5px}.ab-chip b{cursor:pointer;color:#8a958d;padding:0 5px;margin-left:2px}.ab-chip b:hover{color:#a33627}
 .ab-lres{margin-top:8px;font-size:13.5px;color:var(--suave)}.ab-lres:empty{display:none}.ab-lres b{color:var(--verde-esc)}
-.ab-maislote{margin-bottom:12px}.ab-maislote small{font-weight:500;color:var(--suave)}
+.ab-g5{display:grid;grid-template-columns:150px 1.3fr 1.2fr 130px 100px;gap:10px}.ab-tw{width:100%;max-height:none;margin-bottom:10px}.ab-plan .cf-cel{width:auto}.ab-plan tbody tr{cursor:default}.ab-plan td{white-space:nowrap}.ab-plan tfoot td{position:sticky;bottom:0;background:#f2f5f3;font-weight:800;border-top:2px solid #d7ded9}
+.ab-plan select.cf-cel{border:0;background:none;font-weight:700;font-size:14px}.ab-plan tr.ab-prev td.g{color:#a07a20;font-style:italic}.ab-rgcel button{border:1px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ab-baixo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}.ab-mt td,.ab-mt th{padding:6px 10px}.ab-clt td{text-align:center;padding:6px 8px}.ab-clt td small{display:block;font-size:11px;color:var(--suave)}.ab-clt td b{font-size:15px}.ab-clt td.l{text-align:left}
+.ab-barra{display:flex;align-items:center;gap:10px;margin:12px 2px 8px}.ab-barra h3{margin:0;font-size:15px}.ab-nova{border:1.5px solid #1f6a49;background:#e8f3ec;color:#1f6a49;border-radius:9px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer}.ab-nova:hover{background:#d6ebdd}
+.ab-plan th.in{background:#e8f3ec;color:#1f6a49}.ab-plan th.fx{background:#eef1ef}.ab-plan th.r{background:#fff3d6;color:#8a5a00}.ab-plan td.fx{background:#f3f5f4;color:#3d4a42}.ab-plan td.r{background:#fff8e6;color:#8a5a00;font-weight:800}.ab-plan td.in{background:#fff}
+.ab-plan tr.ab-toplab th{background:none;border:0;color:#8a4b14;font-size:10.5px;padding:2px 7px 0;text-align:right}.ab-plan tr.ab-topin td{border:0;padding:2px 7px 8px;text-align:right;white-space:nowrap}.ab-top{width:84px;padding:6px 8px;font-size:14px;font-weight:700;border-color:#e6cfb2;background:#fdf6ee;display:inline-block}
+.ab-combt{border:1px solid #e6cfb2;background:#fdf6ee;color:#17211c;border-radius:10px;padding:6px 8px;font-weight:700;font-size:14px;min-width:84px;text-align:right;cursor:pointer;white-space:nowrap}.ab-rgbt{border:1px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ab-topcel{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fdf6ee;border:1px solid #f0dcc4;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ab-topcel .campo{margin:0}.ab-topcel .ab-top,.ab-topcel .ab-combt{width:100%}.ab-topcel label{color:#8a4b14}
+.ab-card{position:relative;background:#fff;border:1px solid #e1e7e3;border-left:4px solid #1f6a49;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ab-card>.cf-x{position:absolute;top:6px;right:6px}.ab-card.ab-prev{border-left-color:#e7b549}
+.ab-cg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding-right:22px}.ab-cg .campo{margin:0}.ab-cg .ab-cel{width:100%;border:1px solid #d7ded9;border-radius:9px;padding:9px 8px;font-size:16px;background:#fff}.ab-cg .ab-rgbt{width:100%;padding:10px 6px}.ab-cg .ab-rgbt:empty::before{content:'＋'}
+.ab-cc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;background:#f3f5f4;border-radius:10px;padding:8px 10px}.ab-cc small{display:block;font-size:11.5px;color:var(--suave);font-weight:600}.ab-cc b{font-size:14.5px}.ab-cc .r b{color:#8a5a00}.ab-cc .r:last-child{grid-column:1/-1;background:#fff8e6;border-radius:8px;padding:6px 8px}.ab-cc .r:last-child b{font-size:18px}
+.ab-maislote{display:block;width:100%;margin:0 0 12px;border:2px dashed #1f6a49;background:#eef6f1;color:#1f6a49;border-radius:12px;padding:12px;font-size:15.5px;font-weight:800;cursor:pointer}.ab-maislote:hover{background:#e0efe6}
 .ab-mais{margin-top:10px}.ab-mais summary{cursor:pointer;font-weight:700;color:var(--verde-esc);font-size:14px;padding:4px 0}.ab-mais[open] summary{margin-bottom:8px}
 .ab-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ab-big small{display:block;font-size:12px;color:var(--suave);font-weight:600}.ab-big b{font-size:20px}.ab-big b.v{color:#1f6a49}
 .ab-aviso{display:inline-block;margin-top:8px;background:#fff3d6;color:#8a5a00;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
 .ab-rgdbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ab-rgdbar .input{max-width:280px;flex:1}#abRgdN{color:var(--suave);font-size:13.5px}
 .ab-rgds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-height:360px;overflow:auto}.ab-rgds .vd-it{border-right:1px solid var(--linha)}
 .ab-exp{margin-left:auto;display:flex;gap:6px}.cp-top .ab-exp button{margin-left:0}.cp-top .ab-exp+button{margin-left:10px}
-@media(max-width:860px){.ab-c2{grid-template-columns:repeat(3,minmax(0,1fr))}.ab-g4,.ab-g3{grid-template-columns:1fr 1fr}.ab-lt2{grid-template-columns:1fr 1fr}.ab-lt2 .campo:last-child{grid-column:1/-1}.ab-big{grid-template-columns:1fr 1fr}.ab-big b{font-size:18px}.ab-rg>.input{max-width:none;flex:1}.ab-lt1{grid-template-columns:1fr 1fr;padding-right:0}.ab-lt1 .campo:nth-child(2){grid-column:1/-1;order:-1}.ab-lt1 .ab-rgc{grid-column:1/-1}.ab-lt2{padding-right:0}.ab-lote{padding-top:30px}#abTot{font-size:12.5px}.ab-duas{grid-template-columns:minmax(0,1fr)}#abTot{display:block;flex:1}.ab-exp span{display:none}.ra-cab{display:none}#raCorpo .cf-t th,#raCorpo .cf-t td{padding:7px 5px;min-width:0;font-size:12.5px}#raCorpo .cf-t th{white-space:normal;font-size:10.5px}#raCorpo .cf-tw{overflow:visible}.ab-exp button{padding:8px 10px}.ab-rgdbar .input{max-width:none;flex:1 1 60%}#abTot+*{margin-left:0}.ab-ct td,.ab-ct th{min-width:0;padding:6px 4px;font-size:11px}.ab-cls>div{width:100%}.ab-ct{width:100%}}
+@media(max-width:860px){.ab-c2{grid-template-columns:repeat(3,minmax(0,1fr))}.ab-g4,.ab-g3{grid-template-columns:1fr 1fr}.ab-big{grid-template-columns:1fr 1fr}.ab-big b{font-size:18px}.ab-rg>.input{max-width:none;flex:1}.ab-wrap{grid-template-columns:minmax(0,1fr)}.ab-baixo{grid-template-columns:minmax(0,1fr)}.ab-g5{grid-template-columns:1fr 1fr}.ab-g5>.campo:nth-child(2),.ab-g5>.campo:nth-child(3){grid-column:1/-1}.ab-rgbox{flex-wrap:wrap}.ab-rgbox .ab-chip{flex:0 0 auto}.ab-rgbox input{flex-basis:100%}.ab-g3>.campo:nth-child(3){grid-column:1/-1}.ab-res{position:static}.ab-lt2{grid-template-columns:1fr 1fr}.ab-lt1{grid-template-columns:1fr 1fr;padding-right:0}.ab-lt1 .campo:nth-child(2){grid-column:1/-1;order:-1}.ab-lt1 .ab-rgc{grid-column:1/-1}.ab-lt2{padding-right:0}.ab-lote{padding-top:30px}#abTot{font-size:12.5px}.ab-duas{grid-template-columns:minmax(0,1fr)}#abTot{display:block;flex:1}.ab-exp span{display:none}.ra-cab{display:none}#raCorpo .cf-t th,#raCorpo .cf-t td{padding:7px 5px;min-width:0;font-size:12.5px}#raCorpo .cf-t th{white-space:normal;font-size:10.5px}#raCorpo .cf-tw{overflow:visible}.ab-exp button{padding:8px 10px}.ab-rgdbar .input{max-width:none;flex:1 1 60%}#abTot+*{margin-left:0}.ab-ct td,.ab-ct th{min-width:0;padding:6px 4px;font-size:11px}.ab-cls>div{width:100%}.ab-ct{width:100%}}
 .cp-tela{position:fixed;inset:0;z-index:40;background:#f3f5f3;display:flex;flex-direction:column}
 .cp-top{display:flex;align-items:center;background:#153e2c;color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}.cp-top b{font-size:17px}.cp-top button{margin-left:auto;border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 .cp-corpo{flex:1;overflow:auto;padding:12px 16px;max-width:1200px;width:100%;margin:0 auto}
@@ -1466,11 +1480,13 @@ function abCalc(a){
     const pm=pmR||pv*rendE/100,arr=pm/15,bruto=arr*abN(l.valor),fun=bruto*abN(l.fun)/100;
     return {...l,funPct:abN(l.fun),qtd,pv,pm,prev,rend:pv?pm/pv*100:(prev?rendE:null),mediaKg:qtd?pv/qtd:null,arr,arrCab:qtd?arr/qtd:null,bruto,fun,liq:bruto-fun}});
   const s=k=>ls.reduce((t,l)=>t+(l[k]||0),0),cab=s('qtd'),pv=s('pv'),pm=s('pm'),arr=s('arr'),bruto=s('bruto'),fun=s('fun'),liq=s('liq');
-  const d=a.desc||{},extras=abN(d.precoce)+abN(d.bonusQual)-abN(d.nf)-abN(d.descQual)-abN(d.outros),liqFrig=liq+extras;
-  const coms=(a.comissoes||[]).filter(c=>c.nome||abN(c.pct)).map(c=>({...c,valor:c.tipo==='R$'?abN(c.pct):liqFrig*abN(c.pct)/100})),comT=coms.reduce((t,c)=>t+c.valor,0),frete=abN(a.frete);
+  const d=a.desc||{},nf=abN(d.nf),bonus=abN(d.precoce)+abN(d.bonusQual)-abN(d.descQual)-abN(d.outros),extras=bonus-nf,liqFrig=liq+extras;
+  const coms=(a.comissoes||[]).filter(c=>c.nome||abN(c.pct)).map(c=>({...c,valor:c.tipo!=='%'?abN(c.pct):liqFrig*abN(c.pct)/100})),comT=coms.reduce((t,c)=>t+c.valor,0),frete=abN(a.frete);
+  ls.forEach(l=>{const p=cab?l.qtd/cab:0;l.frete=frete*p;l.nf=nf*p;l.bonus=bonus*p;const lf=l.liq+l.bonus-l.nf;
+    l.com=coms.reduce((t,x)=>t+(x.tipo==='R$'?x.valor*p:lf*abN(x.pct)/100),0);l.liqFrete=l.liq-l.frete;l.final=lf-l.com-l.frete});
   const final=liqFrig-comT-frete,cls={F:AB_FX.F.map(()=>0),M:AB_FX.M.map(()=>0)};
   ls.forEach(l=>{const t=AB_FX[l.sexo==='F'?'F':'M'],i=t.findIndex(([,a0,b0])=>l.arrCab>=a0&&l.arrCab<b0);if(i>=0&&l.qtd)cls[l.sexo==='F'?'F':'M'][i]+=l.qtd});
-  return {ls,cab,pv,pm,arr,bruto,fun,liq,extras,liqFrig,coms,comT,frete,final,rend:pv?pm/pv*100:null,arrCab:cab?arr/cab:null,arrLiq:arr?liqFrig/arr:null,arrFinal:arr?final/arr:null,porCab:cab?final/cab:null,fretCab:cab?frete/cab:null,prev:ls.some(l=>l.prev&&l.qtd),cls};
+  return {ls,cab,pv,pm,arr,bruto,fun,liq,extras,nf,bonus,liqFrig,coms,comT,frete,final,rend:pv?pm/pv*100:null,arrCab:cab?arr/cab:null,arrLiq:arr?liqFrig/arr:null,arrFinal:arr?final/arr:null,porCab:cab?final/cab:null,fretCab:cab?frete/cab:null,prev:ls.some(l=>l.prev&&l.qtd),cls};
 }
 function ouvirAb(){
   if(pararAb)pararAb();$('#abCorpo').innerHTML='<div class="vazio">Carregando...</div>';
@@ -1507,71 +1523,117 @@ function abFechar(){document.body.style.overflow='';fecharForm()}
 const abLocais=()=>[...new Set(abates.map(a=>a.local).filter(Boolean))],abOrigens=()=>[...new Set(['FAZENDA PARAÍSO','FAZENDA ITAGUASSU',...abates.map(a=>a.origem).filter(Boolean)])];
 /* editor SIMPLES: 1) quando e pra onde  2) um cartão por lote (marca + sexo + cabeças + pesos + valor da @ + RGDs do lote)
    3) frete e descontos (o resto fica escondido em "mais")  4) resultado grande; a conta completa abre se quiser */
+/* editor em PLANILHA única (igual o Excel do dono). Branco = você digita; cinza = fórmula; amarelo = resultado.
+   Em cima de Funrural / Frete / NF / Comissão ficam os valores do abate inteiro, que são RATEADOS nas linhas por cabeça
+   (comissão em % é sobre o líquido da linha). Celular: um cartão por linha com as mesmas contas. */
+const AB_PC=[
+  {t:'Marca',k:'marca',w:50,txt:1},{t:'Sexo',k:'sexo'},{t:'Cab.',k:'qtd',w:38},{t:'RGDs',rg:1},
+  {t:'Peso vivo',k:'pv',w:60},{t:'Média kg',c:l=>abNum(l.mediaKg,1)},{t:'Peso morto',k:'pm',w:66},{t:'Rend. %',k:'rend',w:44},
+  {t:'Total @',c:l=>abNum(l.arr,2),r:1},{t:'@ / cab',c:l=>abNum(l.arrCab,2)},{t:'Valor @',k:'valor',w:56},
+  {t:'Bruto',c:l=>abNum(l.bruto,2)},{t:'Funrural',c:l=>abNum(l.fun,2),top:'fun'},{t:'Frete',c:l=>abNum(l.frete,2),top:'frete'},{t:'NF',c:l=>abNum(l.nf,2),top:'nf'},
+  {t:'Comissão',c:l=>abNum(l.com,2),top:'com'},{t:'Líquido final',c:l=>abNum(l.final,2),r:1}];
+const abCelular=()=>matchMedia('(max-width:860px)').matches;
+// campos de cima (valem pro abate todo)
+function abTopo(k){const fun=(AB.linhas[0]||{}).fun||'1,63';
+  if(k==='fun')return `<input class="input ab-num ab-top" inputmode="decimal" value="${esc(fun)}" oninput="AB.linhas.forEach(l=>l.fun=this.value);abRecalc()">`;
+  if(k==='frete')return `<input class="input ab-num ab-top" inputmode="decimal" placeholder="R$" value="${esc(AB.frete||'')}" oninput="AB.frete=this.value;abRecalc()">`;
+  if(k==='nf')return `<input class="input ab-num ab-top" inputmode="decimal" placeholder="R$" value="${esc((AB.desc||{}).nf||'')}" oninput="AB.desc.nf=this.value;abRecalc()">`;
+  return `<button class="ab-combt" onclick="abComAbre()" id="abComBt"></button>`}
+const AB_TOPT={fun:'Funrural %',frete:'Frete total',nf:'NF / Fundersul',com:'Comissão total'};
 function abDesEd(){
   const f=(k,l,t='text',ex='')=>`<div class="campo"><label>${l}</label><input class="input" ${t==='date'?'type="date"':''} value="${esc(AB[k]||'')}" oninput="AB['${k}']=this.value;abRecalc()" ${ex}></div>`;
-  const li=(i,k,ph,ex='')=>`<input class="input ab-num" value="${esc(AB.linhas[i][k]??'')}" placeholder="${ph}" oninput="AB.linhas[${i}]['${k}']=this.value;abRecalc()" ${ex}>`;
-  const dsc=(k,l)=>`<div class="campo"><label>${l}</label><input class="input ab-num" inputmode="decimal" placeholder="R$ 0" value="${esc(AB.desc[k]||'')}" oninput="AB.desc['${k}']=this.value;abRecalc()"></div>`;
-  const fun=(AB.linhas[0]||{}).fun||'1,63',d=AB.desc||{};
-  $('#abEd').innerHTML=`<div class="ab-sec"><div class="ab-g2">${f('data','Data do abate','date')}${f('local','Frigorífico','text','list="abDlLoc" placeholder="Ex: JBS NAVIRAÍ" autocapitalize="characters"')}</div>
-      <datalist id="abDlLoc">${abLocais().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="abDlOri">${abOrigens().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-      <details class="ab-mais" ${AB.dataEmb?'open':''}><summary>Embarque e fazenda de origem</summary><div class="ab-g2">${f('dataEmb','Data do embarque','date')}${f('origem','Saiu da fazenda','text','list="abDlOri" autocapitalize="characters"')}</div></details></div>
-    <h3 class="ab-h">🐂 Lotes de animais</h3>
-    ${AB.linhas.map((l,i)=>`<div class="ab-lote" data-i="${i}">${AB.linhas.length>1?`<button class="cf-x" title="Tirar lote" onclick="AB.linhas.splice(${i},1);abDesEd()">✕</button>`:''}
-      <div class="ab-lt1"><div class="campo"><label>Marca</label><input class="input ab-mk" value="${esc(l.marca||'')}" placeholder="MRA" list="dlMarcas" autocapitalize="characters" oninput="AB.linhas[${i}].marca=this.value;abRecalc()"></div>
-        <div class="campo"><label>Sexo</label><div class="ab-sx"><button class="${l.sexo!=='F'?'on':''}" onclick="AB.linhas[${i}].sexo='M';abDesEd()">Macho</button><button class="${l.sexo==='F'?'on':''}" onclick="AB.linhas[${i}].sexo='F';abDesEd()">Fêmea</button></div></div>
-        <div class="campo"><label>Cabeças</label>${li(i,'qtd','0','inputmode="numeric"')}</div>
-        <div class="campo ab-rgc"><label>RGDs <span class="ab-rgn" id="abRgn${i}"></span></label><input class="input" placeholder="Ex: 11000" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();abRgdAdd(${i},this)}" onpaste="abRgdColar(event,${i})"></div></div>
-      ${(l.rgds||[]).length?`<div class="ab-chips">${l.rgds.map((r,k)=>`<span class="ab-chip">${esc(r)}<b onclick="AB.linhas[${i}].rgds.splice(${k},1);abDesEd()">×</b></span>`).join('')}</div>`:''}
-      <div class="ab-lt2"><div class="campo"><label>Peso vivo total (kg)</label>${li(i,'pv','na fazenda','inputmode="decimal"')}</div>
-        <div class="campo"><label>Peso morto total (kg)</label>${li(i,'pm','do frigorífico','inputmode="decimal"')}</div>
-        <div class="campo"><label>Valor da @ (R$)</label>${li(i,'valor','R$','inputmode="decimal"')}</div></div>
-      <div class="ab-lres" id="abLr${i}"></div></div>`).join('')}
-    <button class="btn btn-ghost ab-maislote" onclick="const u=AB.linhas[AB.linhas.length-1]||{};AB.linhas.push({marca:u.marca||'MRA',sexo:u.sexo==='M'?'F':'M',qtd:'',pv:'',pm:'',rend:'',valor:'',fun:u.fun||'1,63',rgds:[]});abDesEd()">+ Outro lote</button>
-    <div class="ab-sec ab-desp"><h3>💸 Despesas</h3>
-      <div class="ab-g3"><div class="campo"><label>Frete total (R$)</label><input class="input ab-num" inputmode="decimal" placeholder="R$ 0" value="${esc(AB.frete||'')}" oninput="AB.frete=this.value;abRecalc()"></div>
-        <div class="campo"><label>Funrural (%)</label><input class="input ab-num" inputmode="decimal" value="${esc(fun)}" oninput="AB.linhas.forEach(l=>l.fun=this.value);abRecalc()"></div>
-        ${dsc('nf','NF / Fundersul (R$)')}</div>
-      <div class="ab-com">${(AB.comissoes||[]).map((c,i)=>`<div class="ab-crow"><input class="input" placeholder="Comissão de quem?" value="${esc(c.nome||'')}" oninput="AB.comissoes[${i}].nome=this.value;abRecalc()"><input class="input ab-num" inputmode="decimal" placeholder="0" value="${esc(c.pct||'')}" oninput="AB.comissoes[${i}].pct=this.value;abRecalc()" style="max-width:96px"><select class="input" style="max-width:66px;padding:8px 4px" onchange="AB.comissoes[${i}].tipo=this.value;abRecalc()"><option ${c.tipo!=='R$'?'selected':''}>%</option><option ${c.tipo==='R$'?'selected':''}>R$</option></select><span class="ab-cv" id="abCom${i}"></span><button class="cf-x" onclick="AB.comissoes.splice(${i},1);abDesEd()">✕</button></div>`).join('')}<button class="btn btn-ghost" onclick="AB.comissoes.push({nome:'',pct:'1',tipo:'%'});abDesEd()">+ Comissão</button></div>
-      <div class="ab-dtot" id="abDesp"></div></div>
-    <details class="ab-sec ab-ajus" ${['precoce','bonusQual','descQual','outros'].some(k=>abN(d[k]))?'open':''}><summary>⚖️ Bônus e descontos do frigorífico</summary>
-      <div class="ab-g4">${dsc('precoce','Precoce (+)')}${dsc('bonusQual','Bônus qualidade (+)')}${dsc('descQual','Desconto qualidade (−)')}${dsc('outros','Outros descontos (−)')}</div></details>
-    <div class="ab-sec"><div class="campo" style="margin:0"><label>Observação</label><input class="input" value="${esc(AB.obs||'')}" oninput="AB.obs=this.value"></div>
-      <label class="ab-chk"><input type="checkbox" ${AB.geral?'checked':''} onchange="AB.geral=this.checked"> Lançar no Lançamento Geral como saída (Abate)</label></div>
-    <div class="ab-sec ab-res" id="abRes"></div>`;
+  const dsc=(k,l)=>`<div class="campo"><label>${l}</label><input class="input ab-num" inputmode="decimal" placeholder="R$" value="${esc(AB.desc[k]||'')}" oninput="AB.desc['${k}']=this.value;abRecalc()"></div>`;
+  const inp=(i,col)=>{const l=AB.linhas[i];
+    if(col.k==='sexo')return `<select class="cf-cel ab-cel" data-i="${i}" data-k="sexo" onchange="AB.linhas[${i}].sexo=this.value;abRecalc()"><option value="M" ${l.sexo!=='F'?'selected':''}>M</option><option value="F" ${l.sexo==='F'?'selected':''}>F</option></select>`;
+    return `<input class="cf-cel ab-cel ${col.txt?'':'ab-num'}" data-i="${i}" data-k="${col.k}" value="${esc(l[col.k]??'')}" ${col.w&&!abCelular()?`style="width:${col.w}px"`:''} ${col.txt?'autocapitalize="characters" list="dlMarcas"':'inputmode="decimal"'} oninput="AB.linhas[${i}]['${col.k}']=this.value;abRecalc()" onkeydown="abTecla(event,this)">`};
+  const rgBt=i=>`<button class="ab-rgbt" onclick="abRgAbre(${i})" id="abRgBt${i}"></button>`;
+  const tira=i=>AB.linhas.length>1?`<button class="cf-x" title="Tirar linha" onclick="AB.linhas.splice(${i},1);abDesEd()">✕</button>`:'';
+  const cel=abCelular();
+  const tabela=cel
+    ? `<div class="ab-topcel">${['fun','frete','nf','com'].map(k=>`<div class="campo"><label>${AB_TOPT[k]}</label>${abTopo(k)}</div>`).join('')}</div>
+       ${AB.linhas.map((l,i)=>`<div class="ab-card" data-i="${i}">${tira(i)}
+         <div class="ab-cg">${AB_PC.filter(c=>c.k||c.rg).map(c=>`<div class="campo ${c.k==='marca'?'':''}"><label>${c.t}</label>${c.rg?rgBt(i):inp(i,c)}</div>`).join('')}</div>
+         <div class="ab-cc">${AB_PC.filter(c=>c.c).map(c=>`<div class="${c.r?'r':''}"><small>${c.t}</small><b data-cl="${i}:${AB_PC.indexOf(c)}"></b></div>`).join('')}</div></div>`).join('')}`
+    : `<div class="cf-tw ab-tw"><table class="cf-t ab-plan"><thead>
+         <tr class="ab-toplab">${AB_PC.map(c=>`<th>${c.top?AB_TOPT[c.top]:''}</th>`).join('')}<th></th></tr>
+         <tr class="ab-topin">${AB_PC.map(c=>`<td>${c.top?abTopo(c.top):''}</td>`).join('')}<td></td></tr>
+         <tr>${AB_PC.map(c=>`<th class="${c.k||c.rg?'in':c.r?'r':'fx'}">${c.t}</th>`).join('')}<th></th></tr></thead>
+       <tbody>${AB.linhas.map((l,i)=>`<tr data-i="${i}">${AB_PC.map(c=>c.rg?`<td class="ab-rgcel">${rgBt(i)}</td>`:c.c?`<td class="${c.r?'r':'fx'}" data-cl="${i}:${AB_PC.indexOf(c)}"></td>`:`<td class="cf-tdc in">${inp(i,c)}<i class="cf-alca" onpointerdown="abArrIni(event,this)"></i></td>`).join('')}<td>${tira(i)}</td></tr>`).join('')}</tbody>
+       <tfoot><tr class="cf-m" id="abTotL"></tr></tfoot></table></div>`;
+  $('#abEd').innerHTML=`<div class="ab-sec"><div class="ab-g3">${f('data','Data do abate','date')}${f('local','Frigorífico','text','list="abDlLoc" autocapitalize="characters"')}${f('origem','Saiu da fazenda','text','list="abDlOri" autocapitalize="characters"')}</div>
+      <datalist id="abDlLoc">${abLocais().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="abDlOri">${abOrigens().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+    <div class="ab-barra"><h3>🐂 Animais</h3><button class="ab-nova" onclick="abNovaLinha()">＋ Linha</button></div>
+    ${tabela}
+    <div class="ab-baixo"><div>
+      <div class="ab-sec"><h3>📊 Por marca</h3><div id="abMarca"></div></div>
+      <div class="ab-sec ab-ajus"><h3>⚖️ Bônus e descontos do frigorífico</h3><div class="ab-g4">${dsc('precoce','Precoce (+)')}${dsc('bonusQual','Bônus qualidade (+)')}${dsc('descQual','Desconto qualidade (−)')}${dsc('outros','Outros descontos (−)')}</div></div>
+      <div class="ab-sec"><div class="campo" style="margin:0"><label>Observação</label><input class="input" value="${esc(AB.obs||'')}" oninput="AB.obs=this.value"></div>
+        <label class="ab-chk"><input type="checkbox" ${AB.geral?'checked':''} onchange="AB.geral=this.checked"> Lançar no Lançamento Geral como saída (Abate)</label></div>
+    </div><aside class="ab-sec ab-res" id="abRes"></aside></div>`;
   abRecalc();
 }
+function abNovaLinha(igual){const u=AB.linhas[AB.linhas.length-1]||{};AB.linhas.push({marca:u.marca||'MRA',sexo:igual?(u.sexo||'M'):u.sexo==='M'?'F':'M',qtd:'',pv:'',pm:'',rend:'',valor:u.valor||'',fun:u.fun||'1,63',rgds:[]});abDesEd()}
 function abRecalc(){
   const c=abCalc(AB);
-  c.ls.forEach((l,i)=>{const e=$('#abLr'+i);if(!e)return;const n=(AB.linhas[i].rgds||[]).length,g=$('#abRgn'+i);if(g)g.textContent=n?`${n} RGD${n>1?'s':''}${l.qtd?' de '+l.qtd:''}`:'';
-    e.innerHTML=l.qtd&&(l.pv||l.pm)?`${l.prev?'<span class="ab-tag prev">Previsão</span> ':''}<b>${abNum(l.arr)} @</b> · ${abNum(l.arrCab,2)} @ por cabeça · ${abNum(l.rend)}% rendimento${abN(l.valor)?` · <b>${abR0(l.liq)}</b>`:''}`:''});
-  {const dp=$('#abDesp'),nf=abN((AB.desc||{}).nf),t=c.frete+c.fun+nf+c.comT;if(dp)dp.innerHTML=t?`<span>Funrural <b>${abR(c.fun)}</b></span>${c.frete?`<span>Frete <b>${abR(c.frete)}</b> (${abR(c.fretCab)}/cab)</span>`:''}${c.comT?`<span>Comissões <b>${abR(c.comT)}</b></span>`:''}<span class="t">Total de despesas <b>${abR(t)}</b>${c.cab?` · ${abR(t/c.cab)} por cabeça`:''}</span>`:''}
-  c.coms.forEach((x,i)=>{const e=$('#abCom'+i);if(e)e.textContent=abR(x.valor)});
+  document.querySelectorAll('[data-cl]').forEach(e=>{const [i,k]=e.dataset.cl.split(':').map(Number),l=c.ls[i];e.textContent=l&&(l.qtd||l.pv||l.pm)?AB_PC[k].c(l):''});
+  c.ls.forEach((l,i)=>{const rd=document.querySelector(`.ab-cel[data-i="${i}"][data-k="rend"]`);
+    if(rd){const est=!abN(AB.linhas[i].pm);rd.readOnly=!est;rd.classList.toggle('ab-calc',!est);if(!est)rd.value=l.pv?abNum(l.rend,2):'';else if(document.activeElement!==rd)rd.value=AB.linhas[i].rend||(l.sexo==='F'?'51':'52')}
+    const tr=document.querySelector(`.ab-plan tbody tr[data-i="${i}"],.ab-card[data-i="${i}"]`);if(tr)tr.classList.toggle('ab-prev',!!(l.prev&&l.qtd));
+    const b=$('#abRgBt'+i),n=(AB.linhas[i].rgds||[]).length;if(b)b.textContent=n?`${n} RGD${n>1?'s':''}`:'＋'});
+  const cb=$('#abComBt');if(cb)cb.textContent=c.comT?abNum(c.comT,2):'＋';
+  const tot={qtd:c.cab,'Peso vivo':abNum(c.pv,0),'Média kg':abNum(c.cab?c.pv/c.cab:null,1),'Peso morto':abNum(c.pm,1),'Rend. %':c.rend!=null?abNum(c.rend,2):'','Total @':abNum(c.arr,2),'@ / cab':abNum(c.arrCab,2),
+    Bruto:abNum(c.bruto,2),Funrural:abNum(c.fun,2),Frete:abNum(c.frete,2),NF:abNum(c.nf,2),'Comissão':abNum(c.comT,2),'Líquido final':abNum(c.ls.reduce((t,l)=>t+l.final,0),2)};
+  const tt=$('#abTotL');if(tt)tt.innerHTML=AB_PC.map((col,k)=>`<td class="${col.r?'r':''}">${k===0?'TOTAL':col.k==='qtd'?c.cab:tot[col.t]??''}</td>`).join('')+'<td></td>';
+  const mk=abPorMarca(c);$('#abMarca').innerHTML=mk.length?`<table class="cf-t ab-mt"><tr><th class="l">Marca</th><th>Qtd cab.</th><th>Líquido por cab.</th><th class="r">Líquido total</th></tr>${mk.map(m=>`<tr><td class="l"><b>${esc(m.marca)}</b></td><td>${m.cab}</td><td>${abR(m.cab?m.final/m.cab:null)}</td><td class="r">${abR(m.final)}</td></tr>`).join('')}<tr class="cf-m"><td class="l">TOTAL</td><td>${c.cab}</td><td>${abR(c.porCab)}</td><td class="r">${abR(c.final)}</td></tr></table>`:'';
   const L=(l,v,cls='')=>`<div class="ab-l ${cls}"><span>${l}</span><b>${v}</b></div>`;
-  const tb=(s,t)=>{const fx=AB_FX[s],q=c.cls[s];return q.some(Boolean)?`<div><b>${t}</b><table class="cf-t ab-ct"><tr>${fx.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${q.map(v=>`<td>${v||''}</td>`).join('')}</tr></table></div>`:''};
-  $('#abRes').innerHTML=`<div class="ab-big"><div><small>Cabeças</small><b>${c.cab||0}</b></div><div><small>Arrobas</small><b>${abNum(c.arr)}</b></div><div><small>Você recebe</small><b class="v">${abR0(c.final)}</b></div><div><small>R$ por @</small><b>${abR(c.arrFinal)}</b></div></div>
-    ${c.prev&&c.cab?'<div class="ab-aviso">Previsão</div>':''}
-    <details class="ab-mais"><summary>Ver a conta completa</summary>
-      ${L('Peso vivo',abNum(c.pv,0)+' kg')}${L('Peso morto',abNum(c.pm,0)+' kg')}${L('Rendimento',c.rend!=null?abNum(c.rend)+'%':'—')}${L('@ média por cabeça',abNum(c.arrCab,2))}<hr>
-      ${L('Valor bruto',abR(c.bruto))}${L('Funrural',' − '+abR(c.fun))}${c.extras?L('Descontos / bônus',(c.extras<0?' − ':' + ')+abR(Math.abs(c.extras))):''}${L('Líquido do frigorífico',abR(c.liqFrig),'fort')}
-      ${c.comT?L('Comissões',' − '+abR(c.comT)):''}${c.frete?L('Frete',' − '+abR(c.frete)):''}<hr>${L('Líquido final',abR(c.final),'fort')}${L('R$ por cabeça',abR(c.porCab))}
-      <div class="ab-cls">${tb('F','Classificação fêmeas')}${tb('M','Classificação machos')}</div></details>`;
+  $('#abRes').innerHTML=`<h3>🧾 Resultado ${c.cab?`<span class="ab-tag ${c.prev?'prev':'ok'}">${c.prev?'Previsão':'Fechado'}</span>`:''}</h3>
+    <div class="ab-big"><div><small>Cabeças</small><b>${c.cab||0}</b></div><div><small>Arrobas</small><b>${abNum(c.arr)}</b></div><div><small>Você recebe</small><b class="v">${abR0(c.final)}</b></div><div><small>R$ por @</small><b>${abR(c.arrFinal)}</b></div></div><hr>
+    ${L('Valor bruto',abR(c.bruto))}${L('R$ / @ bruta',c.arr?abR(c.bruto/c.arr):'—')}${L('Funrural',' − '+abR(c.fun))}${c.nf?L('NF / Fundersul',' − '+abR(c.nf)):''}${c.bonus?L('Bônus / descontos',(c.bonus<0?' − ':' + ')+abR(Math.abs(c.bonus))):''}${L('Líquido do frigorífico',abR(c.liqFrig),'fort')}${L('@ líquida (frigorífico)',abR(c.arrLiq))}
+    ${c.comT?L('Comissão',' − '+abR(c.comT)):''}${c.frete?L('Frete',' − '+abR(c.frete)):''}<hr>${L('Líquido final',abR(c.final),'fort')}${L('R$ por cabeça',abR(c.porCab))}`;
   $('#abTot').innerHTML=c.cab?`<b>${c.cab}</b> cab · <b>${abNum(c.arr)}</b> @ · <b>${abR0(c.final)}</b>`:'';
 }
-/* RGDs de cada lote: digita e Enter; pode colar lista. A marca é a do lote. */
+const abPorMarca=c=>{const g={};c.ls.filter(l=>l.qtd).forEach(l=>{const k=cfN(l.marca)||'—',x=g[k]=g[k]||{marca:k,cab:0,arr:0,liq:0,frete:0,final:0};x.cab+=l.qtd;x.arr+=l.arr;x.liq+=l.liq;x.frete+=l.frete;x.final+=l.final});return Object.values(g)};
+/* comissão: uma ou mais pessoas, em R$ (rateado por cabeça) ou % (sobre o líquido de cada linha) */
+function abComAbre(){const old=$('#abRgPop');if(old)old.remove();const p=document.createElement('div');p.className='modal';p.id='abRgPop';p.style.zIndex=60;p.onclick=e=>{if(e.target===p)abRgFecha()};
+  p.innerHTML=`<div class="folha" style="width:min(480px,100%)"><div class="folha-cab"><h2>Comissão</h2><button class="x" onclick="abRgFecha()">×</button></div><div class="folha-corpo" id="abComL"></div><div class="folha-pe"><button class="btn btn-ghost" onclick="AB.comissoes.push({nome:'',pct:'',tipo:'R$'});abComDes(1)">+ Pessoa</button><button class="btn btn-primary" style="margin-left:auto" onclick="abRgFecha()">Pronto</button></div></div>`;
+  document.body.appendChild(p);if(!AB.comissoes.length)AB.comissoes.push({nome:'',pct:'',tipo:'R$'});abComDes(1)}
+function abComDes(foco){const b=$('#abComL');if(!b)return;
+  b.innerHTML=AB.comissoes.map((c,i)=>`<div class="ab-crow"><input class="input" value="${esc(c.nome||'')}" autocapitalize="characters" oninput="AB.comissoes[${i}].nome=this.value"><input class="input ab-num" inputmode="decimal" placeholder="${c.tipo==='%'?'%':'R$'}" value="${esc(c.pct||'')}" oninput="AB.comissoes[${i}].pct=this.value;abRecalc()" style="max-width:110px"><select class="input" style="max-width:70px;padding:8px 4px" onchange="AB.comissoes[${i}].tipo=this.value;abComDes()"><option ${c.tipo!=='%'?'selected':''}>R$</option><option ${c.tipo==='%'?'selected':''}>%</option></select><button class="cf-x" onclick="AB.comissoes.splice(${i},1);abComDes();abRecalc()">✕</button></div>`).join('');
+  if(foco){const x=b.querySelectorAll('.ab-crow input:first-child');if(x.length)x[x.length-1].focus()}}
+// planilha: Enter desce (na última linha cria outra), Shift+Enter sobe
+function abTecla(e,el){if(e.key!=='Enter')return;e.preventDefault();const i=+el.dataset.i+(e.shiftKey?-1:1),k=el.dataset.k;
+  let n=document.querySelector(`.ab-cel[data-k="${k}"][data-i="${i}"]`);if(!n&&!e.shiftKey&&i===AB.linhas.length){abNovaLinha(1);n=document.querySelector(`.ab-cel[data-k="${k}"][data-i="${i}"]`)}
+  if(n){n.focus();n.select&&n.select()}}
+// arrastar o quadradinho verde copia o valor para as linhas de cima/baixo
+let abArr=null;
+function abArrIni(e,alca){e.preventDefault();const inp=alca.previousElementSibling;if(!inp)return;abArr={k:inp.dataset.k,de:+inp.dataset.i,ate:+inp.dataset.i,v:inp.value};try{alca.setPointerCapture(e.pointerId)}catch(_){}
+  const marca=()=>{document.querySelectorAll('.ab-plan td.cf-sel').forEach(td=>td.classList.remove('cf-sel'));if(!abArr)return;for(let i=Math.min(abArr.de,abArr.ate);i<=Math.max(abArr.de,abArr.ate);i++){const x=document.querySelector(`.ab-cel[data-k="${abArr.k}"][data-i="${i}"]`);if(x)x.parentElement.classList.add('cf-sel')}};
+  alca.onpointermove=ev=>{const t=document.elementFromPoint(ev.clientX,ev.clientY),tr=t&&t.closest('.ab-plan tbody tr');if(tr){abArr.ate=+tr.dataset.i;marca()}};
+  alca.onpointerup=alca.onpointercancel=()=>{alca.onpointermove=alca.onpointerup=alca.onpointercancel=null;const a=abArr;abArr=null;marca();
+    for(let i=Math.min(a.de,a.ate);i<=Math.max(a.de,a.ate);i++){if(AB.linhas[i])AB.linhas[i][a.k]=a.v;const x=document.querySelector(`.ab-cel[data-k="${a.k}"][data-i="${i}"]`);if(x)x.value=a.v}abRecalc()};marca()}
+/* RGDs da linha: abre uma janelinha; digita e Enter (só número = marca da linha na frente), cola lista */
+function abRgAbre(i){const old=$('#abRgPop');if(old)old.remove();const p=document.createElement('div');p.className='modal';p.id='abRgPop';p.style.zIndex=60;p.onclick=e=>{if(e.target===p)abRgFecha()};
+  p.innerHTML=`<div class="folha" style="width:min(460px,100%)"><div class="folha-cab"><h2>RGDs · ${esc(cfN(AB.linhas[i].marca)||'')} ${AB.linhas[i].sexo==='F'?'Fêmea':'Macho'}</h2><button class="x" onclick="abRgFecha()">×</button></div><div class="folha-corpo"><div class="ab-rgbox aberto" id="abRgb${i}"></div></div><div class="folha-pe"><span id="abRgN" style="margin-right:auto;align-self:center;color:var(--suave)"></span><button class="btn btn-primary" onclick="abRgFecha()">Pronto</button></div></div>`;
+  document.body.appendChild(p);abRgDes(i);const n=document.querySelector(`#abRgb${i} input`);if(n)n.focus()}
+function abRgFecha(){const p=$('#abRgPop');if(p)p.remove();abRecalc()}
+function abRgDes(i){const b=$('#abRgb'+i);if(!b)return;const rs=(AB.linhas[i].rgds||[]).slice().reverse();
+  b.innerHTML=`<input autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();abRgdAdd(${i},this)}" onpaste="abRgdColar(event,${i})">`+rs.map(r=>`<span class="ab-chip">${esc(r)}<b onclick="abRgTira(${i},'${esc(r)}')">×</b></span>`).join('');
+  const n=$('#abRgN');if(n)n.textContent=`${rs.length} de ${abN(AB.linhas[i].qtd)||'?'} cab.`}
+function abRgTira(i,r){const a=AB.linhas[i].rgds,k=a.indexOf(r);if(k>-1)a.splice(k,1);abRgDes(i)}
 const abChRgd=r=>chaveRgd(r).replace(/^MRA/,'');
 // só o número: põe a marca do lote na frente (11001 no lote MRA = MRA 11001)
-const abRgdLote=(i,t)=>{let v=normRgd(String(t).replace(/\s*-\s*[A-Z0-9]{1,6}$/i,''));const mk=cfN(AB.linhas[i].marca);if(/^[\d.]+$/.test(v)&&mk)v=mk+' '+v.replace(/\./g,'');return v};
+const abRgdLote=(i,t)=>{let v=normRgd(String(t).replace(/\s*-\s*[A-Z0-9]{1,6}$/i,'').replace(/(\d)\.(\d{3})\b/g,'$1$2'));const mk=cfN(AB.linhas[i].marca);if(/^[\d.]+$/.test(v)&&mk)v=mk+' '+v.replace(/\./g,'');return v};
 function abRgdAdd(i,el){const v=abRgdLote(i,el.value);if(!v)return false;
   if(AB.linhas.some(l=>(l.rgds||[]).some(r=>abChRgd(r)===abChRgd(v)))){toast(v+' já está nesse abate.');el.select();return false}
-  (AB.linhas[i].rgds=AB.linhas[i].rgds||[]).push(v);el.value='';const sel=`.ab-lote[data-i="${i}"] .ab-rgc input`;abDesEd();const n=document.querySelector(sel);if(n)n.focus();return true}
+  (AB.linhas[i].rgds=AB.linhas[i].rgds||[]).push(v);abRgDes(i);const n=document.querySelector(`#abRgb${i} input`);if(n)n.focus();return true}
 function abRgdColar(e,i){const t=(e.clipboardData||window.clipboardData).getData('text')||'';const ls=t.split(/[\r\n;\t,]+/).map(x=>x.trim()).filter(Boolean);if(ls.length<2)return;e.preventDefault();
-  const el=e.target;let ok=0;ls.forEach(l=>{const v=abRgdLote(i,l);if(v&&!AB.linhas.some(x=>(x.rgds||[]).some(r=>abChRgd(r)===abChRgd(v)))){(AB.linhas[i].rgds=AB.linhas[i].rgds||[]).push(v);ok++}});abDesEd();toast(`${ok} RGD(s) colocados.`)}
+  const el=e.target;let ok=0;ls.forEach(l=>{const v=abRgdLote(i,l);if(v&&!AB.linhas.some(x=>(x.rgds||[]).some(r=>abChRgd(r)===abChRgd(v)))){(AB.linhas[i].rgds=AB.linhas[i].rgds||[]).push(v);ok++}});abRgDes(i);toast(`${ok} RGD(s) colocados.`)}
 function abSalvar(){
   if(!AB.data)return toast('Informe a data do abate.');if(!cfN(AB.local))return toast('Informe o frigorífico / local.');
   const linhas=AB.linhas.filter(l=>abN(l.qtd)).map(l=>({marca:cfN(l.marca),sexo:l.sexo==='F'?'F':'M',qtd:abN(l.qtd),pv:numBR(l.pv)??'',pm:numBR(l.pm)??'',rend:numBR(l.rend)??'',valor:numBR(l.valor)??'',fun:numBR(l.fun)??'',rgds:(l.rgds||[]).slice()}));
   if(!linhas.length)return toast('Coloque quantas cabeças tem no lote.');
   const ref=AB.id?col.doc(AB.id):col.doc(),c=abCalc({...AB,linhas});
-  const dados={data:AB.data,mes:AB.data.slice(0,7),dataEmb:AB.dataEmb||'',origem:cfN(AB.origem),local:cfN(AB.local),linhas,frete:numBR(AB.frete)??'',comissoes:(AB.comissoes||[]).filter(x=>x.nome||numBR(x.pct)).map(x=>({nome:String(x.nome||'').trim(),pct:numBR(x.pct)??0,tipo:x.tipo==='R$'?'R$':'%'})),
+  const dados={data:AB.data,mes:AB.data.slice(0,7),dataEmb:AB.dataEmb||'',origem:cfN(AB.origem),local:cfN(AB.local),linhas,frete:numBR(AB.frete)??'',comissoes:(AB.comissoes||[]).filter(x=>x.nome||numBR(x.pct)).map(x=>({nome:String(x.nome||'').trim(),pct:numBR(x.pct)??0,tipo:x.tipo==='%'?'%':'R$'})),
     animais:AB.linhas.filter(l=>abN(l.qtd)).flatMap(l=>(l.rgds||[]).map(r=>({rgd:r,marca:cfN(l.marca)}))),desc:Object.fromEntries(Object.entries(AB.desc||{}).map(([k,v])=>[k,numBR(v)??''])),obs:String(AB.obs||'').trim(),geral:!!AB.geral};
   // saída no Lançamento Geral (situação Abate), ligada a este abate
   const rgds=dados.animais.map(x=>x.rgd);
@@ -1600,18 +1662,21 @@ async function abXlsx(nome,monta){
   const el=document.createElement('a');el.href=url;el.download=nome+'.xlsx';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 // linhas do "Resultado" (mesma ordem da tela)
-function abResLinhas(a,c){const d=a.desc||{},L=[['Valor bruto',c.bruto],['Funrural',-c.fun]];
+function abResLinhas(a,c){const d=a.desc||{},L=[['Valor bruto',c.bruto],['R$ / @ bruta',c.arr?c.bruto/c.arr:null],['Funrural',-c.fun]];
   [['nf','NF / Fundersul',-1],['descQual','Desconto qualidade',-1],['precoce','Precoce',1],['bonusQual','Bônus qualidade',1],['outros','Outros descontos',-1]].forEach(([k,l,s])=>{if(abN(d[k]))L.push([l,s*abN(d[k])])});
   L.push(['Líquido do frigorífico',c.liqFrig,1],['R$ / @ do frigorífico',c.arrLiq]);c.coms.forEach(x=>L.push(['Comissão '+(x.nome||'')+(x.tipo==='R$'?'':` (${abNum(abN(x.pct),2)}%)`),-x.valor]));
   if(c.frete)L.push(['Frete',-c.frete],['Frete por cabeça',c.fretCab]);L.push(['LÍQUIDO FINAL',c.final,1],['R$ / @ líquida',c.arrFinal],['R$ por cabeça',c.porCab]);return L}
-const AB_COLS=['Marca','Sexo','Cab.','Peso vivo (kg)','Média kg','Peso morto (kg)','Rend. %','Total @','@ / cab','R$ / @','Funrural %','Bruto','Funrural R$','Líquido'];
+const AB_COLS=['Marca','Sexo','Situação','Cab.','Peso vivo (kg)','Média kg','Peso morto (kg)','Carcaça kg/cab','Rend. %','Total @','@ / cab','R$ / @','Funrural %','Bruto','Funrural R$','Frete','NF / Fundersul','Comissão','Líquido final','RGDs'];
+const abLinVals=l=>[l.marca,l.sexo==='F'?'Fêmea':'Macho',l.prev?'Previsão':'Fechado',l.qtd,l.pv,l.mediaKg,l.pm,l.qtd?l.pm/l.qtd:null,l.rend,l.arr,l.arrCab,abN(l.valor),l.funPct,l.bruto,l.fun,l.frete,l.nf,l.com,l.final,(l.rgds||[]).join(', ')];
+const abTotVals=c=>['TOTAL','','',c.cab,c.pv,c.cab?c.pv/c.cab:null,c.pm,c.cab?c.pm/c.cab:null,c.rend,c.arr,c.arrCab,'','',c.bruto,c.fun,c.frete,c.nf,c.comT,c.final,''];
+const AB_FMT=['t','t','t','n0','n0','n1','n1','n1','n2','n2','n2','r','n2','r','r','r','r','r','r','t'];
 function abExcel(id){
   const a=abPega(id);if(!a)return;const c=abCalc(a),an=a.animais||[];
-  abXlsx(abArq(a),(wb,X)=>{const ws=wb.addWorksheet('Abate');ws.columns=[14,9,7,15,10,16,9,10,9,12,11,15,14,15].map(w=>({width:w}));
-    X.tit(ws,`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)}${a.dataEmb?' · Embarque '+fmtData(a.dataEmb):''} · ${c.prev?'PREVISÃO':'FECHADO'}`);
-    X.cab(ws,AB_COLS,[3,4,5,6,7,8,9,10,11,12,13,14]);const F={4:X.N0,5:X.N1,6:X.N1,7:X.N2,8:X.N2,9:X.N2,10:X.BRL,11:X.N2,12:X.BRL,13:X.BRL,14:X.BRL};
-    c.ls.filter(l=>l.qtd).forEach(l=>X.lin(ws,[l.marca,l.sexo==='F'?'Fêmea':'Macho',l.qtd,l.pv,l.mediaKg,l.pm,l.rend,l.arr,l.arrCab,abN(l.valor),l.funPct,l.bruto,l.fun,l.liq],F));
-    X.lin(ws,['TOTAL','',c.cab,c.pv,c.cab?c.pv/c.cab:'',c.pm,c.rend,c.arr,c.arrCab,'','',c.bruto,c.fun,c.liq],F,1);
+  abXlsx(abArq(a),(wb,X)=>{const ws=wb.addWorksheet('Abate');ws.columns=[12,8,11,7,14,10,15,13,9,10,9,11,11,14,13,12,14,12,15,40].map(w=>({width:w}));
+    X.tit(ws,`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)} · ${c.prev?'PREVISÃO':'FECHADO'}`);
+    X.cab(ws,AB_COLS,[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]);const F={};AB_FMT.forEach((t,k)=>{if(t!=='t')F[k+1]=t==='r'?X.BRL:t==='n0'?X.N0:t==='n1'?X.N1:X.N2});
+    c.ls.filter(l=>l.qtd).forEach(l=>X.lin(ws,abLinVals(l).map(v=>v??''),F));X.lin(ws,abTotVals(c).map(v=>v??''),F,1);
+    ws.addRow([]);ws.addRow([]);X.cab(ws,['Por marca','','','Qtd cab.','Líquido por cab.','Líquido total'],[4,5,6]);abPorMarca(c).forEach(m=>{const r=X.lin(ws,[m.marca,'','',m.cab,m.cab?m.final/m.cab:'',m.final],{5:X.BRL,6:X.BRL});ws.mergeCells(r.number,1,r.number,3)});{const r=X.lin(ws,['TOTAL','','',c.cab,c.porCab??'',c.final],{5:X.BRL,6:X.BRL},1);ws.mergeCells(r.number,1,r.number,3)}
     ws.addRow([]);ws.addRow([]);const t=X.cab(ws,['Resultado','','','','Valor'],[5]);ws.mergeCells(t.number,1,t.number,4);
     abResLinhas(a,c).forEach(([l,v,tot])=>{const r=X.lin(ws,[l,'','','',v],{5:X.BRL},tot);ws.mergeCells(r.number,1,r.number,4)});
     ws.addRow([]);ws.addRow([]);[['F','Fêmeas'],['M','Machos']].forEach(([s,n])=>{if(!c.cls[s].some(Boolean))return;X.cab(ws,['Classificação '+n,...AB_FX[s].map(x=>x[0])]);X.lin(ws,['Cabeças',...c.cls[s].map(v=>v||'')])});
@@ -1621,10 +1686,9 @@ function abExcel(id){
 function abDoc(a){const c=abCalc(a),an=a.animais||[],f=(v,d=1)=>v==null||!isFinite(v)?'':abNum(v,d);
   const res=`<table class="res"><thead><tr><th>Resultado</th><th class="d">Valor</th></tr></thead><tbody>${abResLinhas(a,c).map(([l,v,t])=>`<tr${t?' class="tot"':''}><td>${pdfEsc(l)}</td><td class="d">${pdfEsc(abR(v))}</td></tr>`).join('')}</tbody></table>`;
   const cls=[['F','Fêmeas'],['M','Machos']].filter(([s])=>c.cls[s].some(Boolean)).map(([s,n])=>pdfTab(['Classificação '+n,...AB_FX[s].map(x=>x[0])],[['Cabeças',...c.cls[s].map(v=>v||'')]],[1,2,3,4,5])).join('');
-  return pdfDoc(`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)}${a.dataEmb?' · Embarque '+fmtData(a.dataEmb):''} · ${c.prev?'PREVISÃO':'FECHADO'}`,
-    pdfTab(AB_COLS,[...c.ls.filter(l=>l.qtd).map(l=>[l.marca,l.sexo==='F'?'Fêmea':'Macho',l.qtd,f(l.pv,0),f(l.mediaKg),f(l.pm),f(l.rend),f(l.arr),f(l.arrCab,2),abR(abN(l.valor)),f(l.funPct,2),abR(l.bruto),abR(l.fun),abR(l.liq)]),
-      ['TOTAL','',c.cab,f(c.pv,0),f(c.cab?c.pv/c.cab:null),f(c.pm),f(c.rend),f(c.arr),f(c.arrCab,2),'','',abR(c.bruto),abR(c.fun),abR(c.liq)]],[1,2],[3,4,5,6,7,8,9,10,11,12,13])
-    +res+cls+(an.length?pdfTab(['Nº','RGD','Marca'],an.map((x,k)=>[k+1,x.rgd,x.marca||'']),[0,2]):'')+(a.obs?`<p>Observação: ${pdfEsc(a.obs)}</p>`:''))}
+  return pdfDoc(`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)} · ${c.prev?'PREVISÃO':'FECHADO'}`,
+    pdfTab(AB_COLS.slice(0,-1),[...c.ls.filter(l=>l.qtd).map(abLinVals),abTotVals(c)].map(v=>v.slice(0,-1).map((x,k)=>{const t=AB_FMT[k];return x==null||x===''?'':t==='t'?x:t==='r'?abR(x):t==='n0'?f(x,0):t==='n1'?f(x):f(x,2)})),[1,2,3],[4,5,6,7,8,9,10,11,12,13,14,15,16,17])
+    +pdfTab(['Por marca','Qtd cab.','Líquido por cab.','Líquido total'],[...abPorMarca(c).map(m=>[m.marca,m.cab,abR(m.cab?m.final/m.cab:null),abR(m.final)]),['TOTAL',c.cab,abR(c.porCab),abR(c.final)]],[1],[2,3])+res+cls+(an.length?pdfTab(['Nº','RGD','Marca'],an.map((x,k)=>[k+1,x.rgd,x.marca||'']),[0,2]):'')+(a.obs?`<p>Observação: ${pdfEsc(a.obs)}</p>`:''))}
 
 function abPdf(id){const a=abPega(id);if(a)gerarPdf(abArq(a),abDoc(a),1100,true)}
 function abImprimir(id){const a=abPega(id);if(a)abImprimeHtml(abDoc(a))}
