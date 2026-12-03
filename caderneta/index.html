@@ -260,7 +260,10 @@ textarea.input{min-height:96px;resize:vertical}
 .ab-res .ab-l{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}.ab-res .ab-l span{color:var(--suave)}.ab-res .ab-l.fort b{color:var(--verde-esc)}.ab-res .ab-l.big{font-size:18px}.ab-res .ab-l.big b{color:#1f6a49}.ab-res hr{border:0;border-top:1px dashed #d7ded9;margin:6px 0}
 .ab-cls{display:flex;gap:20px;flex-wrap:wrap}.ab-ct td,.ab-ct th{text-align:center;min-width:70px}.ab-ct tbody tr,.ab-ct tr{cursor:default}
 #abTot{margin-right:auto;font-size:14px}
-@media(max-width:860px){.ab-c2{grid-template-columns:repeat(3,minmax(0,1fr))}.ab-g4,.ab-g3{grid-template-columns:1fr 1fr}.ab-duas{grid-template-columns:minmax(0,1fr)}#abTot{display:block;flex:1}#abTot+*{margin-left:0}.ab-ct td,.ab-ct th{min-width:0;padding:6px 4px;font-size:11px}.ab-cls>div{width:100%}.ab-ct{width:100%}}
+.ab-rgdbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ab-rgdbar .input{max-width:280px;flex:1}#abRgdN{color:var(--suave);font-size:13.5px}
+.ab-rgds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-height:360px;overflow:auto}.ab-rgds .vd-it{border-right:1px solid var(--linha)}
+.ab-exp{margin-left:auto;display:flex;gap:6px}.cp-top .ab-exp button{margin-left:0}.cp-top .ab-exp+button{margin-left:10px}
+@media(max-width:860px){.ab-c2{grid-template-columns:repeat(3,minmax(0,1fr))}.ab-g4,.ab-g3{grid-template-columns:1fr 1fr}.ab-duas{grid-template-columns:minmax(0,1fr)}#abTot{display:block;flex:1}.ab-exp span{display:none}.ra-cab{display:none}#raCorpo .cf-t th,#raCorpo .cf-t td{padding:7px 5px;min-width:0;font-size:12.5px}#raCorpo .cf-t th{white-space:normal;font-size:10.5px}#raCorpo .cf-tw{overflow:visible}.ab-exp button{padding:8px 10px}.ab-rgdbar .input{max-width:none;flex:1 1 60%}#abTot+*{margin-left:0}.ab-ct td,.ab-ct th{min-width:0;padding:6px 4px;font-size:11px}.ab-cls>div{width:100%}.ab-ct{width:100%}}
 .cp-tela{position:fixed;inset:0;z-index:40;background:#f3f5f3;display:flex;flex-direction:column}
 .cp-top{display:flex;align-items:center;background:#153e2c;color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}.cp-top b{font-size:17px}.cp-top button{margin-left:auto;border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 .cp-corpo{flex:1;overflow:auto;padding:12px 16px;max-width:1200px;width:100%;margin:0 auto}
@@ -332,7 +335,7 @@ textarea.input{min-height:96px;resize:vertical}
     </div>
     <div class="tit-imp" id="titImp" style="display:none"></div>
     <div id="vdResumo"></div>
-    <div class="cab"><span class="qtd" id="qtd"></span><button class="btn btn-primary so-desk vd-nova hidden" onclick="abrirForm()">+ Nova venda</button></div>
+    <div class="cab"><span class="qtd" id="qtd"></span><span class="vd-nova hidden so-desk" style="margin-left:auto;display:flex;gap:8px"><button class="btn btn-ghost" onclick="resumoAno()">📊 Resumo do ano</button><button class="btn btn-primary" onclick="abrirForm()">+ Nova venda</button></span></div>
     <div class="tabd" id="tabd"></div>
     <div class="lista" id="lista"><div class="vazio">Carregando...</div></div>
     </div>
@@ -592,7 +595,7 @@ function abaLista(ev){ev.stopPropagation();const a=$('#abas');if(a.classList.tog
 function abrirMenu(ev){
   ev.stopPropagation();const old=$('.menu');if(old){old.remove();return}
   const m=document.createElement('div');m.className='menu';
-  m.innerHTML=aba==='abate'?`<button onclick="abExcelTodos()">⬇ Excel (todos do ano)</button>`:aba==='conf'?`<button onclick="cfExcel()">⬇ Excel</button><button onclick="cfImportar()">⬆ Importar Excel</button>`:aba==='prenhez'?`<button onclick="exportarPz()">⬇ Excel</button><button onclick="window.print()">🖨 Imprimir</button>`:`<button onclick="exportarMes()">⬇ Excel</button>${aba==='vendas'||aba==='nasc'?'<button onclick="exportarMes(true)">📄 PDF</button>':''}<button onclick="window.print()">🖨 Imprimir</button>`;
+  m.innerHTML=aba==='abate'?`<button onclick="abExcelTodos()">⬇ Excel</button><button onclick="abPdfTodos()">📄 PDF</button><button onclick="abImprimirTodos()">🖨 Imprimir</button><button onclick="resumoAno()">📊 Resumo do ano</button>`:aba==='conf'?`<button onclick="cfExcel()">⬇ Excel</button><button onclick="cfImportar()">⬆ Importar Excel</button>`:aba==='prenhez'?`<button onclick="exportarPz()">⬇ Excel</button><button onclick="window.print()">🖨 Imprimir</button>`:`<button onclick="exportarMes()">⬇ Excel</button>${aba==='vendas'||aba==='nasc'?'<button onclick="exportarMes(true)">📄 PDF</button>':''}${aba==='vendas'?'<button onclick="resumoAno()">📊 Resumo do ano</button>':''}<button onclick="window.print()">🖨 Imprimir</button>`;
   document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),0);
 }
 
@@ -1420,7 +1423,7 @@ const AB_FX={F:[['< 14@',0,14],['14 a 16@',14,16],['16 a 18@',16,18],['18 a 20@'
 function abCalc(a){
   const ls=(a.linhas||[]).map(l=>{const qtd=abN(l.qtd),pv=abN(l.pv),pmR=abN(l.pm),rendE=abN(l.rend)||(l.sexo==='F'?51:52),prev=!pmR;
     const pm=pmR||pv*rendE/100,arr=pm/15,bruto=arr*abN(l.valor),fun=bruto*abN(l.fun)/100;
-    return {...l,qtd,pv,pm,prev,rend:pv?pm/pv*100:(prev?rendE:null),mediaKg:qtd?pv/qtd:null,arr,arrCab:qtd?arr/qtd:null,bruto,fun,liq:bruto-fun}});
+    return {...l,funPct:abN(l.fun),qtd,pv,pm,prev,rend:pv?pm/pv*100:(prev?rendE:null),mediaKg:qtd?pv/qtd:null,arr,arrCab:qtd?arr/qtd:null,bruto,fun,liq:bruto-fun}});
   const s=k=>ls.reduce((t,l)=>t+(l[k]||0),0),cab=s('qtd'),pv=s('pv'),pm=s('pm'),arr=s('arr'),bruto=s('bruto'),fun=s('fun'),liq=s('liq');
   const d=a.desc||{},extras=abN(d.precoce)+abN(d.bonusQual)-abN(d.nf)-abN(d.descQual)-abN(d.outros),liqFrig=liq+extras;
   const coms=(a.comissoes||[]).filter(c=>c.nome||abN(c.pct)).map(c=>({...c,valor:c.tipo==='R$'?abN(c.pct):liqFrig*abN(c.pct)/100})),comT=coms.reduce((t,c)=>t+c.valor,0),frete=abN(a.frete);
@@ -1439,7 +1442,7 @@ function desenharAb(){
   const cs=ls.map(a=>({a,c:abCalc(a)})),fech=cs.filter(x=>!x.c.prev),T=k=>fech.reduce((t,x)=>t+(x.c[k]||0),0);
   const cab=cs.reduce((t,x)=>t+x.c.cab,0),arr=T('arr'),pvF=T('pv'),pmF=T('pm');
   $('#abTopo').innerHTML=`<div class="campo"><label>Ano</label><select class="input" onchange="abAno=this.value;desenharAb()"><option value="">Todos</option>${anos.map(y=>`<option ${y===abAno?'selected':''}>${y}</option>`).join('')}</select></div>
-    <div class="cf-bts"><button class="btn btn-ghost so-desk" onclick="abExcelTodos()">⬇ Excel</button><button class="btn btn-primary" onclick="abAbrir()">+ Novo abate</button></div>`;
+    <div class="cf-bts"><button class="btn btn-ghost" onclick="resumoAno()">📊 Resumo do ano</button><button class="btn btn-ghost so-desk" onclick="abExcelTodos()">⬇ Excel</button><button class="btn btn-ghost so-desk" onclick="abPdfTodos()">📄 PDF</button><button class="btn btn-ghost so-desk" onclick="abImprimirTodos()">🖨 Imprimir</button><button class="btn btn-primary" onclick="abAbrir()">+ Novo abate</button></div>`;
   $('#abCorpo').innerHTML=`<div class="cf-k4">${k4('Abates',ls.length,'#5d6a62')}${k4('Cabeças',cab,'#a0673a')}${k4('Rendimento médio',pvF?abNum(pmF/pvF*100)+'%':'—','#e7b549')}${k4('R$/@ líquida (média)',arr?abR(T('final')/arr):'—','#1f6a49')}</div>`
     +(cs.length?`<div class="ab-lista">${cs.map(({a,c})=>`<div class="ab-card" onclick="abAbrir('${a.id}')"><div class="ab-c1"><b>${fmtData(a.data)}</b><span class="ab-loc">${esc(a.local||'—')}</span>${c.prev?'<span class="ab-tag prev">Previsão</span>':'<span class="ab-tag ok">Fechado</span>'}${a._pend?'<span class="pend">⏳</span>':''}</div>
       <div class="ab-c2"><span><small>Cabeças</small><b>${c.cab}</b></span><span><small>@ total</small><b>${abNum(c.arr)}</b></span><span><small>Rendimento</small><b>${c.rend!=null?abNum(c.rend)+'%':'—'}</b></span><span><small>@ média</small><b>${abNum(c.arrCab,2)}</b></span><span><small>Líquido</small><b>${abR0(c.final)}</b></span><span><small>R$/@ líquida</small><b>${abR(c.arrFinal)}</b></span></div>
@@ -1449,13 +1452,13 @@ function desenharAb(){
 function abAbrir(id){
   const a=id?abates.find(x=>x.id===id):null,ult=abates.slice().sort((x,y)=>String(y.data).localeCompare(String(x.data)))[0];
   AB=a?JSON.parse(JSON.stringify(a)):{data:hoje(),dataEmb:'',origem:(ult&&ult.origem)||'FAZENDA PARAÍSO',local:(ult&&ult.local)||'',linhas:[],frete:'',comissoes:(ult&&ult.comissoes||[]).map(c=>({nome:c.nome,pct:c.pct,tipo:c.tipo||'%'})),desc:{},obs:'',geral:true};
-  if(!AB.linhas.length)AB.linhas=[{marca:'MRA',sexo:'M',qtd:'',pv:'',pm:'',rend:'',valor:'',fun:'1,63',rgds:''}];
+  if(!AB.linhas.length)AB.linhas=[{marca:'MRA',sexo:'M',qtd:'',pv:'',pm:'',rend:'',valor:'',fun:'1,63'}];AB.animais=(AB.animais||[]).map(x=>({...x}));
   AB.id=id||null;AB.desc=AB.desc||{};if(AB.geral==null)AB.geral=true;
   // números salvos voltam pro campo no formato brasileiro (vírgula), senão 375.9 viraria 3759
   const br=v=>typeof v==='number'?String(v).replace('.',','):(v??'');AB.linhas.forEach(l=>['qtd','pv','pm','rend','valor','fun'].forEach(k=>l[k]=br(l[k])));AB.frete=br(AB.frete);
   Object.keys(AB.desc).forEach(k=>AB.desc[k]=br(AB.desc[k]));AB.comissoes=(AB.comissoes||[]).map(c=>({...c,pct:br(c.pct)}));
   fecharForm();const m=document.createElement('div');m.className='cp-tela';m.id='form';
-  m.innerHTML=`<div class="cp-top"><b>🥩 ${id?'Abate':'Novo abate'}</b><button onclick="abFechar()">✕ Fechar</button></div><div class="cp-corpo" id="abEd"></div><div class="cp-pe"><span id="abTot"></span>${id?`<button class="btn btn-ghost" style="color:#a33627" onclick="abExcluir()">Excluir</button><button class="btn btn-ghost" onclick="abExcel('${id}')">⬇ Excel</button>`:''}<button class="btn btn-ghost" onclick="abFechar()">Cancelar</button><button class="btn btn-primary" onclick="abSalvar()">Salvar</button></div>`;
+  m.innerHTML=`<div class="cp-top"><b>🥩 ${id?'Abate':'Novo abate'}</b><span class="ab-exp"><button onclick="abExcel('${id||''}')" title="Excel">⬇ <span>Excel</span></button><button onclick="abPdf('${id||''}')" title="PDF">📄 <span>PDF</span></button><button onclick="abImprimir('${id||''}')" title="Imprimir">🖨 <span>Imprimir</span></button></span><button onclick="abFechar()">✕ Fechar</button></div><div class="cp-corpo" id="abEd"></div><div class="cp-pe"><span id="abTot"></span>${id?`<button class="btn btn-ghost" style="color:#a33627" onclick="abExcluir()">Excluir</button>`:''}<button class="btn btn-ghost" onclick="abFechar()">Cancelar</button><button class="btn btn-primary" onclick="abSalvar()">Salvar</button></div>`;
   document.body.appendChild(m);document.body.style.overflow='hidden';abDesEd();
 }
 function abFechar(){document.body.style.overflow='';fecharForm()}
@@ -1467,12 +1470,14 @@ function abDesEd(){
   $('#abEd').innerHTML=`<div class="ab-sec"><h3>📋 Dados do abate</h3><div class="ab-g4">${f('data','Data do abate *','date')}${f('dataEmb','Data do embarque','date')}${f('origem','Saiu de (fazenda)','text','list="abDlOri" autocapitalize="characters"')}${f('local','Frigorífico / local *','text','list="abDlLoc" placeholder="Ex: JBS NAVIRAÍ" autocapitalize="characters"')}</div>
       <datalist id="abDlOri">${abOrigens().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="abDlLoc">${abLocais().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
     <div class="ab-sec"><h3>🐂 Animais <small>uma linha por marca e sexo · sem o peso morto do frigorífico é <b>previsão</b></small></h3>
-      <div class="cf-tw" style="max-height:none;width:100%"><table class="cf-t ab-t"><thead><tr><th class="l">Marca</th><th class="l">Sexo</th><th>Cab.</th><th>Peso vivo total (kg)</th><th>Média kg</th><th>Peso morto total (kg)</th><th>Rend. %</th><th>R$ / @</th><th>Funrural %</th><th class="g">@ total</th><th class="g">@ / cab</th><th class="g">Líquido</th><th class="l">RGDs (se for PO)</th><th></th></tr></thead><tbody>
+      <div class="cf-tw" style="max-height:none;width:100%"><table class="cf-t ab-t"><thead><tr><th class="l">Marca</th><th class="l">Sexo</th><th>Cab.</th><th>Peso vivo total (kg)</th><th>Média kg</th><th>Peso morto total (kg)</th><th>Rend. %</th><th>R$ / @</th><th>Funrural %</th><th class="g">@ total</th><th class="g">@ / cab</th><th class="g">Líquido</th><th></th></tr></thead><tbody>
       ${AB.linhas.map((l,i)=>`<tr data-i="${i}"><td>${li(i,'marca','MRA','list="dlMarcas" autocapitalize="characters" style="width:66px"')}</td><td><select class="ab-in" onchange="AB.linhas[${i}].sexo=this.value;abRecalc()"><option value="M" ${l.sexo!=='F'?'selected':''}>M</option><option value="F" ${l.sexo==='F'?'selected':''}>F</option></select></td>
         <td>${li(i,'qtd','0','inputmode="numeric" style="width:54px"')}</td><td>${li(i,'pv','kg','inputmode="decimal" style="width:96px"')}</td><td class="ab-c" data-c="mediaKg"></td><td>${li(i,'pm','frigorífico','inputmode="decimal" style="width:100px"')}</td>
-        <td class="ab-c" data-c="rend"></td><td>${li(i,'valor','R$','inputmode="decimal" style="width:76px"')}</td><td>${li(i,'fun','%','inputmode="decimal" style="width:54px"')}</td><td class="g ab-c" data-c="arr"></td><td class="g ab-c" data-c="arrCab"></td><td class="g ab-c" data-c="liq"></td>
-        <td>${li(i,'rgds','opcional','autocapitalize="characters" style="width:150px"')}</td><td><button class="cf-x" onclick="AB.linhas.splice(${i},1);abDesEd()">✕</button></td></tr>`).join('')}</tbody></table></div>
-      <button class="btn btn-ghost" style="margin-top:8px" onclick="const u=AB.linhas[AB.linhas.length-1]||{};AB.linhas.push({marca:'',sexo:'M',qtd:'',pv:'',pm:'',rend:'',valor:u.valor||'',fun:u.fun||'1,63',rgds:''});abDesEd()">+ Linha</button></div>
+        <td class="ab-c" data-c="rend"></td><td>${li(i,'valor','R$','inputmode="decimal" style="width:76px"')}</td><td>${li(i,'fun','%','inputmode="decimal" style="width:54px"')}</td><td class="g ab-c" data-c="arr"></td><td class="g ab-c" data-c="arrCab"></td><td class="g ab-c" data-c="liq"></td><td><button class="cf-x" onclick="AB.linhas.splice(${i},1);abDesEd()">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="const u=AB.linhas[AB.linhas.length-1]||{};AB.linhas.push({marca:'',sexo:'M',qtd:'',pv:'',pm:'',rend:'',valor:u.valor||'',fun:u.fun||'1,63'});abDesEd()">+ Linha</button></div>
+    <div class="ab-sec"><h3>🔖 RGDs <small>opcional (gado PO) · digite e Enter · sem marca entra MRA · pode colar uma lista</small></h3>
+      <div class="ab-rgdbar"><input id="abRgd" class="input" placeholder="Ex: MRA 11000" autocapitalize="characters" autocomplete="off" enterkeyhint="enter" onkeydown="if(event.key==='Enter'){event.preventDefault();abRgdAdd()}" onpaste="abRgdColar(event)"><button class="btn btn-ghost" onclick="abRgdAdd()">+ Pôr</button><span id="abRgdN"></span></div>
+      <div class="vd-lista ab-rgds hidden" id="abRgds"></div></div>
     <div class="ab-duas"><div class="ab-sec"><h3>💸 Frete, comissões e descontos</h3><div class="ab-g3">
         <div class="campo"><label>Frete total <small>(−)</small></label><input class="input ab-num" inputmode="decimal" placeholder="R$ 0" value="${esc(AB.frete||'')}" oninput="AB.frete=this.value;abRecalc()"><small class="ab-dica" id="abFretCab"></small></div>
         ${dsc('nf','NF / Fundersul','(−)')}${dsc('descQual','Desconto qualidade','(−)')}${dsc('precoce','Precoce','(+)')}${dsc('bonusQual','Bônus qualidade','(+)')}${dsc('outros','Outros descontos','(−)')}</div>
@@ -1481,7 +1486,7 @@ function abDesEd(){
         <label class="ab-chk"><input type="checkbox" ${AB.geral?'checked':''} onchange="AB.geral=this.checked"> Lançar no <b>Lançamento Geral</b> como saída (Abate), com a quantidade e os RGDs</label></div>
       <div class="ab-sec ab-res" id="abRes"></div></div>
     <div class="ab-sec"><h3>📊 Classificação por @ (média por cabeça)</h3><div id="abCls"></div></div>`;
-  abRecalc();
+  abRecalc();abRgdDes();
 }
 function abRecalc(){
   const c=abCalc(AB);
@@ -1502,13 +1507,13 @@ function abRecalc(){
 }
 function abSalvar(){
   if(!AB.data)return toast('Informe a data do abate.');if(!cfN(AB.local))return toast('Informe o frigorífico / local.');
-  const linhas=AB.linhas.filter(l=>abN(l.qtd)).map(l=>({marca:cfN(l.marca),sexo:l.sexo==='F'?'F':'M',qtd:abN(l.qtd),pv:numBR(l.pv)??'',pm:numBR(l.pm)??'',rend:numBR(l.rend)??'',valor:numBR(l.valor)??'',fun:numBR(l.fun)??'',rgds:String(l.rgds||'').toUpperCase().split(/[,;\n]+|\s{2,}/).map(x=>x.trim()).filter(Boolean).join(', ')}));
+  const linhas=AB.linhas.filter(l=>abN(l.qtd)).map(l=>({marca:cfN(l.marca),sexo:l.sexo==='F'?'F':'M',qtd:abN(l.qtd),pv:numBR(l.pv)??'',pm:numBR(l.pm)??'',rend:numBR(l.rend)??'',valor:numBR(l.valor)??'',fun:numBR(l.fun)??''}));
   if(!linhas.length)return toast('Coloque pelo menos uma linha com quantidade de cabeças.');
   const ref=AB.id?col.doc(AB.id):col.doc(),c=abCalc({...AB,linhas});
   const dados={data:AB.data,mes:AB.data.slice(0,7),dataEmb:AB.dataEmb||'',origem:cfN(AB.origem),local:cfN(AB.local),linhas,frete:numBR(AB.frete)??'',comissoes:(AB.comissoes||[]).filter(x=>x.nome||numBR(x.pct)).map(x=>({nome:String(x.nome||'').trim(),pct:numBR(x.pct)??0,tipo:x.tipo==='R$'?'R$':'%'})),
-    desc:Object.fromEntries(Object.entries(AB.desc||{}).map(([k,v])=>[k,numBR(v)??''])),obs:String(AB.obs||'').trim(),geral:!!AB.geral};
+    animais:(AB.animais||[]).map(x=>({rgd:x.rgd,marca:x.marca||''})),desc:Object.fromEntries(Object.entries(AB.desc||{}).map(([k,v])=>[k,numBR(v)??''])),obs:String(AB.obs||'').trim(),geral:!!AB.geral};
   // saída no Lançamento Geral (situação Abate), ligada a este abate
-  const rgds=linhas.flatMap(l=>l.rgds?l.rgds.split(/,\s*/):[]);
+  const rgds=dados.animais.map(x=>x.rgd);
   if(AB.geral){const g=AB.geralId?col.doc(AB.geralId):col.doc();dados.geralId=g.id;
     const gd={data:AB.data,mes:AB.data.slice(0,7),situacao:'Abate',animais:rgds,rgd:rgds.join(' '),qtd:c.cab,obs:`Abate · ${dados.local} · ${c.cab} cab${c.prev?' (previsão)':` · ${abNum(c.arr)} @ · ${abR0(c.final)}`}`,abateId:ref.id};
     (AB.geralId?g.update({...gd,alteradoEm:firebase.firestore.FieldValue.serverTimestamp(),alteradoPor:meuNome}):g.set({...novoDoc(gd),aba:'geral'})).catch(e=>toast('Não lançou no Geral: '+e.message))}
@@ -1517,31 +1522,107 @@ function abSalvar(){
   abFechar();toast(c.prev?'Previsão do abate salva.':'Abate salvo.');
 }
 function abExcluir(){if(!confirm('Excluir este abate?'+(AB.geralId?' (o lançamento no Geral também sai)':'')))return;if(AB.geralId)col.doc(AB.geralId).delete().catch(()=>{});col.doc(AB.id).delete().catch(e=>toast('Não excluiu: '+e.message));abFechar()}
-// Excel no formato da planilha do dono: animais, resultado, classificação
-function abExcel(id){
-  if(typeof XLSX==='undefined')return toast('Sem internet para gerar o Excel.');
-  const a=id===AB?.id?{...AB}:abates.find(x=>x.id===id);if(!a)return;const c=abCalc(a),r2=v=>v==null||!isFinite(v)?'':Math.round(v*100)/100;
-  const L=[[`${a.origem||''} PARA ${a.local||''}`],[`Abate: ${fmtData(a.data)}`+(a.dataEmb?` · Embarque: ${fmtData(a.dataEmb)}`:'')+(c.prev?' · PREVISÃO':'')],[],
-    ['MARCA','SEXO','QTDE','PESO VIVO (KG)','MEDIA KG','PESO MORTO (KG)','RENDIMENTO %','TOTAL @','MEDIA @','VALOR @','FUNRURAL %','BRUTO','FUNRURAL R$','LIQUIDO','RGDS'],
-    ...c.ls.map(l=>[l.marca,l.sexo==='F'?'Fêmea':'Macho',l.qtd,r2(l.pv),r2(l.mediaKg),r2(l.pm),r2(l.rend),r2(l.arr),r2(l.arrCab),r2(abN(l.valor)),r2(abN(l.fun)),r2(l.bruto),r2(l.fun),r2(l.liq),l.rgds||'']),
-    ['TOTAL','',c.cab,r2(c.pv),'',r2(c.pm),r2(c.rend),r2(c.arr),r2(c.arrCab),'','',r2(c.bruto),r2(c.fun),r2(c.liq)],[],
-    ['NF/FUNDERSUL',-abN(a.desc?.nf)],['DESC QUALIDADE',-abN(a.desc?.descQual)],['PRECOCE',abN(a.desc?.precoce)],['BONUS QUALIDADE',abN(a.desc?.bonusQual)],['OUTROS',-abN(a.desc?.outros)],['LIQUIDO FRIGORIFICO',r2(c.liqFrig)],
-    ['R$ / @ FRIGORIFICO',r2(c.arrLiq)],...c.coms.map(x=>['COMISSAO '+String(x.nome||'').toUpperCase()+(x.tipo==='R$'?'':' ('+abN(x.pct)+'%)'),-r2(x.valor)]),['FRETE',-abN(a.frete)],['FRETE POR ANIMAL',r2(c.fretCab)],['LIQUIDO FINAL',r2(c.final)],['@ LIQUIDA',r2(c.arrFinal)],['R$ POR CABECA',r2(c.porCab)],[],
-    ['FEMEAS',...AB_FX.F.map(x=>x[0])],['',...c.cls.F],['MACHOS',...AB_FX.M.map(x=>x[0])],['',...c.cls.M]];
-  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=[{wch:24},{wch:8},{wch:7},{wch:14},{wch:10},{wch:15},{wch:12},{wch:10},{wch:9},{wch:10},{wch:11},{wch:13},{wch:12},{wch:13},{wch:30}];
-  XLSX.utils.book_append_sheet(wb,ws,'Abate');XLSX.writeFile(wb,`Abate ${a.local||''} ${fmtData(a.data).replace(/\//g,'-')}.xlsx`.replace(/[\\/:*?"<>|]+/g,' '));
-}
+/* ---------- ABATE: RGDs (gado PO) — digita e Enter, igual Vendas (sem marca entra MRA; pode colar lista) ---------- */
+function abRgdAdd(){const el=$('#abRgd');if(!el)return false;const a=vdLer(el.value);if(!a){el.focus();return false}if(!a.marca)a.marca='MRA';
+  const ch=r=>chaveRgd(r).replace(/^MRA/,'');if(AB.animais.some(x=>ch(x.rgd)===ch(a.rgd))){toast(a.rgd+' já está nesse abate.');el.select();return false}
+  AB.animais.push(a);el.value='';abRgdDes();el.focus();return true}
+function abRgdColar(e){const t=(e.clipboardData||window.clipboardData).getData('text')||'';const ls=t.split(/[\r\n;\t]+/).map(x=>x.trim()).filter(Boolean);if(ls.length<2)return;e.preventDefault();const el=e.target,sem=[];ls.forEach(l=>{el.value=l;if(!abRgdAdd())sem.push(l)});el.value='';if(sem.length)toast(`${sem.length} não entraram: ${sem.join(', ')}`)}
+function abRgdTroca(k,el){const v=normRgd(el.value);if(!v||AB.animais.some((x,j)=>j!==k&&x.rgd===v)){toast(v?v+' já está nesse abate.':'O RGD não pode ficar vazio.');el.value=AB.animais[k].rgd;return}AB.animais[k].rgd=v}
+function abRgdDes(){const l=$('#abRgds');if(!l)return;const n=AB.animais.length,cab=abCalc(AB).cab;
+  l.innerHTML=n?AB.animais.map((a,k)=>`<div class="vd-it"><span class="vd-n">${k+1}</span><input class="vd-rgd-in" value="${esc(a.rgd)}" autocapitalize="characters" autocomplete="off" onchange="abRgdTroca(${k},this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><input class="vd-mk-in" list="dlMarcas" value="${esc(a.marca||'')}" placeholder="marca" autocapitalize="characters" onchange="AB.animais[${k}].marca=this.value.trim().toUpperCase()"><button type="button" onclick="AB.animais.splice(${k},1);abRgdDes()" aria-label="Tirar">×</button></div>`).join(''):'';
+  l.classList.toggle('hidden',!n);$('#abRgdN').innerHTML=n?`<b>${n}</b> RGD${n>1?'s':''}${cab?` de ${cab} cab.`:''}`:'';
+  const dl=$('#dlMarcas');if(dl&&!dl.options.length)dl.innerHTML=['MRA','JM','CR','JR','JM4'].map(x=>`<option value="${x}">`).join('')}
 
-// Excel com todos os abates do ano escolhido (uma linha por abate)
-function abExcelTodos(){
-  if(typeof XLSX==='undefined')return toast('Sem internet para gerar o Excel.');
-  const ls=abates.filter(a=>!abAno||String(a.data||'').startsWith(abAno)).sort((a,b)=>String(a.data).localeCompare(String(b.data)));if(!ls.length)return toast('Nenhum abate.');
-  const r2=v=>v==null||!isFinite(v)?'':Math.round(v*100)/100;
-  const L=[['DATA ABATE','EMBARQUE','ORIGEM','FRIGORIFICO','SITUACAO','CABECAS','PESO VIVO (KG)','PESO MORTO (KG)','RENDIMENTO %','TOTAL @','MEDIA @','BRUTO','FUNRURAL','DESC/BONUS','LIQUIDO FRIGORIFICO','COMISSOES','FRETE','FRETE POR ANIMAL','LIQUIDO FINAL','R$ / @ LIQUIDA','R$ POR CABECA','RGDS','OBS']];
-  ls.forEach(a=>{const c=abCalc(a);L.push([fmtData(a.data),a.dataEmb?fmtData(a.dataEmb):'',a.origem||'',a.local||'',c.prev?'PREVISAO':'FECHADO',c.cab,r2(c.pv),r2(c.pm),r2(c.rend),r2(c.arr),r2(c.arrCab),r2(c.bruto),r2(c.fun),r2(c.extras),r2(c.liqFrig),r2(c.comT),r2(c.frete),r2(c.fretCab),r2(c.final),r2(c.arrFinal),r2(c.porCab),(a.linhas||[]).map(l=>l.rgds).filter(Boolean).join(', '),a.obs||''])});
-  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(L);ws['!cols']=L[0].map((h,i)=>({wch:i===21?30:Math.max(10,h.length+2)}));
-  XLSX.utils.book_append_sheet(wb,ws,'Abates');XLSX.writeFile(wb,`Abates ${abAno||'todos'}.xlsx`);
+/* ---------- ABATE: Excel (mesmo padrão das Vendas: cabeçalho verde, bordas, R$), PDF e Imprimir ---------- */
+// editor aberto: usa o que está na tela (mesmo sem salvar)
+const abPega=id=>AB&&document.getElementById('abEd')&&(id||'')===(AB.id||'')?{...AB}:abates.find(x=>x.id===id);
+const abD=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y?new Date(Date.UTC(y,m-1,d)):''};
+const abArq=(a)=>`Abate ${a.local||''} ${String(a.data||'').split('-').reverse().join('-')}`.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+async function abXlsx(nome,monta){
+  try{await vdExcelJS()}catch(e){return toast('Sem internet para gerar o Excel.')}
+  const wb=new ExcelJS.Workbook(),b={style:'thin',color:{argb:'FFD5DDD8'}},bs={top:b,left:b,bottom:b,right:b},VERDE='FF1F5F43',CLARO='FFE8F3EC';
+  const X={BRL:'"R$" #,##0.00',N1:'#,##0.0',N2:'#,##0.00',N0:'#,##0',DT:'dd/mm/yyyy',
+    cab:(ws,vals,dir=[])=>{const r=ws.addRow(vals);r.height=20;r.eachCell((c,k)=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:VERDE}};c.border=bs;c.alignment={vertical:'middle',horizontal:dir.includes(k)?'right':'left'}});return r},
+    lin:(ws,vals,fmt={},tot)=>{const r=ws.addRow(vals);r.eachCell({includeEmpty:true},(c,k)=>{c.border=bs;if(fmt[k])c.numFmt=fmt[k];if(tot){c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:CLARO}}}});return r},
+    tit:(ws,t,s)=>{ws.addRow([t]).getCell(1).font={bold:true,size:14,color:{argb:VERDE}};if(s)ws.addRow([s]).getCell(1).font={color:{argb:'FF5D6A62'}};ws.addRow([])}};
+  monta(wb,X);
+  const buf=await wb.xlsx.writeBuffer(),url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const el=document.createElement('a');el.href=url;el.download=nome+'.xlsx';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
+// linhas do "Resultado" (mesma ordem da tela)
+function abResLinhas(a,c){const d=a.desc||{},L=[['Valor bruto',c.bruto],['Funrural',-c.fun]];
+  [['nf','NF / Fundersul',-1],['descQual','Desconto qualidade',-1],['precoce','Precoce',1],['bonusQual','Bônus qualidade',1],['outros','Outros descontos',-1]].forEach(([k,l,s])=>{if(abN(d[k]))L.push([l,s*abN(d[k])])});
+  L.push(['Líquido do frigorífico',c.liqFrig,1],['R$ / @ do frigorífico',c.arrLiq]);c.coms.forEach(x=>L.push(['Comissão '+(x.nome||'')+(x.tipo==='R$'?'':` (${abNum(abN(x.pct),2)}%)`),-x.valor]));
+  if(c.frete)L.push(['Frete',-c.frete],['Frete por cabeça',c.fretCab]);L.push(['LÍQUIDO FINAL',c.final,1],['R$ / @ líquida',c.arrFinal],['R$ por cabeça',c.porCab]);return L}
+const AB_COLS=['Marca','Sexo','Cab.','Peso vivo (kg)','Média kg','Peso morto (kg)','Rend. %','Total @','@ / cab','R$ / @','Funrural %','Bruto','Funrural R$','Líquido'];
+function abExcel(id){
+  const a=abPega(id);if(!a)return;const c=abCalc(a),an=a.animais||[];
+  abXlsx(abArq(a),(wb,X)=>{const ws=wb.addWorksheet('Abate');ws.columns=[14,9,7,15,10,16,9,10,9,12,11,15,14,15].map(w=>({width:w}));
+    X.tit(ws,`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)}${a.dataEmb?' · Embarque '+fmtData(a.dataEmb):''} · ${c.prev?'PREVISÃO':'FECHADO'}`);
+    X.cab(ws,AB_COLS,[3,4,5,6,7,8,9,10,11,12,13,14]);const F={4:X.N0,5:X.N1,6:X.N1,7:X.N2,8:X.N2,9:X.N2,10:X.BRL,11:X.N2,12:X.BRL,13:X.BRL,14:X.BRL};
+    c.ls.filter(l=>l.qtd).forEach(l=>X.lin(ws,[l.marca,l.sexo==='F'?'Fêmea':'Macho',l.qtd,l.pv,l.mediaKg,l.pm,l.rend,l.arr,l.arrCab,abN(l.valor),l.funPct,l.bruto,l.fun,l.liq],F));
+    X.lin(ws,['TOTAL','',c.cab,c.pv,c.cab?c.pv/c.cab:'',c.pm,c.rend,c.arr,c.arrCab,'','',c.bruto,c.fun,c.liq],F,1);
+    ws.addRow([]);ws.addRow([]);const t=X.cab(ws,['Resultado','','','','Valor'],[5]);ws.mergeCells(t.number,1,t.number,4);
+    abResLinhas(a,c).forEach(([l,v,tot])=>{const r=X.lin(ws,[l,'','','',v],{5:X.BRL},tot);ws.mergeCells(r.number,1,r.number,4)});
+    ws.addRow([]);ws.addRow([]);[['F','Fêmeas'],['M','Machos']].forEach(([s,n])=>{if(!c.cls[s].some(Boolean))return;X.cab(ws,['Classificação '+n,...AB_FX[s].map(x=>x[0])]);X.lin(ws,['Cabeças',...c.cls[s].map(v=>v||'')])});
+    if(an.length){ws.addRow([]);ws.addRow([]);X.cab(ws,['Nº','RGD','Marca']);an.forEach((x,k)=>X.lin(ws,[k+1,x.rgd,x.marca||'']))}
+    if(a.obs){ws.addRow([]);ws.addRow(['Observação: '+a.obs])}});
+}
+function abDoc(a){const c=abCalc(a),an=a.animais||[],f=(v,d=1)=>v==null||!isFinite(v)?'':abNum(v,d);
+  const res=`<table class="res"><thead><tr><th>Resultado</th><th class="d">Valor</th></tr></thead><tbody>${abResLinhas(a,c).map(([l,v,t])=>`<tr${t?' class="tot"':''}><td>${pdfEsc(l)}</td><td class="d">${pdfEsc(abR(v))}</td></tr>`).join('')}</tbody></table>`;
+  const cls=[['F','Fêmeas'],['M','Machos']].filter(([s])=>c.cls[s].some(Boolean)).map(([s,n])=>pdfTab(['Classificação '+n,...AB_FX[s].map(x=>x[0])],[['Cabeças',...c.cls[s].map(v=>v||'')]],[1,2,3,4,5])).join('');
+  return pdfDoc(`${a.origem||''} → ${a.local||''}`,`Abate ${fmtData(a.data)}${a.dataEmb?' · Embarque '+fmtData(a.dataEmb):''} · ${c.prev?'PREVISÃO':'FECHADO'}`,
+    pdfTab(AB_COLS,[...c.ls.filter(l=>l.qtd).map(l=>[l.marca,l.sexo==='F'?'Fêmea':'Macho',l.qtd,f(l.pv,0),f(l.mediaKg),f(l.pm),f(l.rend),f(l.arr),f(l.arrCab,2),abR(abN(l.valor)),f(l.funPct,2),abR(l.bruto),abR(l.fun),abR(l.liq)]),
+      ['TOTAL','',c.cab,f(c.pv,0),f(c.cab?c.pv/c.cab:null),f(c.pm),f(c.rend),f(c.arr),f(c.arrCab,2),'','',abR(c.bruto),abR(c.fun),abR(c.liq)]],[1,2],[3,4,5,6,7,8,9,10,11,12,13])
+    +res+cls+(an.length?pdfTab(['Nº','RGD','Marca'],an.map((x,k)=>[k+1,x.rgd,x.marca||'']),[0,2]):'')+(a.obs?`<p>Observação: ${pdfEsc(a.obs)}</p>`:''))}
+
+function abPdf(id){const a=abPega(id);if(a)gerarPdf(abArq(a),abDoc(a),1100,true)}
+function abImprimir(id){const a=abPega(id);if(a)abImprimeHtml(abDoc(a))}
+// imprime um documento (mesmo visual do PDF) sem sair da tela
+function abImprimeHtml(html){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+  const d=fr.contentDocument;d.open();d.write(html.replace('</style>','@page{size:landscape;margin:10mm}tr{break-inside:avoid}</style>'));d.close();
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Não consegui imprimir.')}setTimeout(()=>fr.remove(),60000)},300)}
+// lista do ano: uma linha por abate
+const AB_LCOLS=['Data abate','Embarque','Frigorífico','Situação','Cab.','Peso vivo (kg)','Peso morto (kg)','Rend. %','Total @','@ / cab','Líquido frigorífico','Comissões','Frete','Líquido final','R$ / @ líquida','R$ / cab'];
+const abDoAno=()=>abates.filter(a=>!abAno||String(a.data||'').startsWith(abAno)).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+function abTotAno(ls){const cs=ls.map(abCalc),s=k=>cs.reduce((t,c)=>t+(c[k]||0),0),f=cs.filter(c=>!c.prev),sf=k=>f.reduce((t,c)=>t+(c[k]||0),0);return {cs,cab:s('cab'),pv:s('pv'),pm:s('pm'),arr:s('arr'),liqFrig:s('liqFrig'),comT:s('comT'),frete:s('frete'),final:s('final'),rend:sf('pv')?sf('pm')/sf('pv')*100:null,arrFinal:sf('arr')?sf('final')/sf('arr'):null}}
+function abExcelTodos(){const ls=abDoAno();if(!ls.length)return toast('Nenhum abate.');const T=abTotAno(ls);
+  abXlsx('Abates '+(abAno||'todos'),(wb,X)=>{const ws=wb.addWorksheet('Abates');ws.columns=[12,12,22,11,7,15,15,9,10,9,17,13,13,17,15,14].map(w=>({width:w}));
+    X.tit(ws,'Abates '+(abAno||''),`${ls.length} abate(s) · ${T.cab} cabeças`);X.cab(ws,AB_LCOLS,[5,6,7,8,9,10,11,12,13,14,15,16]);
+    const F={1:X.DT,2:X.DT,6:X.N0,7:X.N1,8:X.N2,9:X.N2,10:X.N2,11:X.BRL,12:X.BRL,13:X.BRL,14:X.BRL,15:X.BRL,16:X.BRL};
+    ls.forEach((a,k)=>{const c=T.cs[k];X.lin(ws,[abD(a.data),abD(a.dataEmb),a.local||'',c.prev?'Previsão':'Fechado',c.cab,c.pv,c.pm,c.rend,c.arr,c.arrCab,c.liqFrig,c.comT,c.frete,c.final,c.arrFinal,c.porCab],F)});
+    X.lin(ws,['TOTAL','','','',T.cab,T.pv,T.pm,T.rend,T.arr,T.cab?T.arr/T.cab:'',T.liqFrig,T.comT,T.frete,T.final,T.arrFinal,T.cab?T.final/T.cab:''],F,1)})}
+function abDocTodos(){const ls=abDoAno(),T=abTotAno(ls),f=(v,d=1)=>v==null||!isFinite(v)?'':abNum(v,d);
+  return pdfDoc('Abates '+(abAno||''),`${ls.length} abate(s) · ${T.cab} cabeças`,pdfTab(AB_LCOLS,[...ls.map((a,k)=>{const c=T.cs[k];return [fmtData(a.data),a.dataEmb?fmtData(a.dataEmb):'',a.local||'',c.prev?'Previsão':'Fechado',c.cab,f(c.pv,0),f(c.pm),f(c.rend),f(c.arr),f(c.arrCab,2),abR(c.liqFrig),abR(c.comT),abR(c.frete),abR(c.final),abR(c.arrFinal),abR(c.porCab)]}),
+    ['TOTAL','','','',T.cab,f(T.pv,0),f(T.pm),f(T.rend),f(T.arr),f(T.cab?T.arr/T.cab:null,2),abR(T.liqFrig),abR(T.comT),abR(T.frete),abR(T.final),abR(T.arrFinal),abR(T.cab?T.final/T.cab:null)]],[0,1,3,4],[5,6,7,8,9,10,11,12,13,14,15]))}
+function abPdfTodos(){if(!abDoAno().length)return toast('Nenhum abate.');gerarPdf('Abates '+(abAno||'todos'),abDocTodos(),1200,true)}
+function abImprimirTodos(){if(!abDoAno().length)return toast('Nenhum abate.');abImprimeHtml(abDocTodos())}
+
+/* ---------- RESUMO DO ANO: quanto entrou por mês (Vendas + Abate fechado) ---------- */
+const MESES_AB=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let RA={ano:String(new Date().getFullYear()),vd:null,ab:null};
+const raPega=nome=>new Promise(ok=>{let p=null;p=col.where('aba','==',nome).onSnapshot({},s=>{ok(s.docs.map(d=>({id:d.id,...d.data()})));setTimeout(()=>p&&p(),0)},()=>ok([]))});
+async function resumoAno(){fecharForm();const m=document.createElement('div');m.className='modal';m.id='form';m.onclick=e=>{if(e.target===m)fecharForm()};
+  m.innerHTML=`<div class="folha" style="width:min(760px,100%)"><div class="folha-cab"><h2>📊 Resumo do ano</h2><select class="input" id="raAno" style="width:auto;margin-left:8px" onchange="RA.ano=this.value;raDes()"></select><button class="x" onclick="fecharForm()">×</button></div><div class="folha-corpo" id="raCorpo"><div class="vazio">Carregando...</div></div>
+    <div class="folha-pe"><button class="btn btn-ghost" onclick="raExcel()">⬇ Excel</button><button class="btn btn-ghost" onclick="raPdf()">📄 PDF</button><button class="btn btn-ghost" onclick="abImprimeHtml(raDoc())">🖨 Imprimir</button><button class="btn btn-primary" style="margin-left:auto" onclick="fecharForm()">Fechar</button></div></div>`;
+  document.body.appendChild(m);[RA.vd,RA.ab]=await Promise.all([raPega('vendas'),raPega('abate')]);
+  const anos=[...new Set([String(new Date().getFullYear()),...RA.vd.concat(RA.ab).map(x=>String(x.data||'').slice(0,4)).filter(Boolean)])].sort().reverse();
+  const s=$('#raAno');if(!s)return;s.innerHTML=anos.map(y=>`<option ${y===RA.ano?'selected':''}>${y}</option>`).join('');raDes()}
+function raDados(){const L=MESES_AB.map((n,i)=>({n,vc:0,vr:0,ac:0,ar:0})),mi=d=>String(d||'').startsWith(RA.ano)?+String(d).slice(5,7)-1:-1;let prev=0;
+  (RA.vd||[]).forEach(v=>{const i=mi(v.data);if(i<0)return;L[i].vc+=(v.animais||[]).length;L[i].vr+=vdTotal(v)});
+  (RA.ab||[]).forEach(a=>{const i=mi(a.data);if(i<0)return;const c=abCalc(a);if(c.prev){prev++;return}L[i].ac+=c.cab;L[i].ar+=c.final});
+  const T=L.reduce((t,x)=>({vc:t.vc+x.vc,vr:t.vr+x.vr,ac:t.ac+x.ac,ar:t.ar+x.ar}),{vc:0,vr:0,ac:0,ar:0});return {L,T,prev}}
+const RA_COLS=['Mês','Vendas (cab.)','Vendas (R$)','Abate (cab.)','Abate líquido (R$)','Total (R$)'];
+function raDes(){const {L,T,prev}=raDados(),r=v=>v?abR0(v):'',n=v=>v||'';
+  $('#raCorpo').innerHTML=`<div class="cf-tw" style="width:100%;max-height:none"><table class="cf-t" style="width:100%"><thead><tr>${RA_COLS.map((h,k)=>`<th class="${k?'':'l'}${k===1||k===3?' ra-cab':''}">${h}</th>`).join('')}</tr></thead><tbody>
+    ${L.map(x=>`<tr style="cursor:default"><td class="l">${x.n}</td><td class="ra-cab">${n(x.vc)}</td><td>${r(x.vr)}</td><td class="ra-cab">${n(x.ac)}</td><td>${r(x.ar)}</td><td><b>${r(x.vr+x.ar)}</b></td></tr>`).join('')}
+    <tr class="cf-m"><td class="l">TOTAL</td><td class="ra-cab">${T.vc}</td><td>${abR0(T.vr)}</td><td class="ra-cab">${T.ac}</td><td>${abR0(T.ar)}</td><td>${abR0(T.vr+T.ar)}</td></tr></tbody></table></div>
+    <div class="cf-leg">Abate = líquido final (depois de funrural, descontos, comissões e frete).${prev?` ${prev} abate(s) ainda em previsão não entram.`:''}</div>`}
+function raExcel(){const {L,T}=raDados();abXlsx('Resumo do ano '+RA.ano,(wb,X)=>{const ws=wb.addWorksheet('Resumo '+RA.ano);ws.columns=[14,14,18,14,20,18].map(w=>({width:w}));
+  X.tit(ws,'Resumo do ano '+RA.ano,'Vendas + Abate (líquido final, só os fechados)');X.cab(ws,RA_COLS,[2,3,4,5,6]);const F={3:X.BRL,5:X.BRL,6:X.BRL};
+  L.forEach(x=>X.lin(ws,[x.n,x.vc||'',x.vr||'',x.ac||'',x.ar||'',x.vr+x.ar||''],F));X.lin(ws,['TOTAL',T.vc,T.vr,T.ac,T.ar,T.vr+T.ar],F,1)})}
+function raDoc(){const {L,T}=raDados(),r=v=>v?abR(v):'';return pdfDoc('Resumo do ano '+RA.ano,'Vendas + Abate (líquido final, só os fechados)',pdfTab(RA_COLS,[...L.map(x=>[x.n,x.vc||'',r(x.vr),x.ac||'',r(x.ar),r(x.vr+x.ar)]),['TOTAL',T.vc,abR(T.vr),T.ac,abR(T.ar),abR(T.vr+T.ar)]],[1,3],[2,4,5]))}
+function raPdf(){gerarPdf('Resumo do ano '+RA.ano,raDoc(),900,false)}
 </script>
 </body>
 </html>
