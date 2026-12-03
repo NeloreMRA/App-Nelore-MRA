@@ -184,3 +184,8 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Backup: aba "Caderneta Abate" no excel_tudo.py (uma linha por marca/sexo; RGDs na 1ª linha).
 - Excel/PDF/Imprimir sempre: abate (ExcelJS no padrão das Vendas: cabeçalho verde, bordas, R$), lista do ano e Resumo do ano. Imprimir usa o mesmo HTML do PDF (`abImprimeHtml`).
 - Resumo do ano (`resumoAno`, botão em Abate e Vendas): por mês, Vendas (R$) + Abate líquido final (só fechados).
+
+## Caderneta · Venda de Gado → Lançamento Geral
+- Aba "Vendas" passou a se chamar **Venda de Gado** (chave continua `vendas`). Salvar uma venda cria/atualiza um doc `geral` situação **Venda** (`vendaId` ↔ `geralId`); excluir a venda exclui o geral. Vendas antigas só ganham o lançamento no Geral quando forem editadas e salvas.
+- SITUACOES: Entrada, Saída, Venda, Abate, Morte, Outros. Cor pela situação (`SIT_COR`), não pela posição.
+- Backup: aba "Caderneta Venda de Gado".

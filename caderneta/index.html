@@ -308,7 +308,7 @@ textarea.input{min-height:96px;resize:vertical}
       <button class="aba" data-aba="prenhez" onclick="irAba('prenhez')">🩺 Prenha/Vazia</button>
       <button class="aba" data-aba="conf" onclick="irAba('conf')">⚖️ Confinamento</button>
       <button class="aba" data-aba="abate" onclick="irAba('abate')">🥩 Abate</button>
-      <button class="aba" data-aba="vendas" onclick="irAba('vendas')">💰 Vendas</button>
+      <button class="aba" data-aba="vendas" onclick="irAba('vendas')">💰 Venda de Gado</button>
       <button class="aba" data-aba="geral" onclick="irAba('geral')">📝 Lançamento Geral</button>
     </div>
     <div id="secAb" class="hidden"><div class="cf-filtro" id="abTopo"></div><div id="abCorpo"></div></div>
@@ -358,8 +358,9 @@ const OBS_LISTA=['Natimorto','Morte','Gêmeos'];
 // Pelagem: lista fixa (guarda a sigla)
 const PELAGENS=[['Br','Branco'],['Cz','Cinza'],['Mn','Manchado'],['Pp','Preto'],['Pv','Vermelho']];
 const opcoesPel=atual=>'<option value="">—</option>'+PELAGENS.map(([s,n])=>`<option value="${s}" ${s===atual?'selected':''}>${s} (${n.toLowerCase()})</option>`).join('')+(atual&&!PELAGENS.some(p=>p[0]===atual)?`<option selected>${esc(atual)}</option>`:'');
-const SITUACOES=['Entrada','Saída','Morte','Abate','Outros'];
-const sitHtml=x=>x?`<span class="sit sit-${SITUACOES.indexOf(x)}">${esc(x)}</span>`:'';
+const SITUACOES=['Entrada','Saída','Venda','Abate','Morte','Outros'];
+const SIT_COR={Entrada:0,'Saída':1,Venda:1,Morte:2,Abate:3};
+const sitHtml=x=>x?`<span class="sit sit-${SIT_COR[x]??9}">${esc(x)}</span>`:'';
 const obsGeral=i=>i.obs??i.acontecimento??''; // lançamentos antigos tinham "acontecimento"
 firebase.initializeApp(FIREBASE_CONFIG);
 const fs=firebase.firestore();
@@ -553,7 +554,7 @@ function desenhar(){
     $('#qtd').innerHTML=`<b>${v.length}</b> nascimento${v.length===1?'':'s'}${v.length?` · ${m} M · ${f} F`:''}`}
   else if(aba==='vendas'){const cab=v.reduce((a,i)=>a+(i.animais||[]).length,0);$('#qtd').innerHTML=`<b>${v.length}</b> venda${v.length===1?'':'s'}${v.length?` · ${cab} cabeça${cab===1?'':'s'}`:''}`;$('#vdResumo').innerHTML=vdResumoHTML(v)}
   else $('#qtd').innerHTML=`<b>${v.length}</b> lançamento${v.length===1?'':'s'}`;
-  $('#titImp').textContent=`Caderneta · ${aba==='nasc'?'Nascimentos':aba==='vendas'?'Vendas':'Lançamento Geral'} · ${mes?nomeMes(mes):'Todos os meses'}`;
+  $('#titImp').textContent=`Caderneta · ${aba==='nasc'?'Nascimentos':aba==='vendas'?'Venda de Gado':'Lançamento Geral'} · ${mes?nomeMes(mes):'Todos os meses'}`;
   document.querySelectorAll('#tabd .fbtn').forEach(b=>b.classList.toggle('on',!!(filtrosCol[aba][b.dataset.k]||(ordemCol[aba]&&ordemCol[aba].k===b.dataset.k))));
   $('#avisoF').innerHTML=temFiltroCol()||ordemCol[aba]?`<span class="aviso-f">🔎 ${temFiltroCol()?'Filtro na tabela':'Ordenado'} <button onclick="limparTudoCol()">Limpar</button></span>`:'';
   if(!v.length){
@@ -786,6 +787,10 @@ function salvar(id,outro){
     if(!dados.situacao){toast('Escolha a situação.');return}
   }
   const ref=id?col.doc(id):col.doc();
+  // venda de gado também entra no Lançamento Geral (situação Venda), ligada à venda
+  if(aba==='vendas'){const ant=id&&todos.find(x=>x.id===id),g=ant&&ant.geralId?col.doc(ant.geralId):col.doc(),an=dados.animais.map(a=>a.rgd);dados.geralId=g.id;
+    const gd={data,mes:dados.mes,situacao:'Venda',animais:an,rgd:an.join(' '),qtd:an.length,obs:`Venda de gado${dados.comprador?' · '+dados.comprador:''} · ${an.length} cab`,vendaId:ref.id};
+    (ant&&ant.geralId?g.update({...gd,alteradoEm:firebase.firestore.FieldValue.serverTimestamp(),alteradoPor:meuNome}):g.set({...novoDoc(gd),aba:'geral'})).catch(e=>toast('Não lançou no Geral: '+e.message))}
   if(aba==='vendas'&&!id)vdForm=[];
   if(aba==='geral'){dados.fotos=gravarFotos(fotosForm,ref.id,dados.mes);removidas.forEach(fid=>colFotos.doc(fid).delete().catch(()=>{}))}
   if(id)ref.update({...dados,alteradoEm:firebase.firestore.FieldValue.serverTimestamp(),alteradoPor:meuNome}).catch(e=>toast('Não salvou: '+e.message));
@@ -795,8 +800,9 @@ function salvar(id,outro){
   if(outro)abrirForm(null,{});
 }
 function apagar(id){
-  if(!confirm(aba==='vendas'?'Excluir esta venda?':'Excluir este lançamento?'))return;
-  const i=todos.find(x=>x.id===id);(i&&i.fotos||[]).forEach(fid=>colFotos.doc(fid).delete().catch(()=>{}));
+  const i=todos.find(x=>x.id===id);
+  if(!confirm(aba==='vendas'?'Excluir esta venda?'+(i&&i.geralId?' (o lançamento no Geral também sai)':''):'Excluir este lançamento?'))return;
+  if(i&&i.geralId)col.doc(i.geralId).delete().catch(()=>{});(i&&i.fotos||[]).forEach(fid=>colFotos.doc(fid).delete().catch(()=>{}));
   col.doc(id).delete().catch(e=>toast('Não excluiu: '+e.message));
   fecharForm();toast('Excluído.');
 }
@@ -1612,16 +1618,16 @@ function raDados(){const L=MESES_AB.map((n,i)=>({n,vc:0,vr:0,ac:0,ar:0})),mi=d=>
   (RA.vd||[]).forEach(v=>{const i=mi(v.data);if(i<0)return;L[i].vc+=(v.animais||[]).length;L[i].vr+=vdTotal(v)});
   (RA.ab||[]).forEach(a=>{const i=mi(a.data);if(i<0)return;const c=abCalc(a);if(c.prev){prev++;return}L[i].ac+=c.cab;L[i].ar+=c.final});
   const T=L.reduce((t,x)=>({vc:t.vc+x.vc,vr:t.vr+x.vr,ac:t.ac+x.ac,ar:t.ar+x.ar}),{vc:0,vr:0,ac:0,ar:0});return {L,T,prev}}
-const RA_COLS=['Mês','Vendas (cab.)','Vendas (R$)','Abate (cab.)','Abate líquido (R$)','Total (R$)'];
+const RA_COLS=['Mês','Venda de gado (cab.)','Venda de gado (R$)','Abate (cab.)','Abate líquido (R$)','Total (R$)'];
 function raDes(){const {L,T,prev}=raDados(),r=v=>v?abR0(v):'',n=v=>v||'';
   $('#raCorpo').innerHTML=`<div class="cf-tw" style="width:100%;max-height:none"><table class="cf-t" style="width:100%"><thead><tr>${RA_COLS.map((h,k)=>`<th class="${k?'':'l'}${k===1||k===3?' ra-cab':''}">${h}</th>`).join('')}</tr></thead><tbody>
     ${L.map(x=>`<tr style="cursor:default"><td class="l">${x.n}</td><td class="ra-cab">${n(x.vc)}</td><td>${r(x.vr)}</td><td class="ra-cab">${n(x.ac)}</td><td>${r(x.ar)}</td><td><b>${r(x.vr+x.ar)}</b></td></tr>`).join('')}
     <tr class="cf-m"><td class="l">TOTAL</td><td class="ra-cab">${T.vc}</td><td>${abR0(T.vr)}</td><td class="ra-cab">${T.ac}</td><td>${abR0(T.ar)}</td><td>${abR0(T.vr+T.ar)}</td></tr></tbody></table></div>
     <div class="cf-leg">Abate = líquido final (depois de funrural, descontos, comissões e frete).${prev?` ${prev} abate(s) ainda em previsão não entram.`:''}</div>`}
 function raExcel(){const {L,T}=raDados();abXlsx('Resumo do ano '+RA.ano,(wb,X)=>{const ws=wb.addWorksheet('Resumo '+RA.ano);ws.columns=[14,14,18,14,20,18].map(w=>({width:w}));
-  X.tit(ws,'Resumo do ano '+RA.ano,'Vendas + Abate (líquido final, só os fechados)');X.cab(ws,RA_COLS,[2,3,4,5,6]);const F={3:X.BRL,5:X.BRL,6:X.BRL};
+  X.tit(ws,'Resumo do ano '+RA.ano,'Venda de gado + Abate (líquido final, só os fechados)');X.cab(ws,RA_COLS,[2,3,4,5,6]);const F={3:X.BRL,5:X.BRL,6:X.BRL};
   L.forEach(x=>X.lin(ws,[x.n,x.vc||'',x.vr||'',x.ac||'',x.ar||'',x.vr+x.ar||''],F));X.lin(ws,['TOTAL',T.vc,T.vr,T.ac,T.ar,T.vr+T.ar],F,1)})}
-function raDoc(){const {L,T}=raDados(),r=v=>v?abR(v):'';return pdfDoc('Resumo do ano '+RA.ano,'Vendas + Abate (líquido final, só os fechados)',pdfTab(RA_COLS,[...L.map(x=>[x.n,x.vc||'',r(x.vr),x.ac||'',r(x.ar),r(x.vr+x.ar)]),['TOTAL',T.vc,abR(T.vr),T.ac,abR(T.ar),abR(T.vr+T.ar)]],[1,3],[2,4,5]))}
+function raDoc(){const {L,T}=raDados(),r=v=>v?abR(v):'';return pdfDoc('Resumo do ano '+RA.ano,'Venda de gado + Abate (líquido final, só os fechados)',pdfTab(RA_COLS,[...L.map(x=>[x.n,x.vc||'',r(x.vr),x.ac||'',r(x.ar),r(x.vr+x.ar)]),['TOTAL',T.vc,abR(T.vr),T.ac,abR(T.ar),abR(T.vr+T.ar)]],[1,3],[2,4,5]))}
 function raPdf(){gerarPdf('Resumo do ano '+RA.ano,raDoc(),900,false)}
 </script>
 </body>
