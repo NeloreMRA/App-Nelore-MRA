@@ -1,6 +1,6 @@
 ---
 name: nelore-mra
-description: Jeito certo de criar ou mudar qualquer coisa no App Nelore MRA (portal, Cobertura MRA, Agricultura, Caderneta, Estoque Gado, Contábil, Tempo, Rebanho) e no backup. Usar SEMPRE antes de começar tela, aba, planilha, coluna, relatório ou ajuste novo neste repositório.
+description: Jeito certo de CRIAR coisa nova no App Nelore MRA — app novo, aba/sheet nova, tela nova ou relatório novo (portal, Cobertura, Agricultura, Caderneta, Estoque Gado, Contábil, Tempo, Rebanho) e o backup. Usar SÓ quando for criar algo novo assim; para ajuste pequeno em tela que já existe NÃO precisa ler.
 ---
 
 # App Nelore MRA — como trabalhar aqui
