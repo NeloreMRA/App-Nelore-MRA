@@ -1725,8 +1725,8 @@ function acLinhas(a){const f=a.fech||{},L=f.lin||{},an=(a.animais||[]).filter(x=
 const acComLin=a=>({...a,linhas:acLinhas(a)});
 const acPesoN=v=>{v=String(v||'').trim();if(/^\d{2,3}\.\d{1,2}$/.test(v))return parseFloat(v);return numBR(v)}; // 532.5 (teclado só com ponto) = 532,5
 const acFora=p=>p&&(p<100||p>1200);
-// só o número: põe a marca na frente (11001 com marca MRA = MRA 11001), igual o resto do abate
-function acRgdFmt(t,mk){let v=normRgd(String(t).replace(/(\d)\.(\d{3})\b/g,'$1$2'));mk=cfN(mk);if(/^\d+$/.test(v)&&mk&&mk!=='—')v=mk+' '+v;return v}
+// RGD fica do jeito que digitou (pode ser qualquer coisa; não põe a marca na frente)
+function acRgdFmt(t){return normRgd(t)}
 function acDes(){
   $('#abEd').dataset.aba=acAba;if(!AB.animais.length)AB.animais.push(acBranca());
   $('#abEd').innerHTML=`<div class="ac-lanc"><div class="ac-g2"><div class="campo"><label>Data do abate</label><input class="input" type="date" value="${esc(AB.data||'')}" oninput="AB.data=this.value;acGuarda()"></div>
