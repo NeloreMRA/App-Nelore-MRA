@@ -249,7 +249,7 @@ function estatMetodos(cs){
 /* ---------- acesso e carga ---------- */
 firebase.auth().onAuthStateChanged(async u=>{
   if(!u){location.href='../index.html';return}
-  if(String(u.email||'').toLowerCase()!==ADMIN_EMAIL){alert('O Rebanho está em manutenção. Logo fica pronto.');location.href='../index.html';return}
+  if(String(u.email||'').toLowerCase()!==ADMIN_EMAIL){pergunta('O Rebanho está em manutenção. Logo fica pronto.',{nao:''}).then(()=>location.href='../index.html');return}
   carregar();
 });
 async function carregar(){
@@ -584,7 +584,7 @@ async function criarPesagem(){
   const e={id:novoId(),data:dt,epoca:ep};salvarRec('pep',e);await juntar('pes',ns.map(n=>({id:novoId()+n.id,pes:e.id,nas:n.id})));await gravar();indexar();fecharModal();abrirPesagem(e.id);toast('Pesagem criada com '+ns.length+' animais.');
 }
 function formPep(id){const r=db.pep.find(x=>x.id===id);if(!r)return;const d=[['epoca','Época','txt'],['data','Data','date']];
-  abrirModal('Editar pesagem',campos(d,r),`<button class="btn del esq" onclick="if(confirm('Excluir essa pesagem? Fica em Excluídos e dá pra restaurar.')){const r=db.pep.find(x=>x.id==='${id}');r.x=HOJE();salvarRec('pep',r);fecharModal();pesAberta=null;desenhar()}">Excluir</button><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" id="okF">Salvar</button>`);
+  abrirModal('Editar pesagem',campos(d,r),`<button class="btn del esq" onclick="pergunta('Excluir essa pesagem? Fica em Excluídos e dá pra restaurar.',{ok:'Excluir',perigo:true}).then(ok=>{if(!ok)return;const r=db.pep.find(x=>x.id==='${id}');r.x=HOJE();salvarRec('pep',r);fecharModal();pesAberta=null;desenhar()})">Excluir</button><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" id="okF">Salvar</button>`);
   $('#okF').onclick=()=>{lerCampos(d,r);salvarRec('pep',r);fecharModal();desenhar();toast('Salvo.')}}
 
 /* ---------- RELATÓRIOS (mesmas colunas, ordem e cabeçalho do S-Gado; Excel e PDF) ---------- */
@@ -747,7 +747,7 @@ function telaExc(){
   const it=[...db.mat.filter(r=>r.x).map(r=>['mat','Matriz',r.reg+(r.nome?' · '+r.nome:''),r]),...db.cob.filter(r=>r.x).map(r=>['cob','Cobertura',`${r.mat} · ${r.est} · ${r.rep||''}`,r]),...db.nas.filter(r=>r.x).map(r=>['nas','Nascimento',`${r.prod||r.rgn||''} · mãe ${r.mae}`,r]),...db.rep.filter(r=>r.x).map(r=>['rep','Reprodutor',r.nome,r]),...db.pep.filter(r=>r.x).map(r=>['pep','Pesagem',`${r.epoca||''} · ${fd(r.data)}`,r])];
   return cab('Excluídos',`${it.length} registro(s) — dá pra restaurar`)+`<div class="tw"><table><thead><tr><th>Tipo</th><th>Registro</th><th>Excluído em</th><th></th></tr></thead><tbody>${it.map(([c,t,d,r])=>`<tr><td>${t}</td><td><b>${esc(d)}</b></td><td>${fd(r.x)}</td><td><button class="btn pq" onclick="restaurar('${c}','${r.id}')">♻️ Restaurar</button></td></tr>`).join('')||'<tr><td colspan="4" class="vazio">Nada excluído.</td></tr>'}</tbody></table></div>`;
 }
-function excluir(c,id){const r=db[c].find(x=>x.id===id);if(!r||!confirm('Excluir? Fica em Excluídos e dá pra restaurar.'))return;r.x=HOJE();salvarRec(c,r);fecharModal();if(c==='mat')fichaReg=null;desenhar();toast('Excluído.')}
+async function excluir(c,id){const r=db[c].find(x=>x.id===id);if(!r||!await pergunta('Excluir? Fica em Excluídos e dá pra restaurar.',{ok:'Excluir',perigo:true}))return;r.x=HOJE();salvarRec(c,r);fecharModal();if(c==='mat')fichaReg=null;desenhar();toast('Excluído.')}
 function restaurar(c,id){const r=db[c].find(x=>x.id===id);if(!r)return;delete r.x;salvarRec(c,r);desenhar();toast('Restaurado.')}
 
 /* ---------- formulários ---------- */

@@ -1750,11 +1750,11 @@ function addTableRow(tableKey){
   if(cfg.onRowChange) cfg.onRowChange(row, true);
   render();
 }
-function deleteTableRow(tableKey, idx){
+async function deleteTableRow(tableKey, idx){
   const cfg = tableRegistry[tableKey];
   const row = tableRowsVisible[tableKey][idx];
   if(cfg.onRowDelete){
-    if(confirm('Excluir esta linha? Não dá pra desfazer.')) cfg.onRowDelete(row);
+    if(await pergunta('Excluir esta linha? Não dá pra desfazer.')) cfg.onRowDelete(row);
     return;
   }
   recordUndo();
@@ -2147,11 +2147,11 @@ function pageSafras(){
   `;
 }
 function usarSafra(key){ state.safraAtual = key; localStorage.setItem('app-nelore-mra-custos-safraAtual', key); setPage('dashboard'); }
-function removerSafra(key){
+async function removerSafra(key){
   const s = state.safras[key]; if(!s) return;
   const n = (s.colheita||[]).length + (s.adiantamentos||[]).length + (s.vendas||[]).length;
-  if(!confirm(`ATENÇÃO: excluir a safra "${s.nome}"?\n\nIsso apaga ${n} lançamento(s) (colheita, adiantamentos e vendas) dessa safra.`)) return;
-  if(!confirm(`Confirme mais uma vez: excluir definitivamente "${s.nome}"?`)) return;
+  if(!await pergunta(`ATENÇÃO: excluir a safra "${s.nome}"?\n\nIsso apaga ${n} lançamento(s) (colheita, adiantamentos e vendas) dessa safra.`)) return;
+  if(!await pergunta(`Confirme mais uma vez: excluir definitivamente "${s.nome}"?`)) return;
   recordUndo();
   delete state.safras[key];
   if(state.safraAtual===key) state.safraAtual = Object.keys(state.safras)[0];
@@ -2412,10 +2412,10 @@ function addItemDiesel(lista, valor){
     .catch(err=>{ console.error(err); setSyncStatus('🔴 Erro ao salvar', 'err'); });
   render();
 }
-function removerItemDiesel(lista, i){
+async function removerItemDiesel(lista, i){
   if(perfilDiesel || !dieselRef) return;
   const valor = diesel[lista][i];
-  if(valor===undefined || !confirm(`Remover "${valor}" da lista? Os lançamentos antigos continuam com esse nome.`)) return;
+  if(valor===undefined || !await pergunta(`Remover "${valor}" da lista? Os lançamentos antigos continuam com esse nome.`)) return;
   diesel[lista].splice(i,1);
   dieselRef.update({[lista]: firebase.firestore.FieldValue.arrayRemove(valor)})
     .catch(err=>{ console.error(err); setSyncStatus('🔴 Erro ao salvar', 'err'); });
@@ -2705,7 +2705,7 @@ function previaAcertoDiesel(){
   el.innerHTML = `Saldo no sistema: <strong>${f(sistema)} L</strong> · Medido: <strong>${f(medido)} L</strong> → acerto de <strong>${dif>0?'+':''}${f(dif)} L</strong>`;
   el.className = 'previa-acerto ativa';
 }
-function salvarAcertoDiesel(){
+async function salvarAcertoDiesel(){
   const data = document.getElementById('ace-data').value;
   const medido = parseNumBR(document.getElementById('ace-medido').value);
   if(!data){ alert('Informe a data da medição.'); return; }
@@ -2713,17 +2713,17 @@ function salvarAcertoDiesel(){
   const sistema = calcEstoqueDiesel().saldoAtual;
   const dif = Math.round((medido - sistema)*100)/100;
   if(dif===0){ alert('O saldo do sistema já bate com a medição. Nenhum acerto necessário.'); return; }
-  if(!confirm(`Lançar acerto de ${dif>0?'+':''}${fmt(dif,1)} L?\n\nSistema: ${fmt(sistema,1)} L\nMedido: ${fmt(medido,1)} L`)) return;
+  if(!await pergunta(`Lançar acerto de ${dif>0?'+':''}${fmt(dif,1)} L?\n\nSistema: ${fmt(sistema,1)} L\nMedido: ${fmt(medido,1)} L`)) return;
   const row = {id:novoIdDiesel('a'), tipo:'acerto', data, entrada:dif, medido, saldoSistema:sistema, criadoEm:Date.now(), criadoPor:usuarioAtual()};
   diesel.estoque.push(row);
   salvarLinhaDiesel('estoque', row, true);
   render();
 }
-function excluirMovEstoque(id){
+async function excluirMovEstoque(id){
   const row = diesel.estoque.find(e=>e.id===id);
   if(!row) return;
   const nome = tipoEstoque(row)==='acerto' ? 'este acerto' : 'esta entrada';
-  if(confirm(`Excluir ${nome} de ${fmt(row.entrada,1)} L? Não dá pra desfazer.`)) excluirLinhaDiesel('estoque', row);
+  if(await pergunta(`Excluir ${nome} de ${fmt(row.entrada,1)} L? Não dá pra desfazer.`)) excluirLinhaDiesel('estoque', row);
 }
 const COLS_EXTRATO = [
   {key:'data', label:'Data', type:'date'}, {key:'tipoNome', label:'Tipo'}, {key:'area', label:'Área'},
@@ -2928,8 +2928,8 @@ function venAbrir(id){ const r = ven.receitas.find(x=>x.id===id); if(!r) return;
   // já feita: o campo Área mostra a área que foi aplicada (a da "feita"); ao salvar, as duas ficam iguais
   if(venEdit.status==='feita' && venEdit.feita && venEdit.feita.area!==undefined && venEdit.feita.area!=='') venEdit.area = venEdit.feita.area;
   render(); window.scrollTo(0,0); }
-function venFechar(){
-  if(venEdit && venEdit.mexeu && !confirm('Sair sem salvar as mudanças desta receita?')) return;
+async function venFechar(){
+  if(venEdit && venEdit.mexeu && !await pergunta('Sair sem salvar as mudanças desta receita?')) return;
   venEdit = null; render(); window.scrollTo(0,0);
 }
 function venGravar(r){
@@ -2960,18 +2960,18 @@ function venSalvar(imprimir){
   venGravar(r).then(()=>{ if(imprimir) venImprimir([salvo.id]); }).catch(()=>{});
   venEdit = null; render(); window.scrollTo(0,0);
 }
-function venExcluirId(id){
+async function venExcluirId(id){
   const r = ven.receitas.find(x=>x.id===id); if(!r) return;
   const quando = r.status==='feita' ? `feita em ${fmtData(r.feita.data)}` : `a fazer ${fmtData(r.data)||''}`;
-  if(!confirm(`Excluir a receita do talhão ${r.talhao} (${quando})?\n\nNão dá pra desfazer.`)) return;
+  if(!await pergunta(`Excluir a receita do talhão ${r.talhao} (${quando})?\n\nNão dá pra desfazer.`)) return;
   ven.receitas = ven.receitas.filter(x=>x.id!==id);
   venRef.update({[`venenos.receitas.${id}`]: firebase.firestore.FieldValue.delete()}).catch(err=>{ console.error(err); alert('Não foi possível excluir.'); });
   render();
 }
-function venExcluir(){
+async function venExcluir(){
   const r = venEdit; if(!r) return;
   if(r.novo){ venEdit = null; render(); return; }
-  if(!confirm(`Excluir a receita do talhão ${r.talhao}?\n\nNão dá pra desfazer.`)) return;
+  if(!await pergunta(`Excluir a receita do talhão ${r.talhao}?\n\nNão dá pra desfazer.`)) return;
   ven.receitas = ven.receitas.filter(x=>x.id!==r.id);
   venRef.update({[`venenos.receitas.${r.id}`]: firebase.firestore.FieldValue.delete()}).catch(err=>{ console.error(err); alert('Não foi possível excluir.'); });
   venEdit = null; render();
@@ -3009,9 +3009,9 @@ function venConfirmarFeita(id){
   fecharMaisCel();
   venGravar(novo).catch(()=>{}); render();
 }
-function venDesfazerFeita(id){
+async function venDesfazerFeita(id){
   const r = ven.receitas.find(x=>x.id===id); if(!r) return;
-  if(!confirm(`Voltar a receita do talhão ${r.talhao} para "A fazer"?`)) return;
+  if(!await pergunta(`Voltar a receita do talhão ${r.talhao} para "A fazer"?`)) return;
   const novo = JSON.parse(JSON.stringify(r)); novo.status = 'afazer'; novo.feita = null;
   venGravar(novo).catch(()=>{}); render();
 }
@@ -3032,13 +3032,13 @@ function venProd(i, campo, el){
   venAtualizarContas();
 }
 // Saiu do campo do produto: se parece com um que já existe (ex: "glifosat"), pergunta se é ele.
-function venConferirProduto(i, el){
+async function venConferirProduto(i, el){
   const v = String(el.value||'').trim(); if(!v) return;
   const cat = venCatalogo(), k = venChave(v);
   if(cat[k]) return;
   let melhor = null, dist = 99;
   Object.entries(cat).forEach(([ck,c])=>{ const d = venDistancia(k, ck); if(d<dist){ dist = d; melhor = c; } });
-  if(melhor && dist <= Math.max(1, Math.floor(k.length/5)) && confirm(`Você quis dizer "${melhor.nome}"?\n\nOK = usar "${melhor.nome}"\nCancelar = cadastrar "${v}" como produto novo`)){
+  if(melhor && dist <= Math.max(1, Math.floor(k.length/5)) && await pergunta(`Você quis dizer "${melhor.nome}"?\n\nOK = usar "${melhor.nome}"\nCancelar = cadastrar "${v}" como produto novo`)){
     el.value = melhor.nome; venProd(i, 'produto', el);
   }
 }
@@ -3507,7 +3507,7 @@ function initAuth(){
       if(String(user.email||'').toLowerCase()!==ADMIN_EMAIL){
         let perfil=null;
         try{const d=await firebase.firestore().collection('users').doc(user.uid).get();perfil=d.exists?d.data():null;try{localStorage.setItem('app-nelore-mra-perfil-'+user.uid,JSON.stringify(perfil))}catch(_){}}catch(e){console.warn(e);try{perfil=JSON.parse(localStorage.getItem('app-nelore-mra-perfil-'+user.uid)||'null')}catch(_){}}
-        if(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.custos)){ alert('Você não tem acesso ao Custos. Fale com o administrador.'); location.href='../index.html'; return; }
+        if(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.custos)){ pergunta('Você não tem acesso ao Custos. Fale com o administrador.',{nao:''}).then(()=>location.href='../index.html'); return; }
         const pg=perfil.paginas&&perfil.paginas.custos;
         ALLOWED_PAGES = Array.isArray(pg)&&pg.length ? pg : null;
       }

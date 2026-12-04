@@ -211,7 +211,7 @@ firebase.auth().onAuthStateChanged(async u=>{
   eu=u;const ehAdmin=String(u.email||'').toLowerCase()===ADMIN_EMAIL;
   let perfil=null;
   try{const d=await fs.collection('users').doc(u.uid).get();perfil=d.exists?d.data():null;try{localStorage.setItem('app-nelore-mra-perfil-'+u.uid,JSON.stringify(perfil))}catch(_){}}catch(e){console.warn(e);try{perfil=JSON.parse(localStorage.getItem('app-nelore-mra-perfil-'+u.uid)||'null')}catch(_){}}
-  if(!ehAdmin&&(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.estoque))){alert('Você não tem acesso ao Estoque Gado. Fale com o administrador.');location.href='../index.html';return}
+  if(!ehAdmin&&(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.estoque))){pergunta('Você não tem acesso ao Estoque Gado. Fale com o administrador.',{nao:''}).then(()=>location.href='../index.html');return}
   meuNome=ehAdmin?'Administrador':((perfil&&(perfil.nome||perfil.usuario))||String(u.email).replace(USER_DOMAIN,''));
   $('#quem').textContent=meuNome;
   irAba(aba);
@@ -441,7 +441,7 @@ function editar(id,campo,valor){
   colM.doc(id).update({[campo]:v,...carimbo()}).catch(e=>toast('Não salvou: '+e.message));
   atualizarTotais();
 }
-function apagar(id){const l=todos.find(x=>x.id===id);if(!confirm(`Excluir "${l&&l.classificacao||'esta linha'}" de ${nomeMes(mes)}?`))return;
+async function apagar(id){const l=todos.find(x=>x.id===id);if(!await pergunta(`Excluir "${l&&l.classificacao||'esta linha'}" de ${nomeMes(mes)}?`))return;
   colM.doc(id).delete().catch(e=>toast('Não excluiu: '+e.message));todos=todos.filter(x=>x.id!==id);fecharJanela();desenhar()}
 
 /* ---------- soma das células marcadas (arrastar, Shift+clique, Ctrl+clique) ---------- */
