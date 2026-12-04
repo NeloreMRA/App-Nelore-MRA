@@ -318,7 +318,12 @@ textarea.input{min-height:96px;resize:vertical}
   #abEd.ac-corpo{display:block}#abEd[data-aba="lanc"] .ac-dir,#abEd[data-aba="fech"] .ac-lanc{display:none}
   .ac-cont{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.ac-cont .cf-k{padding:4px 6px}.ac-cont .cf-k span{font-size:10.5px}.ac-cont .cf-k b{font-size:13.5px;white-space:nowrap}.ac-plan td{padding:0 2px}.ac-plan .cf-cel{padding:12px 4px;min-height:46px;font-size:17px}.ac-lanc{padding-bottom:70px}.ac-plan .ac-sx{width:46px}.ac-plan .ac-mk{width:52px}.ac-plan .cf-x{min-width:34px;min-height:40px}.ac-plan th:first-child,.ac-plan td.fx{display:none}.ac-plan{table-layout:fixed}.ac-plan th:nth-child(2){width:33%}.ac-plan th:nth-child(3){width:20%}.ac-plan th:nth-child(4){width:16%}.ac-plan th:nth-child(5){width:22%}.ac-plan th:nth-child(6){width:9%}.ac-plan select.ac-sx{-webkit-appearance:none;appearance:none;font-size:14px;padding:12px 2px;text-align:left}.ac-plan th{padding:7px 3px}.ac-plan th .fbtn{padding:2px 3px}.ac-plan .ac-mk,.ac-plan .ac-sx{width:100%}.ac-plan .ac-sx{padding:10px 0}.ac-plan .cf-x{min-width:0;width:100%}
   .ac-ft th,.ac-ft td{padding:7px 6px;font-size:13px}.ac-md{display:none}.ac-pc{display:table-row}
-  .ac-mt td,.ac-mt th{padding:6px 3px;font-size:12px}.ac-mt th{white-space:normal;line-height:1.2}.ac-dir .ab-sec{padding:10px 8px}
+  .ac-mt td,.ac-mt th{padding:6px 3px;font-size:12px}
+  .ac-fb{display:none}.ac-thf .thf span::after{content:' ▾';color:#1f6a49}.ac-plan th{font-size:10.5px;letter-spacing:0}.ac-thf.ac-on{background:#cfe6d7!important}
+  .ac-fc{background:#fff;border:1px solid #e1e7e3;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ac-fct{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.ac-fct b{font-size:16px}.ac-fct span{font-size:13px;font-weight:600;color:var(--suave)}
+  .ac-fin{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ac-fin label{display:block;font-size:12px;font-weight:700;color:#1f6a49;margin-bottom:3px}.ac-fin .cf-cel{width:100%;border:1.5px solid #d7ded9;border-radius:9px;padding:10px;font-size:16px;font-weight:700;text-align:right;background:#fff}
+  .ac-fres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;background:#f3f5f4;border-radius:10px;padding:8px 10px}.ac-fres small{display:block;font-size:11.5px;color:var(--suave);font-weight:600}.ac-fres b{font-size:15px}.ac-fliq{grid-column:1/-1;background:#fff8e6;border-radius:8px;padding:6px 8px}.ac-fliq small{color:#8a5a00}.ac-fliq b{font-size:20px;color:#8a5a00}
+  .ac-ftot{background:#fffaf0;border-color:#f0dcc4}.ab-topcel label{font-size:13px}.ac-mt th{white-space:normal;line-height:1.2}.ac-dir .ab-sec{padding:10px 8px}
   body:has(.ac-tabs) .toast{z-index:95;bottom:auto;top:calc(70px + env(safe-area-inset-top))}}
 .ab-exp{margin-left:auto;display:flex;gap:6px}.cp-top .ab-exp button{margin-left:0}.cp-top .ab-exp+button{margin-left:10px}
 @media(max-width:860px){.ab-c2{grid-template-columns:repeat(3,minmax(0,1fr))}.ab-g4,.ab-g3{grid-template-columns:1fr 1fr}.ab-big{grid-template-columns:1fr 1fr}.ab-big b{font-size:18px}.ab-rg>.input{max-width:none;flex:1}.ab-wrap{grid-template-columns:minmax(0,1fr)}.ab-baixo{grid-template-columns:minmax(0,1fr)}.ab-g5{grid-template-columns:1fr 1fr}.ab-g5>.campo:nth-child(2),.ab-g5>.campo:nth-child(3){grid-column:1/-1}.ab-rgbox{flex-wrap:wrap}.ab-rgbox .ab-chip{flex:0 0 auto}.ab-rgbox input{flex-basis:100%}.ab-g3>.campo:nth-child(3){grid-column:1/-1}.ab-res{position:static}.ab-lt2{grid-template-columns:1fr 1fr}.ab-lt1{grid-template-columns:1fr 1fr;padding-right:0}.ab-lt1 .campo:nth-child(2){grid-column:1/-1;order:-1}.ab-lt1 .ab-rgc{grid-column:1/-1}.ab-lt2{padding-right:0}.ab-lote{padding-top:30px}#abTot{font-size:12.5px}.ab-duas{grid-template-columns:minmax(0,1fr)}#abTot{display:block;flex:1}.ab-exp span{display:none}.ra-cab{display:none}#raCorpo .cf-t th,#raCorpo .cf-t td{padding:7px 5px;min-width:0;font-size:12.5px}#raCorpo .cf-t th{white-space:normal;font-size:10.5px}#raCorpo .cf-tw{overflow:visible}.ab-exp button{padding:8px 10px}.ab-rgdbar .input{max-width:none;flex:1 1 60%}#abTot+*{margin-left:0}.ab-ct td,.ab-ct th{min-width:0;padding:6px 4px;font-size:11px}.ab-cls>div{width:100%}.ab-ct{width:100%}}
@@ -1705,7 +1710,7 @@ async function abAbrir(id){
   m.innerHTML=`<div class="cp-top"><b>🥩 ${id?'Abate':'Novo abate'}</b><span class="ab-exp"><button onclick="abExcel('${id||''}')" title="Excel">⬇ <span>Excel</span></button><button onclick="abPdf('${id||''}')" title="PDF">📄 <span>PDF</span></button><button onclick="abImprimir('${id||''}')" title="Imprimir">🖨 <span>Imprimir</span></button></span><button onclick="acSair()">✕ Fechar</button></div>
     <div class="ac-tabs" id="acTabs"><button class="ac-tab on" onclick="acVai('lanc')">🐂 Lançamento</button><button class="ac-tab" onclick="acVai('fech')">💲 Fechamento</button></div>
     <div class="cp-corpo ac-corpo" id="abEd"></div>
-    <div class="ac-tec" id="acTec"><button onpointerdown="event.preventDefault();acPula(-1)">▲</button><button class="ac-prox" onpointerdown="event.preventDefault();acPula(1)">Próximo ↓</button></div>
+    <div class="ac-tec" id="acTec"><button onpointerdown="event.preventDefault();acPula(-1)">▲</button><button onpointerdown="event.preventDefault();acLado()">→</button><button class="ac-prox" onpointerdown="event.preventDefault();acPula(1)">Próximo ↓</button></div>
     <div class="cp-pe"><span id="abTot"></span>${id?`<button class="btn btn-ghost" style="color:#a33627" onclick="abExcluir()">Excluir</button>`:''}<button class="btn btn-primary" onclick="acSalvar()">Salvar</button></div>`;
   document.body.appendChild(m);document.body.style.overflow='hidden';acDes();
 }
@@ -1740,7 +1745,7 @@ function acDes(){
 }
 /* ---- planilha de lançamento: só as linhas lançadas; "＋ Linha" ou Enter no peso da última linha abre outra ---- */
 const acLinha=(x,i)=>`<tr data-i="${i}"><td class="fx">${i+1}</td>
-  <td class="cf-tdc"><input class="cf-cel ac-c" data-i="${i}" data-k="rgd" value="${esc(x.rgd)}" inputmode="numeric" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
+  <td class="cf-tdc"><input class="cf-cel ac-c" data-i="${i}" data-k="rgd" value="${esc(x.rgd)}" inputmode="text" autocapitalize="characters" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
   <td class="cf-tdc ${acFora(abN(x.peso))?'ac-fora':''}"><input class="cf-cel ac-c ac-num" data-i="${i}" data-k="peso" value="${esc(x.peso)}" inputmode="decimal" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
   <td class="cf-tdc"><input class="cf-cel ac-c ac-mk" data-i="${i}" data-k="marca" value="${esc(x.marca)}" list="dlMarcas" autocapitalize="characters" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
   <td class="cf-tdc"><select class="cf-cel ac-c ac-sx" data-i="${i}" data-k="cat" onchange="acMuda(this)" onkeydown="acTecla(event,this)">${acCats().map(([n])=>`<option ${n===x.cat?'selected':''}>${esc(n)}</option>`).join('')}<option value="__nova">+ Categoria</option></select></td>
@@ -1749,7 +1754,7 @@ const acBranca=()=>{const u=AB.animais[AB.animais.length-1]||{};return {rgd:'',p
 let acFil={};
 const AC_COLS=[['rgd','RGD','l'],['peso','Peso (kg)','r0'],['marca','Marca','l'],['cat','Categoria','l']];
 const acValCol=(x,k)=>k==='peso'?(x.peso?String(x.peso):'(vazio)'):(cfN(x[k])||'(vazio)');
-function acCabDes(){const c=$('#acCab');if(c)c.innerHTML=`<th>Nº</th>${AC_COLS.map(([k,t,cl])=>`<th class="in ${cl} ac-thf" onclick="acAbrirFiltro(event,'${k}')" title="Filtrar / ordenar"><div class="thf"><span>${t}</span><button class="fbtn ac-fb ${acFil[k]?'on':''}">▾</button></div></th>`).join('')}<th></th>`}
+function acCabDes(){const c=$('#acCab');if(c)c.innerHTML=`<th>Nº</th>${AC_COLS.map(([k,t,cl])=>`<th class="in ${cl} ac-thf ${acFil[k]?'ac-on':''}" onclick="acAbrirFiltro(event,'${k}')" title="Filtrar / ordenar"><div class="thf"><span>${t}</span><button class="fbtn ac-fb ${acFil[k]?'on':''}">▾</button></div></th>`).join('')}<th></th>`}
 function acGrade(){acCabDes();$('#acCorpo').innerHTML=AB.animais.map(acLinha).join('');acFiltra();acConta()}
 // filtro igual o resto do app: ▾ no cabeçalho, ordenar A→Z / Z→A e marcar os valores
 function acAbrirFiltro(ev,k){ev.stopPropagation();const ab=$('.fpainel');if(ab&&ab.dataset.k==='ac'+k){fecharFiltro();return}fecharFiltro();
@@ -1760,7 +1765,7 @@ function acAbrirFiltro(ev,k){ev.stopPropagation();const ab=$('.fpainel');if(ab&&
     <label class="fp-it"><input type="checkbox" class="fp-todos" ${!at?'checked':''}> <b>Selecionar tudo</b></label>
     <div class="fp-lista">${vals.map(v=>`<label class="fp-it"><input type="checkbox" class="fp-cb" value="${esc(v)}" ${!at||at.includes(v)?'checked':''}> ${esc(v)}</label>`).join('')}</div>
     <div class="fp-acoes"><button class="btn btn-ghost" onclick="delete acFil['${k}'];fecharFiltro();acCabDes();acFiltra()">Limpar</button><button class="btn btn-primary" onclick="acAplicaFiltro('${k}')">OK</button></div>`;
-  document.body.appendChild(p);const r=ev.currentTarget.getBoundingClientRect(),w=Math.min(250,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';p.style.top=(r.bottom+6)+'px';
+  document.body.appendChild(p);const r=ev.currentTarget.getBoundingClientRect(),w=Math.min(250,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';const tp=Math.min(r.bottom+6,Math.max(60,innerHeight-360));p.style.top=tp+'px';p.style.maxHeight=(innerHeight-tp-12)+'px';p.style.overflow='auto';
   const bu=p.querySelector('.fp-busca'),td=p.querySelector('.fp-todos');setTimeout(()=>bu.focus(),30);bu.oninput=()=>{const t=bu.value.toLowerCase();p.querySelectorAll('.fp-lista .fp-it').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(t)?'':'none')};
   bu.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();acAplicaFiltro(k)}};td.onchange=()=>p.querySelectorAll('.fp-cb').forEach(c=>{if(c.parentElement.style.display!=='none')c.checked=td.checked});
   setTimeout(()=>document.addEventListener('click',fecharFiltro,{once:true}),0)}
@@ -1787,9 +1792,12 @@ async function acMuda(el){const i=+el.dataset.i,k=el.dataset.k,x=AB.animais[i];i
 function acPula(d){const el=document.activeElement;if(!el||!el.classList.contains('ac-c'))return;const i=+el.dataset.i,k=el.dataset.k;let ni=i,nk=k;
   if(d<0){if(k==='peso')nk='rgd';else{ni=i-1;nk='peso'}}else if(k==='rgd')nk='peso';else{ni=i+1;nk='rgd'}
   const n=document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);if(n){n.focus();n.select&&n.select()}else if(d>0&&ni===AB.animais.length&&(AB.animais[i].rgd||el.value.trim())){acNova()}}
+// seta pro lado: RGD → Peso → Marca → Categoria → RGD da linha de baixo
+function acLado(){const el=document.activeElement;if(!el||!el.classList.contains('ac-c'))return;const ks=['rgd','peso','marca','cat'],i=+el.dataset.i,p=ks.indexOf(el.dataset.k);
+  let n=p<ks.length-1?document.querySelector(`.ac-c[data-i="${i}"][data-k="${ks[p+1]}"]`):document.querySelector(`.ac-c[data-i="${i+1}"][data-k="rgd"]`);if(n){n.focus();if(n.select)n.select()}else acNova()}
 function acTecPos(){const b=$('#acTec');if(!b||!b.classList.contains('on'))return;const v=window.visualViewport;b.style.top=((v?v.offsetTop+v.height:innerHeight)-b.offsetHeight)+'px'}
-function acTecFoco(e){const b=$('#acTec');if(!b)return;const em=e.target&&e.target.classList&&e.target.classList.contains('ac-c')&&e.target.tagName==='INPUT';
-  if(em&&abCelular()&&matchMedia('(pointer:coarse)').matches){b.classList.add('on');acTecPos();setTimeout(()=>{acTecPos();e.target.scrollIntoView({block:'center'})},350)}else if(!em)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('ac-c')&&a.tagName==='INPUT'))b.classList.remove('on')},150)}
+function acTecFoco(e){const b=$('#acTec');if(!b)return;const em=e.target&&e.target.classList&&e.target.classList.contains('ac-c');
+  if(em&&abCelular()&&matchMedia('(pointer:coarse)').matches){b.classList.add('on');acTecPos();setTimeout(()=>{acTecPos();e.target.scrollIntoView({block:'center'})},350)}else if(!em)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('ac-c')))b.classList.remove('on')},150)}
 if(window.visualViewport){visualViewport.addEventListener('resize',acTecPos);visualViewport.addEventListener('scroll',acTecPos)}
 document.addEventListener('focusin',acTecFoco);document.addEventListener('focusout',acTecFoco);
 // Enter igual Excel, sem sair da tabela: RGD → Peso → linha de baixo (RGD); Marca → Categoria → linha de baixo. Na última linha abre outra.
@@ -1836,10 +1844,10 @@ function acFechDes(){const b=$('#acFech');if(!b)return;const vivo=acVivo(AB),ls=
   if(!ls.length){b.innerHTML=vp+'<div class="vazio">Lance os animais e a planilha abre sozinha, uma linha por marca e categoria.</div>'+obs;return acCalc()}
   if(abCelular()){
     b.innerHTML=vp+`<div class="ab-topcel">${['fun','frete','nf','com'].map(k=>`<div class="campo"><label>${AC_TOPT[k]}</label>${acTopo(k)}</div>`).join('')}</div>`
-      +ls.map(l=>`<div class="ab-card ac-fc"><div class="ac-fct"><b>${esc(l.marca)} · ${esc(l.cat)}</b><span>${l.qtd} cab · ${abNum(l.pv,0)} kg</span></div>
-        <div class="ab-cg">${cols.filter(c=>c.k).map(c=>`<div class="campo"><label>${c.t}</label>${inp(l,c)}</div>`).join('')}</div>
-        <div class="ab-cc">${cols.filter(c=>c.c&&!c.cl).map(c=>`<div class="${c.r?'r':''}"><small>${c.t}</small><b data-cl="${esc(acChave(l))}:${AC_PL.indexOf(c)}"></b></div>`).join('')}</div></div>`).join('')
-      +`<div class="ab-card ac-fc ac-ftot"><div class="ac-fct"><b>TOTAL</b><span id="acTotCab"></span></div><div class="ab-cc" id="acTotCel"></div></div>`+obs;
+      +ls.map(l=>`<div class="ac-fc"><div class="ac-fct"><b>${esc(l.marca)} · ${esc(l.cat)}</b><span>${l.qtd} cab · média ${abNum(l.pv/l.qtd,0)} kg</span></div>
+        <div class="ac-fin">${cols.filter(c=>c.k).map(c=>`<div><label>${c.t==='Bônus / desc.'?'Bônus':c.t}</label>${inp(l,c)}</div>`).join('')}</div>
+        <div class="ac-fres">${['Total @','@ / cab','Bruto','Líquido final'].map(t=>AC_PL.find(c=>c.t===t)).map(c=>`<div class="${c.t==='Líquido final'?'ac-fliq':''}"><small>${c.t}</small><b data-cl="${esc(acChave(l))}:${AC_PL.indexOf(c)}"></b></div>`).join('')}</div></div>`).join('')
+      +`<div class="ac-fc ac-ftot"><div class="ac-fct"><b>TOTAL</b><span id="acTotCab"></span></div><div class="ac-fres" id="acTotCel"></div></div>`+obs;
   }else{
     b.innerHTML=vp+`<div class="cf-tw ab-tw"><table class="cf-t ab-plan ac-pl"><thead>
         <tr class="ab-toplab">${cols.map(c=>`<th>${c.top?AC_TOPT[c.top]:''}</th>`).join('')}</tr>
@@ -1854,13 +1862,14 @@ function acFechDes(){const b=$('#acFech');if(!b)return;const vivo=acVivo(AB),ls=
 function acLinIn(el){const key=el.dataset.key,k=el.dataset.k,L=AB.fech.lin=AB.fech.lin||{},x=L[key]=L[key]||{};x[k]=el.value;if(x._auto)delete x._auto[k];
   if(k==='valor'||k==='rend'){const cat=key.split('|')[1];acLinhas(AB).map(acChave).forEach(o=>{if(o===key||o.split('|')[1]!==cat)return;const y=L[o]=L[o]||{};if(!y[k]||(y._auto&&y._auto[k])){y[k]=el.value;(y._auto=y._auto||{})[k]=1;document.querySelectorAll(`.ac-li[data-key="${CSS.escape(o)}"][data-k="${k}"]`).forEach(i=>i.value=el.value)}})}
   acCalc()}
+const ze=v=>!v||v==='—'||/^-?0(,0+)?$/.test(v);
 function acCalc(){acGuarda();const A=acComLin(AB),c=abCalc(A),vazio=(e,rs)=>e.textContent=rs?'R$':'-';
-  c.ls.forEach(l=>{const key=acChave(l);document.querySelectorAll(`[data-cl^="${CSS.escape(key)}:"]`).forEach(e=>{const col=AC_PL[+e.dataset.cl.split(':').pop()],v=col.c(l);if(!v||v==='—')vazio(e,col.rs);else e.innerHTML=v});
+  c.ls.forEach(l=>{const key=acChave(l);document.querySelectorAll(`[data-cl^="${CSS.escape(key)}:"]`).forEach(e=>{const col=AC_PL[+e.dataset.cl.split(':').pop()],v=col.c(l);if(ze(v)&&!col.cl)vazio(e,col.rs);else e.innerHTML=v});
     const rd=document.querySelector(`.ac-li[data-key="${CSS.escape(key)}"][data-k="rend"]`);if(rd){const fixo=!acVivo(AB)&&abN(((AB.fech.lin||{})[key]||{}).pm);rd.readOnly=!!fixo;rd.classList.toggle('ab-calc',!!fixo);if(fixo)rd.value=abNum(l.rend,2);else if(document.activeElement!==rd)rd.value=((AB.fech.lin||{})[key]||{}).rend||''}});
   const sb=k=>c.ls.reduce((t,l)=>t+(l[k]||0),0),tot={'Cab.':abNum(c.cab,0),'Peso vivo':abNum(c.pv,0),'Média kg':abNum(c.cab?c.pv/c.cab:null,1),'Peso morto':abNum(c.pm,1),'Rend. %':c.rend!=null?abNum(c.rend,2):'',
     'Total @':abNum(c.arr,2),'@ / cab':abNum(c.arrCab,2),Bruto:abNum(c.bruto,2),Funrural:abNum(c.fun,2),Frete:abNum(c.frete,2),NF:abNum(c.nf,2),'Bônus / desc.':abNum(sb('bonus'),2),'Comissão':abNum(c.comT,2),'Líquido final':abNum(sb('final'),2)};
-  const tl=$('#acTotL');if(tl){const cols=AC_PL.filter(x=>!(acVivo(AB)&&x.morto));tl.innerHTML=cols.map((x,i)=>`<td class="${x.r?'r':''} ${x.cl&&x.cl.includes('l')?'l':''}">${i===0?'TOTAL':(tot[x.t]&&tot[x.t]!=='—'?tot[x.t]:(i===1?'':x.rs?'R$':'-'))}</td>`).join('')}
-  const tc=$('#acTotCel');if(tc){$('#acTotCab').textContent=`${c.cab} cab · ${abNum(c.pv,0)} kg`;tc.innerHTML=['Total @','@ / cab','Bruto','Funrural','Frete','NF','Comissão','Líquido final'].map(t=>`<div class="${t==='Total @'||t==='Líquido final'?'r':''}"><small>${t}</small><b>${tot[t]&&tot[t]!=='—'?tot[t]:'-'}</b></div>`).join('')}
+  const tl=$('#acTotL');if(tl){const cols=AC_PL.filter(x=>!(acVivo(AB)&&x.morto));tl.innerHTML=cols.map((x,i)=>`<td class="${x.r?'r':''} ${x.cl&&x.cl.includes('l')?'l':''}">${i===0?'TOTAL':i===1?'':(!ze(tot[x.t])?tot[x.t]:x.rs?'R$':'-')}</td>`).join('')}
+  const tc=$('#acTotCel');if(tc){$('#acTotCab').textContent=`${c.cab} cab · ${abNum(c.pv,0)} kg`;tc.innerHTML=['Total @','@ / cab','Bruto','Funrural','Frete','Comissão','NF','Líquido final'].map(t=>`<div class="${t==='Líquido final'?'ac-fliq':''}"><small>${t}</small><b>${ze(tot[t])?(['Total @','@ / cab'].includes(t)?'-':'R$'):tot[t]}</b></div>`).join('')}
   const cb=$('#abComBt');if(cb)cb.textContent=c.comT?abNum(c.comT,2):'＋';
   const am=$('#acArrM');if(am)am.textContent=c.arr?abNum(c.arrCab,2):'—';
   $('#abTot').innerHTML=c.cab?`<b>${c.cab}</b> cab${c.final?` · <b>${abR0(c.final)}</b>`:''}`:''}
