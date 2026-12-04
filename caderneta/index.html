@@ -1750,13 +1750,13 @@ const acLinha=(x,i)=>`<tr data-i="${i}"><td class="fx">${i+1}</td>
   <td class="cf-tdc"><input class="cf-cel ac-c ac-mk" data-i="${i}" data-k="marca" value="${esc(x.marca)}" list="dlMarcas" autocapitalize="characters" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
   <td class="cf-tdc"><select class="cf-cel ac-c ac-sx" data-i="${i}" data-k="cat" onchange="acMuda(this)" onkeydown="acTecla(event,this)">${acCats().map(([n])=>`<option ${n===x.cat?'selected':''}>${esc(n)}</option>`).join('')}<option value="__nova">+ Categoria</option></select></td>
   <td><button class="cf-x" title="Tirar" onclick="acTira(${i})">✕</button></td></tr>`;
-// RGD já vem com as letras do último RGD (ex.: "MRA "), só digitar o número; se quiser outra coisa é só apagar
+// RGD da linha nova vem em branco (o dono não quis o "MRA" automático). "MRA" sozinho conta como vazio
 const acSoPref=r=>!String(r||'').trim()||/^[A-ZÀ-Ú]+$/i.test(String(r).trim());
 const acTem=x=>(x.rgd&&!acSoPref(x.rgd))||abN(x.peso);
 const acPref=()=>{if(!AB.animais.length)return 'MRA ';const u=AB.animais.slice().reverse().find(x=>x.rgd);const m=u&&String(u.rgd).trim().match(/^[A-ZÀ-Ú]+/i);return m?m[0].toUpperCase()+' ':''};
 document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains('ac-c')||el.dataset.k!=='rgd')return;
   setTimeout(()=>{if(document.activeElement!==el||!acSoPref(el.value)||!el.value.trim())return;if(!/\s$/.test(el.value))el.value=el.value.trim()+' ';try{el.setSelectionRange(el.value.length,el.value.length)}catch(x){}},20)});
-const acBranca=()=>{const u=AB.animais[AB.animais.length-1]||{};return {rgd:acPref(),peso:'',marca:u.marca||'MRA',cat:u.cat||'BOI',sexo:u.cat?acSexoCat(u.cat):'M'}};
+const acBranca=()=>{const u=AB.animais[AB.animais.length-1]||{};return {rgd:'',peso:'',marca:u.marca||'MRA',cat:u.cat||'BOI',sexo:u.cat?acSexoCat(u.cat):'M'}};
 let acFil={};
 const AC_COLS=[['rgd','RGD','l'],['peso','Peso (kg)','r0'],['marca','Marca','l'],['cat','Categoria','l']];
 const acValCol=(x,k)=>k==='peso'?(x.peso?String(x.peso):'(vazio)'):(cfN(x[k])||'(vazio)');
