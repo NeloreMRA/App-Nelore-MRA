@@ -120,7 +120,7 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .fab{display:none;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--verde);color:#fff;border:0;border-radius:16px;padding:15px 20px;font-size:16px;font-weight:800;box-shadow:0 8px 24px #153e2c55;z-index:8}
 /* formulário */
 .modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
-.modal.perg{z-index:90;align-items:center!important}.perg-f{background:#fff;width:min(400px,100%);border-radius:16px;padding:20px 20px 16px;box-shadow:0 20px 50px #0004}.perg-t{font-size:16px;font-weight:700;line-height:1.4;margin-bottom:16px;color:var(--texto)}.perg-f .input{margin-bottom:14px}.perg-bts{display:flex;gap:8px;justify-content:flex-end}.perg-bts .btn{min-width:96px}.btn-perigo{background:#a33627;color:#fff}
+.modal.perg{z-index:90;align-items:center!important}.perg-f{background:#fff;width:min(400px,100%);border-radius:16px;padding:20px 20px 16px;box-shadow:0 20px 50px #0004}.perg-t{white-space:pre-line;font-size:16px;font-weight:700;line-height:1.4;margin-bottom:16px;color:var(--texto)}.perg-f .input{margin-bottom:14px}.perg-bts{display:flex;gap:8px;justify-content:flex-end}.perg-bts .btn{min-width:96px}.btn-perigo{background:#a33627;color:#fff}
 .folha{background:#fff;width:min(600px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:16px;overflow:hidden}
 .folha-cab{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--linha)}
 .folha-cab h2{margin:0;font-size:17px}.folha-cab .x{margin-left:auto;border:0;background:#f1f4f2;width:34px;height:34px;border-radius:50%;font-size:18px}
@@ -300,7 +300,7 @@ textarea.input{min-height:96px;resize:vertical}
 .ab-rgdbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ab-rgdbar .input{max-width:280px;flex:1}#abRgdN{color:var(--suave);font-size:13.5px}
 .ab-rgds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-height:360px;overflow:auto}.ab-rgds .vd-it{border-right:1px solid var(--linha)}
 /* abate no curral (planilha) — mesmo visual das outras tabelas do app: branco = digita, cinza = fórmula, amarelo = resultado */
-.ac-tabs{display:none}.ac-tec{display:none;position:fixed;left:0;right:0;z-index:70;gap:8px;padding:6px 8px;background:#e9eeeb;border-top:1px solid #cfd8d2}.ac-tec.on{display:flex}.ac-tec button{border:0;border-radius:10px;font-weight:800;font-size:17px;height:46px;padding:0 18px;background:#fff;color:#24312a;box-shadow:0 1px 2px #0002}.ac-tec .ac-prox{flex:1;background:#1f6a49;color:#fff}.ac-corpo{max-width:1400px}#abEd.ac-corpo{display:block}.ac-corpo{max-width:1700px}.ac-lanc{max-width:780px}.ac-pl{width:auto!important}.ac-pl .ac-li{width:74px}.ac-pl td.txt{white-space:nowrap}.ac-dir{margin-top:14px}.ac-pl{width:100%}.ac-pl td.txt{text-align:left;font-weight:700}.ac-pl td.fx.l{background:#fff}.ac-obsb{margin-top:10px;max-width:760px}.ac-fc .ac-fct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ac-fc .ac-fct span{font-weight:600;color:var(--suave);font-size:13px}.ac-ftot{background:#fffaf0}
+.ac-tabs{display:none}.ac-tec{display:none;position:fixed;left:0;right:0;z-index:70;gap:8px;padding:6px 8px;background:#e9eeeb;border-top:1px solid #cfd8d2}.ac-tec.on{display:flex}.ac-tec button{border:0;border-radius:10px;font-weight:900;font-size:22px;height:46px;padding:0 14px;min-width:52px;background:#fff;color:#24312a;box-shadow:0 1px 2px #0002}.ac-tec .ac-prox{flex:1;background:#1f6a49;color:#fff;font-size:18px}.ac-corpo{max-width:1400px}#abEd.ac-corpo{display:block}.ac-corpo{max-width:1700px}.ac-lanc{max-width:780px}.ac-pl{width:auto!important}.ac-pl .ac-li{width:74px}.ac-pl td.txt{white-space:nowrap}.ac-dir{margin-top:14px}.ac-pl{width:100%}.ac-pl td.txt{text-align:left;font-weight:700}.ac-pl td.fx.l{background:#fff}.ac-obsb{margin-top:10px;max-width:760px}.ac-fc .ac-fct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ac-fc .ac-fct span{font-weight:600;color:var(--suave);font-size:13px}.ac-ftot{background:#fffaf0}
 .ac-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ac-g2 .campo{margin:0}.ac-cont{margin:10px 0}
 .ac-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .ac-tw{max-height:none}.ac-plan{width:100%;background:#fff}.ac-plan th,.ac-plan td{border-right:1px solid #e6ebe7}.ac-plan th.in{background:#e8f3ec;color:#1f6a49}.ac-plan td{padding:0 6px}.ac-plan td.fx{background:#f3f5f4;color:#5d6a62;width:40px;text-align:center;padding:7px 4px}
@@ -1710,11 +1710,11 @@ async function abAbrir(id){
   m.innerHTML=`<div class="cp-top"><b>🥩 ${id?'Abate':'Novo abate'}</b><span class="ab-exp"><button onclick="abExcel('${id||''}')" title="Excel">⬇ <span>Excel</span></button><button onclick="abPdf('${id||''}')" title="PDF">📄 <span>PDF</span></button><button onclick="abImprimir('${id||''}')" title="Imprimir">🖨 <span>Imprimir</span></button></span><button onclick="acSair()">✕ Fechar</button></div>
     <div class="ac-tabs" id="acTabs"><button class="ac-tab on" onclick="acVai('lanc')">🐂 Lançamento</button><button class="ac-tab" onclick="acVai('fech')">💲 Fechamento</button></div>
     <div class="cp-corpo ac-corpo" id="abEd"></div>
-    <div class="ac-tec" id="acTec"><button onpointerdown="event.preventDefault();acPula(-1)">▲</button><button onpointerdown="event.preventDefault();acLado()">→</button><button class="ac-prox" onpointerdown="event.preventDefault();acPula(1)">Próximo ↓</button></div>
+    <div class="ac-tec" id="acTec"><button onpointerdown="event.preventDefault();acPula(-1)">↑</button><button onpointerdown="event.preventDefault();acLado(-1)">←</button><button onpointerdown="event.preventDefault();acLado(1)">→</button><button class="ac-prox" onpointerdown="event.preventDefault();acPula(1)">Próximo ↓</button></div>
     <div class="cp-pe"><span id="abTot"></span>${id?`<button class="btn btn-ghost" style="color:#a33627" onclick="abExcluir()">Excluir</button>`:''}<button class="btn btn-primary" onclick="acSalvar()">Salvar</button></div>`;
   document.body.appendChild(m);document.body.style.overflow='hidden';acDes();
 }
-async function acSair(){const n=AB.animais.filter(x=>x.rgd||abN(x.peso)).length;if(!AB.id&&n&&!await pergunta(`Sair sem salvar? Perde os ${n} animais lançados.`,{ok:'Sair',perigo:true}))return;if(!AB.id)try{localStorage.removeItem(AC_RASC)}catch(e){}abFechar()}
+async function acSair(){const n=AB.animais.filter(x=>acTem(x)).length;if(!AB.id&&n&&!await pergunta(`Sair sem salvar? Perde os ${n} animais lançados.`,{ok:'Sair',perigo:true}))return;if(!AB.id)try{localStorage.removeItem(AC_RASC)}catch(e){}abFechar()}
 function acGuarda(){if(AB.id)return;try{localStorage.setItem(AC_RASC,JSON.stringify(AB))}catch(e){}}
 function acVai(t){acAba=t;document.querySelectorAll('#acTabs .ac-tab').forEach((b,k)=>b.classList.toggle('on',(k===0)===(t==='lanc')));$('#abEd').dataset.aba=t;if(t==='fech')acFechDes()}
 const acVivo=a=>((a.fech||{}).tipo)==='vivo';
@@ -1723,8 +1723,8 @@ const AC_CATS0=[['BOI','M'],['GARROTE','M'],['VACA','F'],['NOVILHA','F']];let ab
 const acCats=()=>{const m=new Map(AC_CATS0);abCatsExtra.forEach(c=>{if(c&&c.nome)m.set(cfN(c.nome),c.sexo==='F'?'F':'M')});((AB&&AB.animais)||[]).forEach(x=>{if(x.cat&&!m.has(x.cat))m.set(x.cat,x.sexo==='F'?'F':'M')});return [...m]};
 const acSexoCat=c=>{const f=acCats().find(([n])=>n===cfN(c));return f?f[1]:'M'};
 // linhas (marca + sexo) a partir dos animais: é o que abCalc / Excel / PDF / backup usam. Peso vivo: @ = peso vivo × rendimento ÷ 15
-function acLinhas(a){const f=a.fech||{},L=f.lin||{},an=(a.animais||[]).filter(x=>x.rgd||abN(x.peso)),vivo=acVivo(a),g={},ord=acCats().map(c=>c[0]);
-  an.forEach(x=>{const cat=cfN(x.cat)||(x.sexo==='F'?'VACA':'BOI'),k=(cfN(x.marca)||'—')+'|'+cat,l=g[k]=g[k]||{marca:cfN(x.marca)||'—',cat,sexo:x.sexo==='F'?'F':'M',qtd:0,pv:0,rgds:[]};l.qtd++;l.pv+=abN(x.peso);if(x.rgd)l.rgds.push(x.rgd)});
+function acLinhas(a){const f=a.fech||{},L=f.lin||{},an=(a.animais||[]).filter(x=>acTem(x)),vivo=acVivo(a),g={},ord=acCats().map(c=>c[0]);
+  an.forEach(x=>{const cat=cfN(x.cat)||(x.sexo==='F'?'VACA':'BOI'),k=(cfN(x.marca)||'—')+'|'+cat,l=g[k]=g[k]||{marca:cfN(x.marca)||'—',cat,sexo:x.sexo==='F'?'F':'M',qtd:0,pv:0,rgds:[]};l.qtd++;l.pv+=abN(x.peso);if(x.rgd&&!acSoPref(x.rgd))l.rgds.push(x.rgd)});
   return Object.values(g).sort((x,y)=>x.marca.localeCompare(y.marca)||ord.indexOf(x.cat)-ord.indexOf(y.cat)).map(l=>{const v=L[l.marca+'|'+l.cat]||{};
     return {...l,pm:vivo?(l.pv*abN(v.rend)/100||''):(v.pm??''),rend:v.rend??'',valor:v.valor??'',fun:f.fun??'',bon:v.bon??''}})}
 const acComLin=a=>({...a,linhas:acLinhas(a)});
@@ -1750,7 +1750,13 @@ const acLinha=(x,i)=>`<tr data-i="${i}"><td class="fx">${i+1}</td>
   <td class="cf-tdc"><input class="cf-cel ac-c ac-mk" data-i="${i}" data-k="marca" value="${esc(x.marca)}" list="dlMarcas" autocapitalize="characters" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
   <td class="cf-tdc"><select class="cf-cel ac-c ac-sx" data-i="${i}" data-k="cat" onchange="acMuda(this)" onkeydown="acTecla(event,this)">${acCats().map(([n])=>`<option ${n===x.cat?'selected':''}>${esc(n)}</option>`).join('')}<option value="__nova">+ Categoria</option></select></td>
   <td><button class="cf-x" title="Tirar" onclick="acTira(${i})">✕</button></td></tr>`;
-const acBranca=()=>{const u=AB.animais[AB.animais.length-1]||{};return {rgd:'',peso:'',marca:u.marca||'MRA',cat:u.cat||'BOI',sexo:u.cat?acSexoCat(u.cat):'M'}};
+// RGD já vem com as letras do último RGD (ex.: "MRA "), só digitar o número; se quiser outra coisa é só apagar
+const acSoPref=r=>!String(r||'').trim()||/^[A-ZÀ-Ú]+$/i.test(String(r).trim());
+const acTem=x=>(x.rgd&&!acSoPref(x.rgd))||abN(x.peso);
+const acPref=()=>{if(!AB.animais.length)return 'MRA ';const u=AB.animais.slice().reverse().find(x=>x.rgd);const m=u&&String(u.rgd).trim().match(/^[A-ZÀ-Ú]+/i);return m?m[0].toUpperCase()+' ':''};
+document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains('ac-c')||el.dataset.k!=='rgd')return;
+  setTimeout(()=>{if(document.activeElement!==el||!acSoPref(el.value)||!el.value.trim())return;if(!/\s$/.test(el.value))el.value=el.value.trim()+' ';try{el.setSelectionRange(el.value.length,el.value.length)}catch(x){}},20)});
+const acBranca=()=>{const u=AB.animais[AB.animais.length-1]||{};return {rgd:acPref(),peso:'',marca:u.marca||'MRA',cat:u.cat||'BOI',sexo:u.cat?acSexoCat(u.cat):'M'}};
 let acFil={};
 const AC_COLS=[['rgd','RGD','l'],['peso','Peso (kg)','r0'],['marca','Marca','l'],['cat','Categoria','l']];
 const acValCol=(x,k)=>k==='peso'?(x.peso?String(x.peso):'(vazio)'):(cfN(x[k])||'(vazio)');
@@ -1776,7 +1782,7 @@ function acNova(){if(Object.keys(acFil).length){acFil={};acCabDes();acFiltra()}c
   $('#acCorpo').insertAdjacentHTML('beforeend',acLinha(AB.animais[i],i));acGuarda();const n=document.querySelector(`.ac-c[data-i="${i}"][data-k="rgd"]`);if(n){n.focus();n.scrollIntoView({block:'nearest'})}}
 function acFiltra(){document.querySelectorAll('#acCorpo tr').forEach(tr=>{const x=AB.animais[+tr.dataset.i]||{};tr.style.display=Object.entries(acFil).every(([k,v])=>v.includes(acValCol(x,k)))?'':'none'})}
 async function acMuda(el){const i=+el.dataset.i,k=el.dataset.k,x=AB.animais[i];if(!x)return;let v=el.value;
-  if(k==='rgd'){v=acRgdFmt(v,x.marca);if(v&&AB.animais.some((y,j)=>j!==i&&abChRgd(y.rgd)===abChRgd(v))){toast(v+' já foi lançado.');el.value='';x.rgd='';el.focus();return acConta()}el.value=v}
+  if(k==='rgd'){v=acRgdFmt(v,x.marca);if(v&&!acSoPref(v)&&AB.animais.some((y,j)=>j!==i&&abChRgd(y.rgd)===abChRgd(v))){toast(v+' já foi lançado.');el.value='';x.rgd='';el.focus();return acConta()}el.value=v}
   if(k==='marca'){v=cfN(v);el.value=v}
   if(k==='cat'){if(v==='__nova'){const n=cfN(await pergunta('Nome da nova categoria:',{campo:''})||'');if(!n){el.value=x.cat;return}
       const sx=acCats().some(([c])=>c===n)?acSexoCat(n):(await pergunta(`${n} é macho ou fêmea?`,{ok:'Macho',nao:'Fêmea'}))?'M':'F';
@@ -1791,10 +1797,11 @@ async function acMuda(el){const i=+el.dataset.i,k=el.dataset.k,x=AB.animais[i];i
 // celular (iPhone não tem Enter no teclado de números): barra "▲ / Próximo ↓" grudada em cima do teclado
 function acPula(d){const el=document.activeElement;if(!el||!el.classList.contains('ac-c'))return;const i=+el.dataset.i,k=el.dataset.k;let ni=i,nk=k;
   if(d<0){if(k==='peso')nk='rgd';else{ni=i-1;nk='peso'}}else if(k==='rgd')nk='peso';else{ni=i+1;nk='rgd'}
-  const n=document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);if(n){n.focus();n.select&&n.select()}else if(d>0&&ni===AB.animais.length&&(AB.animais[i].rgd||el.value.trim())){acNova()}}
+  const n=document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);if(n){n.focus();n.select&&n.select()}else if(d>0&&ni===AB.animais.length&&(acTem(AB.animais[i])||(el.dataset.k==='rgd'?!acSoPref(el.value):el.value.trim()))){acNova()}}
 // seta pro lado: RGD → Peso → Marca → Categoria → RGD da linha de baixo
-function acLado(){const el=document.activeElement;if(!el||!el.classList.contains('ac-c'))return;const ks=['rgd','peso','marca','cat'],i=+el.dataset.i,p=ks.indexOf(el.dataset.k);
-  let n=p<ks.length-1?document.querySelector(`.ac-c[data-i="${i}"][data-k="${ks[p+1]}"]`):document.querySelector(`.ac-c[data-i="${i+1}"][data-k="rgd"]`);if(n){n.focus();if(n.select)n.select()}else acNova()}
+function acLado(d=1){const el=document.activeElement;if(!el||!el.classList.contains('ac-c'))return;const ks=['rgd','peso','marca','cat'],i=+el.dataset.i,p=ks.indexOf(el.dataset.k)+d;
+  const n=p>=ks.length?document.querySelector(`.ac-c[data-i="${i+1}"][data-k="rgd"]`):p<0?document.querySelector(`.ac-c[data-i="${i-1}"][data-k="cat"]`):document.querySelector(`.ac-c[data-i="${i}"][data-k="${ks[p]}"]`);
+  if(n){n.focus();if(n.select)n.select()}else if(d>0)acNova()}
 function acTecPos(){const b=$('#acTec');if(!b||!b.classList.contains('on'))return;const v=window.visualViewport;b.style.top=((v?v.offsetTop+v.height:innerHeight)-b.offsetHeight)+'px'}
 function acTecFoco(e){const b=$('#acTec');if(!b)return;const em=e.target&&e.target.classList&&e.target.classList.contains('ac-c');
   if(em&&abCelular()&&matchMedia('(pointer:coarse)').matches){b.classList.add('on');acTecPos();setTimeout(()=>{acTecPos();e.target.scrollIntoView({block:'center'})},350)}else if(!em)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('ac-c')))b.classList.remove('on')},150)}
@@ -1808,10 +1815,10 @@ function acTecla(e,el){const sel=el.tagName==='SELECT';if(e.key!=='Enter'&&(sel|
   if(nk===k||(e.key==='Enter'&&(k==='peso'||k==='cat'))){const rows=[...document.querySelectorAll('#acCorpo tr')].filter(t=>t.style.display!=='none').map(t=>+t.dataset.i),p=rows.indexOf(i);ni=rows[p+d]??-1}
   const n=ni>=0&&document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);
   if(n){n.focus();if(n.select)n.select();n.scrollIntoView({block:'nearest'});return}
-  if(e.key==='Enter'&&!e.shiftKey&&ni<0){const tr=el.closest('tr'),tem=[...tr.querySelectorAll('input.ac-c')].some(x=>x.dataset.k!=='marca'&&x.value.trim());if(tem){acNova();return}}
+  if(e.key==='Enter'&&!e.shiftKey&&ni<0){const tr=el.closest('tr'),tem=[...tr.querySelectorAll('input.ac-c')].some(x=>x.dataset.k==='peso'?x.value.trim():x.dataset.k==='rgd'&&!acSoPref(x.value));if(tem){acNova();return}}
   el.focus()}
-async function acTira(i){const x=AB.animais[i];if((x.rgd||x.peso)&&!await pergunta(`Tirar ${x.rgd||'animal sem nº'}${x.peso?` (${x.peso} kg)`:''}?`,{ok:'Tirar',perigo:true}))return;AB.animais.splice(i,1);if(!AB.animais.length)AB.animais.push(acBranca());acGuarda();acGrade();acFechDes()}
-function acConta(){const an=AB.animais.filter(x=>x.rgd||abN(x.peso)),n=an.length,pv=an.reduce((t,x)=>t+abN(x.peso),0),cp=an.filter(x=>abN(x.peso)).length;
+async function acTira(i){const x=AB.animais[i];if(acTem(x)&&!await pergunta(`Tirar ${x.rgd||'animal sem nº'}${x.peso?` (${x.peso} kg)`:''}?`,{ok:'Tirar',perigo:true}))return;AB.animais.splice(i,1);if(!AB.animais.length)AB.animais.push(acBranca());acGuarda();acGrade();acFechDes()}
+function acConta(){const an=AB.animais.filter(x=>acTem(x)),n=an.length,pv=an.reduce((t,x)=>t+abN(x.peso),0),cp=an.filter(x=>abN(x.peso)).length;
   $('#acCont').innerHTML=k4('Cabeças',n,'#a0673a')+k4('Peso total',abNum(pv,0)+' kg','#5d6a62')+k4('Média',(cp?abNum(pv/cp,1):'—')+' kg','#e7b549')+k4('@ média','<em id="acArrM" style="font-style:normal">—</em>','#1f6a49');
   acCalc()}
 /* ---- fechamento: o resumo da planilha com as células de digitar dentro ---- */
@@ -1881,15 +1888,15 @@ async function acLerPlan(f){if(!f)return;if(typeof XLSX==='undefined')return toa
     const N=s=>String(s??'').trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');let h=-1,ci={};
     for(let r=0;r<Math.min(rows.length,30)&&h<0;r++){const row=(rows[r]||[]).map(N),p=row.findIndex(x=>/^PESO/.test(x));if(p>=0){h=r;ci={peso:p,rgd:row.findIndex(x=>/^RGD|^BRINCO|^NUMERO/.test(x)),marca:row.findIndex(x=>/^MARCA/.test(x)),sexo:row.findIndex(x=>/^SEXO/.test(x)),cat:row.findIndex(x=>/^CATEG/.test(x))}}}
     if(h<0)return toast('Não achei a coluna PESO na planilha.');
-    AB.animais=AB.animais.filter(x=>x.rgd||abN(x.peso));let ok=0,dup=0;rows.slice(h+1).forEach(row=>{const peso=typeof row[ci.peso]==='number'?row[ci.peso]:numBR(String(row[ci.peso]??''));if(!peso)return;
+    AB.animais=AB.animais.filter(x=>acTem(x));let ok=0,dup=0;rows.slice(h+1).forEach(row=>{const peso=typeof row[ci.peso]==='number'?row[ci.peso]:numBR(String(row[ci.peso]??''));if(!peso)return;
       const mk=ci.marca>=0&&row[ci.marca]?cfN(row[ci.marca]):cfN(acBranca().marca),sx=ci.sexo>=0&&/^F/i.test(String(row[ci.sexo]||''))?'F':ci.sexo>=0&&/^M/i.test(String(row[ci.sexo]||''))?'M':acBranca().sexo;
       let rgd=ci.rgd>=0&&row[ci.rgd]!=null?acRgdFmt(String(row[ci.rgd]),mk):'';if(rgd&&AB.animais.some(x=>abChRgd(x.rgd)===abChRgd(rgd))){dup++;return}
       const cat=ci.cat>=0&&row[ci.cat]?cfN(row[ci.cat]):ci.sexo>=0&&row[ci.sexo]?(sx==='F'?'VACA':'BOI'):acBranca().cat;AB.animais.push({rgd,marca:mk,cat,sexo:ci.cat>=0&&row[ci.cat]?acSexoCat(cat):(ci.sexo>=0&&row[ci.sexo]?sx:acSexoCat(cat)),peso:String(peso).replace('.',',')});ok++});
     acGuarda();acDes();toast(`${ok} animais importados${dup?` (${dup} repetidos ficaram fora)`:''}.`)}catch(e){toast('Não consegui ler: '+e.message)}}
 function acSalvar(){
   if(!AB.data)return toast('Informe a data do abate.');if(!cfN(AB.local)){acVai('lanc');return toast('Informe o frigorífico.')}
-  const vivos=AB.animais.filter(x=>x.rgd||abN(x.peso));if(!vivos.length)return toast('Lance pelo menos um animal.');
-  const animais=vivos.map(x=>({rgd:normRgd(x.rgd),marca:cfN(x.marca),cat:cfN(x.cat)||(x.sexo==='F'?'VACA':'BOI'),sexo:x.sexo==='F'?'F':'M',peso:numBR(x.peso)??''}));
+  const vivos=AB.animais.filter(x=>acTem(x));if(!vivos.length)return toast('Lance pelo menos um animal.');
+  const animais=vivos.map(x=>({rgd:acSoPref(x.rgd)?'':normRgd(x.rgd),marca:cfN(x.marca),cat:cfN(x.cat)||(x.sexo==='F'?'VACA':'BOI'),sexo:x.sexo==='F'?'F':'M',peso:numBR(x.peso)??''}));
   const keys=new Set(acLinhas({...AB,animais}).map(acChave)),fech={tipo:acVivo(AB)?'vivo':'morto',fun:numBR(AB.fech.fun)??'',lin:Object.fromEntries(Object.entries(AB.fech.lin||{}).filter(([k])=>keys.has(k)).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([a])=>a[0]!=='_').map(([a,b])=>[a,numBR(b)??'']))]))};
   const linhas=acLinhas({animais,fech}).map(l=>({...l,pm:l.pm===''?'':Math.round(l.pm*100)/100}));
   const ref=AB.id?col.doc(AB.id):col.doc(),c=abCalc({...AB,linhas});
@@ -1906,7 +1913,7 @@ function acSalvar(){
 }
 /* ---------- ABATE: Excel (mesmo padrão das Vendas: cabeçalho verde, bordas, R$), PDF e Imprimir ---------- */
 // editor aberto: usa o que está na tela (mesmo sem salvar)
-const abPega=id=>AB&&document.getElementById('abEd')&&(id||'')===(AB.id||'')?AB.modo==='curral'?{...acComLin(AB),animais:AB.animais.filter(x=>x.rgd||abN(x.peso))}:{...AB,animais:AB.linhas.flatMap(l=>(l.rgds||[]).map(r=>({rgd:r,marca:cfN(l.marca)})))}:abates.find(x=>x.id===id);
+const abPega=id=>AB&&document.getElementById('abEd')&&(id||'')===(AB.id||'')?AB.modo==='curral'?{...acComLin(AB),animais:AB.animais.filter(x=>acTem(x))}:{...AB,animais:AB.linhas.flatMap(l=>(l.rgds||[]).map(r=>({rgd:r,marca:cfN(l.marca)})))}:abates.find(x=>x.id===id);
 const abD=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y?new Date(Date.UTC(y,m-1,d)):''};
 const abArq=(a)=>`Abate ${a.local||''} ${String(a.data||'').split('-').reverse().join('-')}`.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
 async function abXlsx(nome,monta){

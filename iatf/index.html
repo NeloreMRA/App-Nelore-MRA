@@ -1884,7 +1884,7 @@ function matrizCurrentCycle(rgd){
   const rows=seasonRows().filter(r=>r.rgd===rgd);
   return rows.length?Math.max(...rows.map(r=>Number(r.cycle)||0)):'';
 }
-function setAnimalIatfCycle(id,val,el){
+async function setAnimalIatfCycle(id,val,el){
   const a=db.animals.find(x=>x.id===id);if(!a)return;
   val=String(val||'').trim();
   if(!val){
@@ -1896,7 +1896,7 @@ function setAnimalIatfCycle(id,val,el){
     const vazias=todas.filter(iatfRowIsEmpty);
     if(!vazias.length){el.value=matrizCurrentCycle(a.rgd);return}
     const ciclos=vazias.map(r=>Number(r.cycle)).sort((x,y)=>x-y).join(', ');
-    if(!confirm(`Remover ${a.rgd} da(s) IATF ${ciclos} (vazia(s), sem nenhum dado lançado)? Lançamentos com dados preenchidos não são mexidos.`)){el.value=matrizCurrentCycle(a.rgd);return}
+    if(!await pergunta(`Remover ${a.rgd} da(s) IATF ${ciclos} (vazia(s), sem nenhum dado lançado)? Lançamentos com dados preenchidos não são mexidos.`)){el.value=matrizCurrentCycle(a.rgd);return}
     const idsVazias=new Set(vazias.map(r=>r.id));
     db.iatf=db.iatf.filter(r=>!idsVazias.has(r.id));
     save();
@@ -2030,7 +2030,7 @@ function archiveAnimal(a){
   db.animals=db.animals.filter(x=>x.id!==a.id);
   db.iatf=db.iatf.filter(r=>!(r.seasonId===a.seasonId&&norm(r.rgd)===norm(a.rgd)));
 }
-function deleteSelectedAnimals(){if(!animalSelected.size)return alert('Selecione pelo menos uma matriz.');if(!confirm(`Excluir ${animalSelected.size} matrizes e mover para Exclusões? Você poderá recuperá-las depois.`))return;const list=db.animals.filter(a=>animalSelected.has(a.id));list.forEach(archiveAnimal);animalSelected.clear();animalSelecting=false;save();manterTela(animals)} window.deleteSelectedAnimals=deleteSelectedAnimals;
+async function deleteSelectedAnimals(){if(!animalSelected.size)return alert('Selecione pelo menos uma matriz.');if(!await pergunta(`Excluir ${animalSelected.size} matrizes e mover para Exclusões? Você poderá recuperá-las depois.`))return;const list=db.animals.filter(a=>animalSelected.has(a.id));list.forEach(archiveAnimal);animalSelected.clear();animalSelecting=false;save();manterTela(animals)} window.deleteSelectedAnimals=deleteSelectedAnimals;
 function modalAnimal(id=''){
   const a0=id?db.animals.find(x=>x.id===id):null;const a=a0?{...a0,firstSire:currentSire(a0)}:null;
   openModal(`<h2>${a?'Editar matriz':'Cadastrar matriz'}</h2>${bullDatalist()}<div class="form-grid">
@@ -2050,7 +2050,7 @@ function saveAnimal(id){
   else db.animals.push({id:uid('a'),seasonId:db.meta.activeSeasonId,rgd,firstSire:sire,category:cat,active:true,createdAt:todayISO()});
   save();closeModal();page==='animals'?animals():render()
 } window.saveAnimal=saveAnimal;
-function deleteAnimal(id){const a=db.animals.find(x=>x.id===id);if(!a)return;if(!confirm(`Excluir ${a.rgd} e mover para Exclusões? Os lançamentos de IATF também serão guardados para recuperação.`))return;archiveAnimal(a);save();closeModal();manterTela(animals)} window.deleteAnimal=deleteAnimal;
+async function deleteAnimal(id){const a=db.animals.find(x=>x.id===id);if(!a)return;if(!await pergunta(`Excluir ${a.rgd} e mover para Exclusões? Os lançamentos de IATF também serão guardados para recuperação.`))return;archiveAnimal(a);save();closeModal();manterTela(animals)} window.deleteAnimal=deleteAnimal;
 
 /* MATRIZES EXCLUÍDAS / RECUPERAÇÃO */
 function deletedAnimalsPage(){
@@ -2069,7 +2069,7 @@ function restoreDeletedAnimal(id){
   (d.iatf||[]).forEach(r=>{const copy=deepClone(r);if(existing.has(copy.id))copy.id=uid('i');db.iatf.push(copy)});
   db.deletedAnimals=db.deletedAnimals.filter(x=>x.id!==id);save();deletedAnimalsPage();
 }
-function purgeDeletedAnimal(id){if(!confirm('Excluir definitivamente este backup? Depois disso não será possível recuperar.'))return;db.deletedAnimals=(db.deletedAnimals||[]).filter(x=>x.id!==id);save();deletedAnimalsPage()}
+async function purgeDeletedAnimal(id){if(!await pergunta('Excluir definitivamente este backup? Depois disso não será possível recuperar.'))return;db.deletedAnimals=(db.deletedAnimals||[]).filter(x=>x.id!==id);save();deletedAnimalsPage()}
 window.restoreDeletedAnimal=restoreDeletedAnimal;window.purgeDeletedAnimal=purgeDeletedAnimal;
 
 /* IATF */
@@ -2243,22 +2243,22 @@ function updateMontaResult(id,val,el){
   const r=(db.montaRows||[]).find(x=>x.id===id);if(!r)return;
   r.result=v;el.value=v;save();atualizarResumoMonta();
 } window.updateMontaResult=updateMontaResult;
-function tirarDaMonta(id){
+async function tirarDaMonta(id){
   const r=(db.montaRows||[]).find(x=>x.id===id);if(!r)return;
-  if(!confirm(`Tirar ${r.rgd} desta monta?`))return;
+  if(!await pergunta(`Tirar ${r.rgd} desta monta?`))return;
   db.montaRows=db.montaRows.filter(x=>x.id!==id);save();manterTela(montaPage);
 } window.tirarDaMonta=tirarDaMonta;
-function excluirMontaAtual(){
+async function excluirMontaAtual(){
   const m=montaById(montaAtual);if(!m)return;const n=montaRowsDe(m.id).length;
-  if(!confirm(`Excluir a ${montaNome(m)}${n?` e as ${n} matriz(es) lançadas nela`:''}?\n\nSe foi engano, dá pra voltar no botão Desfazer.`))return;
+  if(!await pergunta(`Excluir a ${montaNome(m)}${n?` e as ${n} matriz(es) lançadas nela`:''}?\n\nSe foi engano, dá pra voltar no botão Desfazer.`))return;
   db.montaRows=db.montaRows.filter(r=>r.montaId!==m.id);db.montas=db.montas.filter(x=>x.id!==m.id);
   // renumera as montas seguintes (a 3ª vira 2ª)
   seasonMontas().forEach((x,i)=>x.n=i+1);
   montaAtual='';iatfCycle=Math.min(iatfCycle,maxIatfCycle());save();iatfPage();
 } window.excluirMontaAtual=excluirMontaAtual;
-function excluirIatfAtual(){
+async function excluirIatfAtual(){
   const sid=db.meta.activeSeasonId,c=Number(iatfCycle),max=maxIatfCycle(),n=seasonRows().filter(r=>Number(r.cycle)===c).length;
-  if(!confirm(`Excluir a ${c}ª IATF${n?` e as ${n} matriz(es) lançadas nela`:''}?`+(c<max?`\n\nAs IATFs depois dela mudam de número (a ${c+1}ª vira ${c}ª).`:'')+`\n\nSe foi engano, dá pra voltar no botão Desfazer.`))return;
+  if(!await pergunta(`Excluir a ${c}ª IATF${n?` e as ${n} matriz(es) lançadas nela`:''}?`+(c<max?`\n\nAs IATFs depois dela mudam de número (a ${c+1}ª vira ${c}ª).`:'')+`\n\nSe foi engano, dá pra voltar no botão Desfazer.`))return;
   db.iatf=db.iatf.filter(r=>!(r.seasonId===sid&&Number(r.cycle)===c));
   db.iatf.forEach(r=>{if(r.seasonId===sid&&Number(r.cycle)>c)r.cycle=Number(r.cycle)-1});
   [db.cycleDates,db.toqueDates,db.iatfCycleCategories].forEach(mp=>{const o=mp&&mp[sid];if(!o)return;const novo={};Object.keys(o).forEach(k=>{const kk=Number(k);if(kk<c)novo[k]=o[k];else if(kk>c)novo[String(kk-1)]=o[k]});mp[sid]=novo});
@@ -2506,14 +2506,14 @@ function openReturnsPanel(){
   </div>
   <div class="actions"><button class="ghost" onclick="exportReturns()">⬇ Baixar Excel</button><button class="ghost" onclick="closeModal()">Fechar</button></div>`);
 } window.openReturnsPanel=openReturnsPanel;
-function returnsAddToIatf(){
+async function returnsAddToIatf(){
   const picks=[...new Set($$('.ret-pick').filter(x=>x.checked).map(x=>x.value))];
   if(!picks.length)return alert('Marque pelo menos uma matriz.');
   const cy=Number($('#retCycle').value);
   const ja=picks.filter(rgd=>seasonRows().some(r=>r.rgd===rgd&&Number(r.cycle)===cy));
   const novas=picks.filter(rgd=>!ja.includes(rgd));
   if(!novas.length)return alert(`Todas as marcadas já estão na ${cy}ª IATF.`);
-  if(!confirm(`Adicionar ${novas.length} matriz(es) na ${cy}ª IATF?\n\n${novas.join(', ')}`+(ja.length?`\n\n(${ja.length} já estava(m) nessa IATF e fica(m) como está.)`:'')))return;
+  if(!await pergunta(`Adicionar ${novas.length} matriz(es) na ${cy}ª IATF?\n\n${novas.join(', ')}`+(ja.length?`\n\n(${ja.length} já estava(m) nessa IATF e fica(m) como está.)`:'')))return;
   let criadas=0;
   novas.forEach(rgd=>{
     const a=seasonAnimals().find(x=>x.rgd===rgd);if(!a)return;
@@ -2656,9 +2656,9 @@ function restoreIatfExcluded(id){
   db.iatfExcluded=db.iatfExcluded.filter(e=>e.id!==id);
   save();closeModal();renderIatfRows();
 } window.restoreIatfExcluded=restoreIatfExcluded;
-function deleteIatf(id){
+async function deleteIatf(id){
   const r=db.iatf.find(x=>x.id===id);if(!r)return;
-  if(!confirm('Excluir esta matriz somente desta IATF? Ela ficará em “Excluídas desta IATF” e poderá ser restaurada depois.'))return;
+  if(!await pergunta('Excluir esta matriz somente desta IATF? Ela ficará em “Excluídas desta IATF” e poderá ser restaurada depois.'))return;
   db.iatfExcluded=db.iatfExcluded||[];
   if(!db.iatfExcluded.some(x=>x.seasonId===r.seasonId&&Number(x.cycle)===Number(r.cycle)&&x.rgd===r.rgd)){
     db.iatfExcluded.unshift({id:uid('ix'),seasonId:r.seasonId,cycle:Number(r.cycle),rgd:r.rgd,category:r.category,excludedAt:new Date().toISOString()});
@@ -2720,11 +2720,11 @@ function mudarAcasalData(nova,el){
   seasonAcasal().forEach(a=>{if((a.createdAt||'')===velha)a.createdAt=nova});
   acasalData=nova;save();acasalPage();saveViewState();
 } window.mudarAcasalData=mudarAcasalData;
-function excluirAcasalData(){
+async function excluirAcasalData(){
   const d=acasalAtual();if(d===null)return;const n=acasalDaData().length,nome=d?fmtDate(d):'Sem data';
   if(n){
-    if(!confirm(`Excluir a data ${nome}?\n\nIsso apaga as ${n} linha(s) dela.`))return;
-    if(!confirm(`Confirme mais uma vez: apagar ${nome} com ${n} linha(s)?\n\n(Se errar, use o botão Desfazer.)`))return;
+    if(!await pergunta(`Excluir a data ${nome}?\n\nIsso apaga as ${n} linha(s) dela.`))return;
+    if(!await pergunta(`Confirme mais uma vez: apagar ${nome} com ${n} linha(s)?\n\n(Se errar, use o botão Desfazer.)`))return;
     const ids=new Set(acasalDaData().map(a=>a.id));db.acasalamentos=db.acasalamentos.filter(a=>!ids.has(a.id));
   }
   const sid=db.meta.activeSeasonId;if(db.acasalDatas&&db.acasalDatas[sid])db.acasalDatas[sid]=db.acasalDatas[sid].filter(x=>x!==d);
@@ -2819,8 +2819,8 @@ function editAcasalCell(id,key,val,el){
   if(key==='category'&&el){el.classList.remove('cat-vacas','cat-primi','cat-preco');if(val)el.classList.add(catClass(val));}
   save();
 } window.editAcasalCell=editAcasalCell;
-function deleteAcasal(id){
-  if(!confirm('Excluir esta linha de acasalamento?'))return;
+async function deleteAcasal(id){
+  if(!await pergunta('Excluir esta linha de acasalamento?'))return;
   db.acasalamentos=(db.acasalamentos||[]).filter(x=>x.id!==id);
   save();manterTela(acasalPage);
 } window.deleteAcasal=deleteAcasal;
@@ -3002,9 +3002,9 @@ function embrioesRowsFiltered(){
     return String(av??'').localeCompare(String(bv??''),'pt-BR',{numeric:true})*d;
   }):rows,[embrioesSort]);
 }
-function toggleFivBaixa(){
+async function toggleFivBaixa(){
   const ligar=!db.settings.fivBaixaEmbrioes;
-  if(!confirm(ligar?'Ligar: cada FIV lançada (RGD Doadora + touro + tipo) passa a contar como Usado aqui nos Embriões. Ligar?':'Desligar: as FIVs param de contar como Usado aqui nos Embriões. Desligar?'))return;
+  if(!await pergunta(ligar?'Ligar: cada FIV lançada (RGD Doadora + touro + tipo) passa a contar como Usado aqui nos Embriões. Ligar?':'Desligar: as FIVs param de contar como Usado aqui nos Embriões. Desligar?'))return;
   db.settings.fivBaixaEmbrioes=ligar;save();embrioesPage();
 } window.toggleFivBaixa=toggleFivBaixa;
 function embrioesPage(){
@@ -3095,8 +3095,8 @@ function editEmbriao(id,key,val,el){
   const tfoot=tr.closest('table')?.querySelector('tfoot');
   if(tfoot)tfoot.outerHTML=embrioesTotalsRowHTML(embrioesRowsFiltered());
 } window.editEmbriao=editEmbriao;
-function deleteEmbriao(id){
-  if(!confirm('Excluir esta linha de embriões?'))return;
+async function deleteEmbriao(id){
+  if(!await pergunta('Excluir esta linha de embriões?'))return;
   db.embrioes=(db.embrioes||[]).filter(x=>x.id!==id);
   save();manterTela(embrioesPage);
 } window.deleteEmbriao=deleteEmbriao;
@@ -3243,12 +3243,12 @@ function mudarDataFiv(nova,el){
   const tq=(db.fivToques||{})[sid];if(tq&&tq[velha||'']!==undefined){tq[nova]=tq[velha||''];delete tq[velha||'']}
   fivData=nova;save();fivPage();
 } window.mudarDataFiv=mudarDataFiv;
-function excluirFivVazia(){
+async function excluirFivVazia(){
   const d=fivAtual();if(d===null)return;
   const n=fivDaData().length,nome=fivNome(d);
   if(n){
-    if(!confirm(`Excluir a ${nome}?\n\nIsso apaga as ${n} linha(s) dela.`))return;
-    if(!confirm(`Confirme mais uma vez: apagar a ${nome} com ${n} linha(s)?\n\n(Se errar, use o botão Desfazer.)`))return;
+    if(!await pergunta(`Excluir a ${nome}?\n\nIsso apaga as ${n} linha(s) dela.`))return;
+    if(!await pergunta(`Confirme mais uma vez: apagar a ${nome} com ${n} linha(s)?\n\n(Se errar, use o botão Desfazer.)`))return;
     const ids=new Set(fivDaData().map(r=>r.id));
     db.fiv=db.fiv.filter(r=>!ids.has(r.id));
   }
@@ -3383,8 +3383,8 @@ function editFiv(id,key,val,el){
   save();
   if(key==='resultado'||key==='rgdDoadora')atualizarResumoFiv();
 } window.editFiv=editFiv;
-function deleteFiv(id){
-  if(!confirm('Excluir esta linha de FIV?'))return;
+async function deleteFiv(id){
+  if(!await pergunta('Excluir esta linha de FIV?'))return;
   db.fiv=(db.fiv||[]).filter(x=>x.id!==id);
   save();manterTela(fivPage);
 } window.deleteFiv=deleteFiv;
@@ -3602,10 +3602,10 @@ function modalStock(){
   <div class="field"><label>Qtd doses</label><input id="sQty" class="input" type="number" min="0"></div><div class="field"><label>Data entrada</label><input id="sDate" class="input" type="date" value="${new Date().toISOString().slice(0,10)}"></div></div>
   <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="saveStockManual()">Salvar</button></div>`)
 } window.modalStock=modalStock;
-function saveStockManual(){
+async function saveStockManual(){
   const name=$('#sName').value.trim();if(!name)return alert('Informe o cadastro sêmen/touro.');
   const existing=db.semen.find(x=>norm(x.name)===norm(name)),q=Number($('#sQty').value||0);
-  if(existing){if(!confirm('Esse touro já existe. Somar '+q+' doses ao cadastro existente?'))return;existing.initial=Number(existing.initial||0)+q;if($('#sTankName').value.trim())existing.rgdTouro=$('#sTankName').value.trim();if($('#sTank').value.trim())existing.tank=$('#sTank').value.trim();if($('#sCaneca').value.trim())existing.caneca=$('#sCaneca').value.trim();existing.addedDate=$('#sDate').value}
+  if(existing){if(!await pergunta('Esse touro já existe. Somar '+q+' doses ao cadastro existente?'))return;existing.initial=Number(existing.initial||0)+q;if($('#sTankName').value.trim())existing.rgdTouro=$('#sTankName').value.trim();if($('#sTank').value.trim())existing.tank=$('#sTank').value.trim();if($('#sCaneca').value.trim())existing.caneca=$('#sCaneca').value.trim();existing.addedDate=$('#sDate').value}
   else db.semen.push({id:uid('s'),name,rgdTouro:$('#sTankName').value.trim(),tank:$('#sTank').value.trim(),caneca:$('#sCaneca').value.trim(),initial:q,addedDate:$('#sDate').value,usedOverride:null,active:true});
   save();closeModal();stock()
 } window.saveStockManual=saveStockManual;
@@ -3653,7 +3653,7 @@ function movTouroInfo(preencher){
     if(preencher&&movTipo==='entrada'){if(!$('#mvTank').value)$('#mvTank').value=s.tank||'';if(!$('#mvCaneca').value)$('#mvCaneca').value=s.caneca||''}
   }else{info.className='mov-info novo';info.textContent=movTipo==='entrada'?'Touro novo — vai ser cadastrado no estoque':'Esse touro não existe no estoque'}
 } window.movTouroInfo=movTouroInfo;
-function salvarMovSemen(){
+async function salvarMovSemen(){
   const data=$('#mvData').value,nome=$('#mvTouro').value.trim(),qtd=Number(String($('#mvQtd').value).replace(',','.')),obs=$('#mvObs').value.trim();
   if(!data)return alert('Informe a data.');
   if(!nome)return alert('Informe o touro.');
@@ -3662,7 +3662,7 @@ function salvarMovSemen(){
   if(movTipo==='saida'){
     if(!s)return alert(`O touro "${nome}" não existe no estoque.`);
     const saldo=stockBalance(s);
-    if(qtd>saldo&&!confirm(`${s.name} tem ${saldo} dose(s) em saldo. Lançar saída de ${qtd} mesmo assim? (o saldo fica negativo)`))return;
+    if(qtd>saldo&&!await pergunta(`${s.name} tem ${saldo} dose(s) em saldo. Lançar saída de ${qtd} mesmo assim? (o saldo fica negativo)`))return;
   }else{
     const tank=$('#mvTank').value.trim().toUpperCase(),caneca=$('#mvCaneca').value.trim();
     if(!s){s={id:uid('s'),name:nome,rgdTouro:$('#mvRgd').value.trim(),tank,caneca,initial:0,addedDate:data,usedOverride:null,active:true};db.semen.push(s)}
@@ -3687,9 +3687,9 @@ function desenharMovs(){
   $('#mvLista').innerHTML=v.length?v.map(m=>{const e=m.tipo==='entrada';return `<div class="mv"><div class="d">${fmtDate(m.data)}</div><div class="c"><div class="t">${esc(m.touro)}</div><div class="s">${[m.tank?esc(m.tank):'',m.caneca?'caneca '+esc(m.caneca):'',m.obs?esc(m.obs):'',m.por?esc(nomePor(m.por)):''].filter(Boolean).join(' · ')}</div></div><div class="q ${e?'ent':'sai'}">${e?'+':'−'}${Number(m.qtd||0)}</div><button class="mini" title="Excluir" onclick="excluirMov('${m.id}')">🗑</button></div>`}).join('')
     :'<div class="bz-dica">Nenhuma movimentação ainda.</div>';
 } window.desenharMovs=desenharMovs;
-function excluirMov(id){
+async function excluirMov(id){
   const m=(db.semenMov||[]).find(x=>x.id===id);if(!m)return;
-  if(!confirm(`Excluir ${m.tipo==='entrada'?'a entrada':'a saída'} de ${m.qtd} dose(s) de ${m.touro} (${fmtDate(m.data)})?\n\nO saldo volta como era antes.`))return;
+  if(!await pergunta(`Excluir ${m.tipo==='entrada'?'a entrada':'a saída'} de ${m.qtd} dose(s) de ${m.touro} (${fmtDate(m.data)})?\n\nO saldo volta como era antes.`))return;
   if(m.tipo==='entrada'){const s=db.semen.find(x=>x.id===m.semenId)||semenPorNome(m.touro);if(s)s.initial=Math.max(0,Number(s.initial||0)-Number(m.qtd||0))}
   db.semenMov=db.semenMov.filter(x=>x.id!==id);save();desenharMovs();if(page==='stock')stock();
 } window.excluirMov=excluirMov;
@@ -3698,7 +3698,7 @@ function exportMovSemen(){
   const ws=XLSX.utils.json_to_sheet(v.map(m=>({DATA:fmtDate(m.data),TIPO:m.tipo==='entrada'?'Entrada':'Saída',TOURO:m.touro,BOTIJAO:m.tank||'',CANECA:m.caneca||'',QTD:Number(m.qtd||0),OBSERVACAO:m.obs||'',LANCADO_POR:nomePor(m.por)})));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Movimentações');downloadWorkbook(wb,'movimentacoes-semen.xlsx');
 } window.exportMovSemen=exportMovSemen;
-function deleteStock(id){const s=db.semen.find(x=>x.id===id);if(!s)return;if(sireInUse(s.name))return alert('Esse touro está sendo usado em Matrizes/IATF/Acasalamentos/Embriões/FIV e não pode ser excluído. Edite o nome ou mantenha saldo zero.');const nm=(db.semenMov||[]).filter(m=>m.semenId===id).length;if(!confirm('Excluir este cadastro de sêmen?'+(nm?`\n\nAs ${nm} movimentação(ões) de entrada/saída dele também serão apagadas.`:'')))return;db.semen=db.semen.filter(x=>x.id!==id);db.semenMov=(db.semenMov||[]).filter(m=>m.semenId!==id);save();renderStock()} window.deleteStock=deleteStock;
+async function deleteStock(id){const s=db.semen.find(x=>x.id===id);if(!s)return;if(sireInUse(s.name))return alert('Esse touro está sendo usado em Matrizes/IATF/Acasalamentos/Embriões/FIV e não pode ser excluído. Edite o nome ou mantenha saldo zero.');const nm=(db.semenMov||[]).filter(m=>m.semenId===id).length;if(!await pergunta('Excluir este cadastro de sêmen?'+(nm?`\n\nAs ${nm} movimentação(ões) de entrada/saída dele também serão apagadas.`:'')))return;db.semen=db.semen.filter(x=>x.id!==id);db.semenMov=(db.semenMov||[]).filter(m=>m.semenId!==id);save();renderStock()} window.deleteStock=deleteStock;
 
 /* SETTINGS / SEASONS */
 /* Explicação de cada tela — abre no botão "?" ao lado do título (antes era um aviso verde fixo) */
@@ -3754,13 +3754,13 @@ function addListItem(kind){
   if(matchList(items,v))return alert(`"${v}" já está na lista.`);
   db.settings[kind]=[...items,v];save();settings();
 } window.addListItem=addListItem;
-function renameListItem(kind,i,el){
+async function renameListItem(kind,i,el){
   const items=listItems(kind).slice();const old=items[i];const v=el.value.trim();
   if(!v){alert('O nome não pode ficar vazio.');el.value=old;return}
   if(v===old)return;
   if(items.some((x,j)=>j!==i&&norm(x)===norm(v))){alert(`"${v}" já está na lista.`);el.value=old;return}
   const usos=listItemUsage(kind,old);
-  if(usos&&!confirm(`Renomear "${old}" para "${v}"?\n\nIsso troca o nome em ${usos} lançamento(s), em todas as estações.`)){el.value=old;return}
+  if(usos&&!await pergunta(`Renomear "${old}" para "${v}"?\n\nIsso troca o nome em ${usos} lançamento(s), em todas as estações.`)){el.value=old;return}
   items[i]=v;db.settings[kind]=items;
   const o=norm(old);
   const fix=(obj,k)=>{if(obj&&norm(obj[k])===o)obj[k]=v};
@@ -3779,12 +3779,12 @@ function moveListItem(kind,i,d){
   const items=listItems(kind).slice();const j=i+d;if(j<0||j>=items.length)return;
   [items[i],items[j]]=[items[j],items[i]];db.settings[kind]=items;save();settings();
 } window.moveListItem=moveListItem;
-function removeListItem(kind,i){
+async function removeListItem(kind,i){
   const items=listItems(kind);const v=items[i];
   if(items.length<=1)return alert('A lista precisa ter pelo menos um item.');
   const usos=listItemUsage(kind,v);
   if(usos)return alert(`"${v}" está em uso em ${usos} lançamento(s) (em alguma estação) e não pode ser excluída.\n\nSe quiser trocar o nome, é só editar o texto — isso atualiza todos os lançamentos.`);
-  if(!confirm(`Excluir "${v}" da lista?`))return;
+  if(!await pergunta(`Excluir "${v}" da lista?`))return;
   db.settings[kind]=items.filter((_,j)=>j!==i);save();settings();
 } window.removeListItem=removeListItem;
 function saveSettings(){db.settings.bullMinUses=Math.max(1,Number($('#cfgMin').value||5));save();settings()} window.saveSettings=saveSettings;
@@ -3854,12 +3854,12 @@ function saveSeason(id){
 // Ao trocar de estação, limpa filtros/seleções da tela pra nada da estação anterior "vazar" pra nova.
 function resetSeasonView(){Object.keys(excelFilters).forEach(k=>excelFilters[k]={});iatfCycle=1;montaAtual='';fivData=null;acasalData=null;iatfCategory='';animalSelecting=false;animalSelected.clear()}
 function activateSeason(id){if(id!==db.meta.activeSeasonId)resetSeasonView();db.meta.activeSeasonId=id;save();render()} window.activateSeason=activateSeason;
-function deleteSeason(id){
+async function deleteSeason(id){
   const s=db.seasons.find(x=>x.id===id);if(!s)return;
   if(db.seasons.length<=1)return alert('Não é possível excluir a única estação cadastrada.');
   const n=db.iatf.filter(r=>r.seasonId===id).length;
-  if(!confirm(`ATENÇÃO: excluir a estação "${s.name}"?\n\nIsso apaga ${n} lançamento(s) de IATF dessa estação. As matrizes cadastradas nela, os acasalamentos/FIV dela e o estoque de sêmen/embriões NÃO são apagados (ficam guardados, mas sem uma estação ativa vinculada).`))return;
-  if(!confirm(`Confirme mais uma vez.\n\nEsta ação NÃO pode ser desfeita. Excluir definitivamente "${s.name}"?`))return;
+  if(!await pergunta(`ATENÇÃO: excluir a estação "${s.name}"?\n\nIsso apaga ${n} lançamento(s) de IATF dessa estação. As matrizes cadastradas nela, os acasalamentos/FIV dela e o estoque de sêmen/embriões NÃO são apagados (ficam guardados, mas sem uma estação ativa vinculada).`))return;
+  if(!await pergunta(`Confirme mais uma vez.\n\nEsta ação NÃO pode ser desfeita. Excluir definitivamente "${s.name}"?`))return;
   db.seasons=db.seasons.filter(x=>x.id!==id);
   db.iatf=db.iatf.filter(r=>r.seasonId!==id);
   if(db.cycleDates)delete db.cycleDates[id];
@@ -4259,7 +4259,7 @@ async function bootAuth(){
         if(!isAdmin){
           let perfil=null;
           try{const d=await firebase.firestore().collection('users').doc(user.uid).get();perfil=d.exists?d.data():null;try{localStorage.setItem('app-nelore-mra-perfil-'+user.uid,JSON.stringify(perfil))}catch(_){}}catch(e){console.warn(e);try{perfil=JSON.parse(localStorage.getItem('app-nelore-mra-perfil-'+user.uid)||'null')}catch(_){}}
-          if(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.iatf)){alert('Você não tem acesso ao IATF. Fale com o administrador.');location.href='../index.html';return}
+          if(!perfil||perfil.ativo===false||!(perfil.apps&&perfil.apps.iatf)){pergunta('Você não tem acesso ao IATF. Fale com o administrador.',{nao:''}).then(()=>location.href='../index.html');return}
           const pg=perfil.paginas&&perfil.paginas.iatf;
           ALLOWED_PAGES=Array.isArray(pg)&&pg.length?pg:null;
         }

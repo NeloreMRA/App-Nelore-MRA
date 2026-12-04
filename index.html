@@ -94,6 +94,7 @@ td input[type=checkbox]{width:18px;height:18px;cursor:pointer}
   <main id="conteudo"></main>
 </section>
 
+<script src="barra-app.js" data-alvo="#sem-botao-voltar"></script><!-- só a caixa de pergunta do app (no portal não tem o botão voltar) -->
 <script>
 /* ============================================================================
    APP NELORE MRA — portal único: login, escolha do app e Configurações (admin).
@@ -185,7 +186,7 @@ function telaInicio(){
 }
 function abrirApp(id){
   const a=APPS.find(x=>x.id===id);if(!a||!podeApp(id))return;
-  if(a.manut&&!ehAdmin){alert(a.nome+' está em manutenção. Logo fica pronto.');return} // em manutenção: só o admin entra
+  if(a.manut&&!ehAdmin){pergunta(a.nome+' está em manutenção. Logo fica pronto.',{nao:''});return} // em manutenção: só o admin entra
   location.href=a.interno;
 } window.abrirApp=abrirApp;
 
@@ -269,7 +270,7 @@ async function mudarAtivo(uid,ativo){
 
 async function excluirUsuario(uid){
   const u=usuarios.find(x=>x.uid===uid);if(!u)return;
-  if(!confirm(`Excluir o usuário "${u.usuario}" (${u.nome})?\n\nEle perde todo o acesso na hora.`))return;
+  if(!await pergunta(`Excluir o usuário "${u.usuario}" (${u.nome})?\n\nEle perde todo o acesso na hora.`,{ok:'Excluir',perigo:true}))return;
   try{await fs.collection('users').doc(uid).delete();fs.collection('logins').doc(u.usuario||emailParaUsuario(u.email)).delete().catch(()=>{});toast('Usuário excluído.');telaConfig()}catch(e){toast('Não excluiu: '+e.message)}
 } window.excluirUsuario=excluirUsuario;
 /* Acessos do usuário: marca SÓ o que ele pode ver (nada marcado = sem acesso ao app).

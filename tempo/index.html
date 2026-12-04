@@ -157,7 +157,7 @@ let dados={},mapaCamada='rain';
 firebase.auth().onAuthStateChanged(async u=>{
   if(!u){location.href='../index.html';return}
   const ehAdmin=String(u.email||'').toLowerCase()===ADMIN_EMAIL;
-  if(!ehAdmin){alert('O Tempo está em manutenção. Logo fica pronto.');location.href='../index.html';return}
+  if(!ehAdmin){pergunta('O Tempo está em manutenção. Logo fica pronto.',{nao:''}).then(()=>location.href='../index.html');return}
   carregar(false);
 });
 

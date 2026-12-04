@@ -1210,7 +1210,7 @@ function esconderLogin(){
 }
 
 async function sairDoSistema(){
-  if(!confirm('Sair do sistema neste computador?')) return;
+  if(!await pergunta('Sair do sistema neste computador?',{ok:'Sair'})) return;
   pararOuvintes();
   // limpa a cópia local pra ninguém ver os dados sem entrar
   state.arquivos = [];
@@ -1251,7 +1251,7 @@ async function iniciarFirebase(){
     if(String(usuario.email || '').toLowerCase() !== ADMIN_EMAIL){
       let perfil = null;
       try{const d=await fbDb.collection('users').doc(usuario.uid).get();perfil=d.exists?d.data():null;try{localStorage.setItem('app-nelore-mra-perfil-'+usuario.uid,JSON.stringify(perfil))}catch(_){}}catch(e){console.warn(e);try{perfil=JSON.parse(localStorage.getItem('app-nelore-mra-perfil-'+usuario.uid)||'null')}catch(_){}}
-      if(!perfil || perfil.ativo === false || !(perfil.apps && perfil.apps.contabil)){ alert('Você não tem acesso ao Contábil. Fale com o administrador.'); location.href = '../index.html'; return; }
+      if(!perfil || perfil.ativo === false || !(perfil.apps && perfil.apps.contabil)){ pergunta('Você não tem acesso ao Contábil. Fale com o administrador.',{nao:''}).then(()=>location.href = '../index.html'); return; }
       const pg = perfil.paginas && perfil.paginas.contabil;
       ABAS_PERMITIDAS = Array.isArray(pg) && pg.length ? pg : null;
     }
@@ -2130,7 +2130,7 @@ async function confirmarUpload(){
 
 async function limparBase(tipo){
   const nome = tipo === 'banco' ? 'MOV BANCO' : 'MOV CAIXA';
-  if(!confirm(`Apagar todos os dados do ${nome}? Isso vale para todo mundo que usa o sistema.`)) return;
+  if(!await pergunta(`Apagar todos os dados do ${nome}? Isso vale para todo mundo que usa o sistema.`,{ok:'Apagar',perigo:true})) return;
   if(tipo === 'banco') state.arquivos = [];
   else state.movCaixa = null;
   recombinarArquivos();
@@ -2385,7 +2385,7 @@ function renderCadastro(){
     remover.className = 'remover-grupo';
     remover.textContent = 'Remover grupo';
     remover.onclick = async () => {
-      if(!confirm(`Remover o grupo “${grupo.nome}”? Os arquivos enviados não serão apagados.`)) return;
+      if(!await pergunta(`Remover o grupo “${grupo.nome}”? Os arquivos enviados não serão apagados.`,{ok:'Remover',perigo:true})) return;
       remover.disabled = true;
       state.cadastro = state.cadastro.filter(g => g.id !== grupo.id);
       if(state.filtroBusca.grupo === grupo.nome) state.filtroBusca.grupo = 'TODOS';
@@ -3261,9 +3261,9 @@ function criarGradeExcel(opts){
       abrirMenuGrade(e.clientX, e.clientY, [
         itensCopiar,
         '-',
-        {rotulo:'Largura da coluna…', acao: () => {
+        {rotulo:'Largura da coluna…', acao: async () => {
           const atual = larguraCol(visiveis[sel[0]]);
-          const resp = prompt('Largura da coluna (em pixels):', String(atual));
+          const resp = await pergunta('Largura da coluna (em pixels):', {campo:String(atual)});
           const w = parseInt(resp, 10);
           if(!w || w < 10) return;
           sel.forEach(c => aplicarLargura(c, Math.min(900, w)));
@@ -3297,9 +3297,9 @@ function criarGradeExcel(opts){
       abrirMenuGrade(e.clientX, e.clientY, [
         itensCopiar,
         '-',
-        {rotulo:'Altura da linha…', acao: () => {
+        {rotulo:'Altura da linha…', acao: async () => {
           const atual = Math.round(num.parentElement.getBoundingClientRect().height);
-          const resp = prompt('Altura da linha (em pixels):', String(atual));
+          const resp = await pergunta('Altura da linha (em pixels):', {campo:String(atual)});
           const h = parseInt(resp, 10);
           if(!h || h < 16) return;
           const alvo = new Set();
