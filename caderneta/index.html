@@ -1740,10 +1740,10 @@ function acDes(){
 }
 /* ---- planilha de lançamento: só as linhas lançadas; "＋ Linha" ou Enter no peso da última linha abre outra ---- */
 const acLinha=(x,i)=>`<tr data-i="${i}"><td class="fx">${i+1}</td>
-  <td class="cf-tdc"><input class="cf-cel ac-c" data-i="${i}" data-k="rgd" value="${esc(x.rgd)}" placeholder="-" inputmode="numeric" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
-  <td class="cf-tdc ${acFora(abN(x.peso))?'ac-fora':''}"><input class="cf-cel ac-c ac-num" data-i="${i}" data-k="peso" value="${esc(x.peso)}" placeholder="-" inputmode="decimal" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
+  <td class="cf-tdc"><input class="cf-cel ac-c" data-i="${i}" data-k="rgd" value="${esc(x.rgd)}" inputmode="numeric" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
+  <td class="cf-tdc ${acFora(abN(x.peso))?'ac-fora':''}"><input class="cf-cel ac-c ac-num" data-i="${i}" data-k="peso" value="${esc(x.peso)}" inputmode="decimal" autocomplete="off" enterkeyhint="next" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
   <td class="cf-tdc"><input class="cf-cel ac-c ac-mk" data-i="${i}" data-k="marca" value="${esc(x.marca)}" list="dlMarcas" autocapitalize="characters" onchange="acMuda(this)" onkeydown="acTecla(event,this)"></td>
-  <td class="cf-tdc"><select class="cf-cel ac-c ac-sx" data-i="${i}" data-k="cat" onchange="acMuda(this)">${acCats().map(([n])=>`<option ${n===x.cat?'selected':''}>${esc(n)}</option>`).join('')}<option value="__nova">+ Categoria</option></select></td>
+  <td class="cf-tdc"><select class="cf-cel ac-c ac-sx" data-i="${i}" data-k="cat" onchange="acMuda(this)" onkeydown="acTecla(event,this)">${acCats().map(([n])=>`<option ${n===x.cat?'selected':''}>${esc(n)}</option>`).join('')}<option value="__nova">+ Categoria</option></select></td>
   <td><button class="cf-x" title="Tirar" onclick="acTira(${i})">✕</button></td></tr>`;
 const acBranca=()=>{const u=AB.animais[AB.animais.length-1]||{};return {rgd:'',peso:'',marca:u.marca||'MRA',cat:u.cat||'BOI',sexo:u.cat?acSexoCat(u.cat):'M'}};
 let acFil={};
@@ -1776,7 +1776,7 @@ async function acMuda(el){const i=+el.dataset.i,k=el.dataset.k,x=AB.animais[i];i
   if(k==='cat'){if(v==='__nova'){const n=cfN(await pergunta('Nome da nova categoria:',{campo:''})||'');if(!n){el.value=x.cat;return}
       const sx=acCats().some(([c])=>c===n)?acSexoCat(n):(await pergunta(`${n} é macho ou fêmea?`,{ok:'Macho',nao:'Fêmea'}))?'M':'F';
       if(!AC_CATS0.some(([c])=>c===n)&&!abCatsExtra.some(c=>cfN(c.nome)===n)){abCatsExtra=[...abCatsExtra,{nome:n,sexo:sx}];cfgRef.set({abateCategorias:firebase.firestore.FieldValue.arrayUnion({nome:n,sexo:sx})},{merge:true}).catch(()=>{})}
-      v=n;x.cat=n;x.sexo=sx;acGuarda();acGrade();acFechDes();return}
+      v=n;x.cat=n;x.sexo=sx;acGuarda();acGrade();acFechDes();const f=document.querySelector(`.ac-c[data-i="${i}"][data-k="cat"]`);if(f)f.focus();return}
     x.sexo=acSexoCat(v)}
   if(k==='peso'&&v.trim()){const p=acPesoN(v);if(!p||p<=0){toast('Peso inválido.');el.value=x.peso=''; el.focus();return acConta()}
     if(acFora(p)&&!await pergunta(`Peso ${abNum(p,p%1?1:0)} kg mesmo?`,{ok:'Sim',nao:'Não'})){el.value=x.peso='';el.focus();return acConta()}v=String(p).replace('.',',');el.value=v}
@@ -1786,17 +1786,22 @@ async function acMuda(el){const i=+el.dataset.i,k=el.dataset.k,x=AB.animais[i];i
 // celular (iPhone não tem Enter no teclado de números): barra "▲ / Próximo ↓" grudada em cima do teclado
 function acPula(d){const el=document.activeElement;if(!el||!el.classList.contains('ac-c'))return;const i=+el.dataset.i,k=el.dataset.k;let ni=i,nk=k;
   if(d<0){if(k==='peso')nk='rgd';else{ni=i-1;nk='peso'}}else if(k==='rgd')nk='peso';else{ni=i+1;nk='rgd'}
-  const n=document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);if(n){n.focus();n.select&&n.select()}else if(d>0&&ni===AB.animais.length&&(AB.animais[i].rgd||el.value.trim())){el.dispatchEvent(new Event('change'));acNova()}}
+  const n=document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);if(n){n.focus();n.select&&n.select()}else if(d>0&&ni===AB.animais.length&&(AB.animais[i].rgd||el.value.trim())){acNova()}}
 function acTecPos(){const b=$('#acTec');if(!b||!b.classList.contains('on'))return;const v=window.visualViewport;b.style.top=((v?v.offsetTop+v.height:innerHeight)-b.offsetHeight)+'px'}
 function acTecFoco(e){const b=$('#acTec');if(!b)return;const em=e.target&&e.target.classList&&e.target.classList.contains('ac-c')&&e.target.tagName==='INPUT';
   if(em&&abCelular()&&matchMedia('(pointer:coarse)').matches){b.classList.add('on');acTecPos();setTimeout(()=>{acTecPos();e.target.scrollIntoView({block:'center'})},350)}else if(!em)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains('ac-c')&&a.tagName==='INPUT'))b.classList.remove('on')},150)}
 if(window.visualViewport){visualViewport.addEventListener('resize',acTecPos);visualViewport.addEventListener('scroll',acTecPos)}
 document.addEventListener('focusin',acTecFoco);document.addEventListener('focusout',acTecFoco);
-function acTecla(e,el){const i=+el.dataset.i,k=el.dataset.k;let ni=i,nk=k;
-  if(e.key==='Enter'){e.preventDefault();if(e.shiftKey)ni=i-1;else if(k==='rgd')nk='peso';else{ni=i+1;nk='rgd'}}
-  else if(e.key==='ArrowDown')ni=i+1;else if(e.key==='ArrowUp')ni=i-1;else return;
-  e.preventDefault();const n=document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);
-  if(n){n.focus();n.select&&n.select();n.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&!e.shiftKey&&ni===AB.animais.length&&(AB.animais[i].rgd||el.value.trim()))setTimeout(acNova,0)}
+// Enter igual Excel, sem sair da tabela: RGD → Peso → linha de baixo (RGD); Marca → Categoria → linha de baixo. Na última linha abre outra.
+// Shift+Enter sobe; setas sobem/descem na mesma coluna (na Categoria as setas trocam a opção). Pula linhas escondidas pelo filtro.
+function acTecla(e,el){const sel=el.tagName==='SELECT';if(e.key!=='Enter'&&(sel||(e.key!=='ArrowDown'&&e.key!=='ArrowUp')))return;
+  e.preventDefault();e.stopPropagation();const i=+el.dataset.i,k=el.dataset.k;let d=1,nk=k,ni=i;
+  if(e.key==='Enter'){if(e.shiftKey)d=-1;else if(k==='rgd')nk='peso';else if(k==='marca')nk='cat';else nk='rgd'}else d=e.key==='ArrowDown'?1:-1;
+  if(nk===k||(e.key==='Enter'&&(k==='peso'||k==='cat'))){const rows=[...document.querySelectorAll('#acCorpo tr')].filter(t=>t.style.display!=='none').map(t=>+t.dataset.i),p=rows.indexOf(i);ni=rows[p+d]??-1}
+  const n=ni>=0&&document.querySelector(`.ac-c[data-i="${ni}"][data-k="${nk}"]`);
+  if(n){n.focus();if(n.select)n.select();n.scrollIntoView({block:'nearest'});return}
+  if(e.key==='Enter'&&!e.shiftKey&&ni<0){const tr=el.closest('tr'),tem=[...tr.querySelectorAll('input.ac-c')].some(x=>x.dataset.k!=='marca'&&x.value.trim());if(tem){acNova();return}}
+  el.focus()}
 async function acTira(i){const x=AB.animais[i];if((x.rgd||x.peso)&&!await pergunta(`Tirar ${x.rgd||'animal sem nº'}${x.peso?` (${x.peso} kg)`:''}?`,{ok:'Tirar',perigo:true}))return;AB.animais.splice(i,1);if(!AB.animais.length)AB.animais.push(acBranca());acGuarda();acGrade();acFechDes()}
 function acConta(){const an=AB.animais.filter(x=>x.rgd||abN(x.peso)),n=an.length,pv=an.reduce((t,x)=>t+abN(x.peso),0),cp=an.filter(x=>abN(x.peso)).length;
   $('#acCont').innerHTML=k4('Cabeças',n,'#a0673a')+k4('Peso total',abNum(pv,0)+' kg','#5d6a62')+k4('Média',(cp?abNum(pv/cp,1):'—')+' kg','#e7b549')+k4('@ média','<em id="acArrM" style="font-style:normal">—</em>','#1f6a49');
