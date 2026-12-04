@@ -1600,9 +1600,9 @@ function abComAbre(){const old=$('#abRgPop');if(old)old.remove();const p=documen
 function abComDes(foco){const b=$('#abComL');if(!b)return;
   b.innerHTML=AB.comissoes.map((c,i)=>`<div class="ab-crow"><input class="input" value="${esc(c.nome||'')}" autocapitalize="characters" oninput="AB.comissoes[${i}].nome=this.value"><input class="input ab-num" inputmode="decimal" placeholder="${c.tipo==='%'?'%':'R$'}" value="${esc(c.pct||'')}" oninput="AB.comissoes[${i}].pct=this.value;abRecalc()" style="max-width:110px"><select class="input" style="max-width:70px;padding:8px 4px" onchange="AB.comissoes[${i}].tipo=this.value;abComDes()"><option ${c.tipo!=='%'?'selected':''}>R$</option><option ${c.tipo==='%'?'selected':''}>%</option></select><button class="cf-x" onclick="AB.comissoes.splice(${i},1);abComDes();abRecalc()">✕</button></div>`).join('');
   if(foco){const x=b.querySelectorAll('.ab-crow input:first-child');if(x.length)x[x.length-1].focus()}}
-// planilha: Enter desce (na última linha cria outra), Shift+Enter sobe
+// planilha: Enter desce (na última linha não cria outra), Shift+Enter sobe
 function abTecla(e,el){if(e.key!=='Enter')return;e.preventDefault();const i=+el.dataset.i+(e.shiftKey?-1:1),k=el.dataset.k;
-  let n=document.querySelector(`.ab-cel[data-k="${k}"][data-i="${i}"]`);if(!n&&!e.shiftKey&&i===AB.linhas.length){abNovaLinha(1);n=document.querySelector(`.ab-cel[data-k="${k}"][data-i="${i}"]`)}
+  const n=document.querySelector(`.ab-cel[data-k="${k}"][data-i="${i}"]`);
   if(n){n.focus();n.select&&n.select()}}
 // arrastar o quadradinho verde copia o valor para as linhas de cima/baixo
 let abArr=null;
