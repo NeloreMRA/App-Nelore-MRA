@@ -1667,7 +1667,7 @@ function abExcluir(){if(!confirm('Excluir este abate?'+(AB.geralId?' (o lançame
 /* ---------- ABATE NO CURRAL (lançamento igual Excel) ----------
    Planilha: Nº | RGD | Peso | Marca | Sexo. Sempre tem uma linha em branco embaixo; Enter no RGD vai pro Peso, Enter no Peso desce.
    Fechamento = o bloco de resumo da planilha do dono, com as células de digitar dentro (branco = digita, cinza = fórmula, amarelo = resultado).
-   Venda por PESO MORTO (frigorífico: rendimento ou peso morto total) ou PESO VIVO (@ = peso vivo ÷ 15).
+   Venda por PESO MORTO (frigorífico: rendimento ou peso morto total) ou PESO VIVO (pesa na fazenda; @ = peso vivo × rendimento ÷ 15, já fecha sem peso morto).
    Salva {modo:'curral', animais:[{rgd,marca,sexo,peso}], fech:{tipo,rend,pmT,precoM,precoF,fun}, ...} e também as "linhas"
    (marca + sexo) que o resto do app (lista, Excel, PDF, backup, Resumo do ano) já usa. Abates antigos abrem na planilha antiga (abAbrirPlan).
    PC: planilha e fechamento lado a lado. Celular: 2 abas. Rascunho guardado no aparelho a cada mudança. */
@@ -1696,10 +1696,10 @@ function acSair(){const n=AB.animais.length;if(!AB.id&&n&&!confirm(`Sair sem sal
 function acGuarda(){if(AB.id)return;try{localStorage.setItem(AC_RASC,JSON.stringify(AB))}catch(e){}}
 function acVai(t){acAba=t;document.querySelectorAll('#acTabs .ac-tab').forEach((b,k)=>b.classList.toggle('on',(k===0)===(t==='lanc')));$('#abEd').dataset.aba=t;if(t==='fech')acFechDes()}
 const acVivo=a=>((a.fech||{}).tipo)==='vivo';
-// linhas (marca + sexo) a partir dos animais: é o que abCalc / Excel / PDF / backup usam. Peso vivo: @ = peso vivo ÷ 15
+// linhas (marca + sexo) a partir dos animais: é o que abCalc / Excel / PDF / backup usam. Peso vivo: @ = peso vivo × rendimento ÷ 15
 function acLinhas(a){const f=a.fech||{},an=(a.animais||[]).filter(x=>x.rgd||abN(x.peso)),vivo=acVivo(a),pvT=an.reduce((t,x)=>t+abN(x.peso),0),pmT=abN(f.pmT),g={};
   an.forEach(x=>{const k=(cfN(x.marca)||'—')+'|'+(x.sexo==='F'?'F':'M'),l=g[k]=g[k]||{marca:cfN(x.marca)||'—',sexo:x.sexo==='F'?'F':'M',qtd:0,pv:0,rgds:[]};l.qtd++;l.pv+=abN(x.peso);if(x.rgd)l.rgds.push(x.rgd)});
-  return Object.values(g).map(l=>({...l,pm:vivo?l.pv:pmT&&pvT?pmT*l.pv/pvT:'',rend:vivo?'':f.rend??'',valor:l.sexo==='F'&&abN(f.precoF)?f.precoF:f.precoM,fun:f.fun??'',bon:''}))}
+  return Object.values(g).map(l=>({...l,pm:vivo?l.pv*abN(f.rend)/100||'':pmT&&pvT?pmT*l.pv/pvT:'',rend:f.rend??'',valor:l.sexo==='F'&&abN(f.precoF)?f.precoF:f.precoM,fun:f.fun??'',bon:''}))}
 const acComLin=a=>({...a,linhas:acLinhas(a)});
 const acPesoN=v=>{v=String(v||'').trim();if(/^\d{2,3}\.\d{1,2}$/.test(v))return parseFloat(v);return numBR(v)}; // 532.5 (teclado só com ponto) = 532,5
 const acFora=p=>p&&(p<200||p>900);
@@ -1751,7 +1751,7 @@ function acConta(){const an=AB.animais.filter(x=>x.rgd||abN(x.peso)),n=an.length
 /* ---- fechamento: o resumo da planilha com as células de digitar dentro ---- */
 function acResumo(a,c){const an=(a.animais||[]).filter(x=>x.rgd||abN(x.peso)),f=a.fech||{},vivo=acVivo(a),m=v=>c.cab&&v!=null&&isFinite(v)?v/c.cab:null,L=[];
   L.push(['Venda por',vivo?'Peso vivo':'Peso morto','','t'],['Total de cabeças',c.cab,'','n0'],['Peso vivo total',c.pv,m(c.pv),'kg']);
-  if(!vivo)L.push(['Rendimento',c.rend,'','pct'],['Peso morto total',c.pm,m(c.pm),'kg1']);
+  L.push(['Rendimento',c.rend,'','pct'],['Peso morto total',c.pm,m(c.pm),'kg1']);
   L.push(['Total de @',c.arr,m(c.arr),'arr']);
   const pm=abN(f.precoM),pf=abN(f.precoF),F=an.filter(x=>x.sexo==='F').length;
   if(F&&F<an.length&&pf)L.push(['Preço @ macho',pm,'','r'],['Preço @ fêmea',pf,'','r']);else L.push(['Preço da @',pm||pf,'','r']);
@@ -1767,9 +1767,9 @@ function acFechDes(){const b=$('#acFech');if(!b)return;const vivo=acVivo(AB),an=
   b.innerHTML=`<div class="ac-vp"><span>Venda por</span><button class="${!vivo?'on':''}" onclick="AB.fech.tipo='morto';acFechDes();acGuarda()">Peso morto</button><button class="${vivo?'on':''}" onclick="AB.fech.tipo='vivo';acFechDes();acGuarda()">Peso vivo</button></div>
     <table class="cf-t ac-ft"><thead><tr><th class="l">Resumo</th><th class="r0">Total</th><th class="r0 ac-md">Por cab.</th></tr></thead><tbody>
       ${fx('Total de cabeças','cab')}${fx('Peso vivo total (kg)','pv','pvM')}
-      ${vivo?'':di('Rendimento %',inp(AB.fech,'rend'))+di('Peso morto total (kg)',inp(AB.fech,'pmT').replace('<input','<input id="acPmT"'),'pmM')}
+      ${di('Rendimento %',inp(AB.fech,'rend'))+(vivo?'':di('Peso morto total (kg)',inp(AB.fech,'pmT').replace('<input','<input id="acPmT"'),'pmM'))}
       ${fx('Total de @','arr','arrM')}
-      ${di((dois?'Preço @ macho':'Preço da @')+(vivo?' (vivo)':''),inp(AB.fech,'precoM','R$'))}${dois?di('Preço @ fêmea'+(vivo?' (vivo)':''),inp(AB.fech,'precoF','R$')):''}
+      ${di(dois?'Preço @ macho':'Preço da @',inp(AB.fech,'precoM','R$'))}${dois?di('Preço @ fêmea',inp(AB.fech,'precoF','R$')):''}
       ${fx('Faturamento bruto','bruto','brutoM')}
       <tr><td class="l ac-fl">Funrural <span class="cf-tdc in"><input class="cf-cel ac-num ac-pct" inputmode="decimal" value="${esc(AB.fech.fun||'')}" oninput="AB.fech.fun=this.value;acCalc()"></span> %</td><td class="fx" data-v="fun"></td><td class="fx ac-md" data-v="funM"></td></tr>
       ${di('Frete',inp(AB,'frete','R$'),'freteM')}
@@ -1782,7 +1782,7 @@ function acFechDes(){const b=$('#acFech');if(!b)return;const vivo=acVivo(AB),an=
       <label class="ab-chk"><input type="checkbox" ${AB.geral?'checked':''} onchange="AB.geral=this.checked"> Lançar no Lançamento Geral</label></div>`;
   acCalc()}
 function acCalc(){acGuarda();const c=abCalc(acComLin(AB)),m=v=>c.cab&&v?v/c.cab:null;
-  const V={cab:abNum(c.cab,0),pv:abNum(c.pv,0),pvM:abNum(m(c.pv),1),pmM:acVivo(AB)?'':abNum(m(c.pm),1),arr:abNum(c.arr,2),arrM:abNum(m(c.arr),2),bruto:abR(c.bruto),brutoM:abR(m(c.bruto)),
+  const V={cab:abNum(c.cab,0),pv:abNum(c.pv,0),pvM:abNum(m(c.pv),1),pmM:abNum(m(c.pm),1),arr:abNum(c.arr,2),arrM:abNum(m(c.arr),2),bruto:abR(c.bruto),brutoM:abR(m(c.bruto)),
     fun:c.fun?'− '+abR(c.fun):'',funM:c.fun?'− '+abR(m(c.fun)):'',freteM:c.frete?'− '+abR(m(c.frete)):'',comM:c.comT?'− '+abR(m(c.comT)):'',nfM:c.nf?'− '+abR(m(c.nf)):'',bonM:c.bonus?abR(m(c.bonus)):'',final:abR(c.final),porCab:abR(c.porCab)};
   const pt=$('#acPmT');if(pt)pt.placeholder=!abN(AB.fech.pmT)&&c.pm?'≈ '+abNum(c.pm,0):'';
   document.querySelectorAll('#acFech [data-v]').forEach(e=>{const v=V[e.dataset.v];e.textContent=v==null||v==='—'||v==='R$ —'?'':v});
