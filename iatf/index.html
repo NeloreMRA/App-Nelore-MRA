@@ -383,6 +383,9 @@ button.btn-prev.falta{background:#fde7e5!important;border-color:#e9a59c!importan
 
 /* caixa de digitar sempre do tamanho da célula inteira (o dono pediu: nada de caixinha menor dentro da célula) */
 td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border-box}
+/* colunas de escolher (Resultado, Retorno, Monta, Tipo): setinha ▾ sempre aparecendo; clicar nela abre a lista */
+td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%235d6a62'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 6px center!important;padding-right:20px!important;cursor:pointer}
+td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList])::-webkit-calendar-picker-indicator{opacity:0!important}
 </style>
 </head>
 <body class="auth-pending">
@@ -4289,5 +4292,9 @@ async function bootAuth(){
   }
 }
 bootAuth();
+
+// setinha das colunas de escolher: clicar no canto direito abre a lista de opções
+document.addEventListener('click',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||!/^(fivResultList|resultList|retResList|montaResList|fivTipoList)$/.test(el.getAttribute('list')||''))return;
+  const r=el.getBoundingClientRect();if(e.clientX>r.right-26){try{el.showPicker()}catch(x){el.focus()}}});
 </script>
 </body></html>
