@@ -186,7 +186,7 @@ td:has(> .cell-input:focus){outline:2px solid #1f7a4d;outline-offset:-2px;backgr
 .hm-l b{font-size:12px;color:#233129}.hm-l span{color:#4a5850}.hm-sem{font-size:11px;color:#9aa49d!important}.hm-fim{border-top:1px solid #e8ece9;margin-top:4px;padding:8px 6px 3px;font-size:12px;font-weight:700;color:#4a5850}
 .acs-pop em{font-style:normal;font-size:10px;color:#c0392b;font-weight:700;margin-left:4px}.acs-vazio{font-size:13px;color:#69746c;padding:6px}
 @media print{.acs-q,.acs-pop{display:none!important}}
-.modal-card:has(.ret-tab){width:min(1500px,100%)!important}.ret-tab .cell-input{padding-left:6px;padding-right:6px}.ret-tab th,.ret-tab td{white-space:nowrap}.ret-tab .rg-ini{border-left:2px solid #cfe0d5}.ret-tab .rg-top th{text-align:center;background:#eef6f1;color:#1f6a49;font-weight:800;font-size:12px;padding:6px}.ret-tab .rg-top th:not(.rg-g){background:transparent}.ret-tab input[type=date]{min-width:128px}.ret-tab input[list=bullsList]{min-width:180px!important}.rg-foi{border:1px solid #9fb8a8;background:#f1f6f3;color:#1f6a49;border-radius:4px;padding:7px 12px;font-weight:800;font-size:13px;text-align:center}.rg-res{display:flex;align-items:center;gap:4px}.rg-x{border:0;background:none;cursor:pointer;font-size:15px;opacity:.55;padding:2px}.rg-x:hover{opacity:1}
+.modal-card:has(.ret-tab){width:min(1500px,100%)!important}.ret-tab .cell-input{padding-left:6px;padding-right:6px}.ret-tab th,.ret-tab td{white-space:nowrap}.ret-tab .rg-ini{border-left:2px solid #cfe0d5}.ret-tab .rg-top th{text-align:center;background:#eef6f1;color:#1f6a49;font-weight:800;font-size:12px;padding:6px}.ret-tab .rg-top th:not(.rg-g){background:transparent}.ret-tab input[type=date]{min-width:128px}.ret-tab input[list=bullsList]{min-width:180px!important}.rt-abas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.rt-abas button{border:1px solid #d6ddd7;background:#fff;border-radius:9px;padding:8px 14px;font:700 14px system-ui,sans-serif;cursor:pointer;color:#26332b}.rt-abas button.on{background:#1f6a49;border-color:#1f6a49;color:#fff}.rt-abas .rt-novo{border-style:dashed;color:#1f6a49}.rt-info{margin:0 0 10px;font-size:14px;color:#26332b}.rt-tq-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border:1px dashed #d9b35a;background:#fff9ea;border-radius:10px;font-size:14px}.rt-tq-top label{font-weight:800;color:#875716}.rt-tq-top .input{width:auto}.rt-sd-box{margin-top:12px;padding:10px 12px;border:1px solid #e3e7e4;border-radius:10px;font-size:14px}.rt-sd-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.rg-foi{border:1px solid #9fb8a8;background:#f1f6f3;color:#1f6a49;border-radius:4px;padding:7px 12px;font-weight:800;font-size:13px;text-align:center}.rg-res{display:flex;align-items:center;gap:4px}.rg-x{border:0;background:none;cursor:pointer;font-size:15px;opacity:.55;padding:2px}.rg-x:hover{opacity:1}
 .modal-card:has(#qaList){width:min(1100px,100%);max-height:96vh}.modal-card:has(.mf-grande){width:min(1100px,100%);max-height:96vh}.mf-grande{max-height:max(340px,calc(96vh - 360px))!important}.mf-grande td,.mf-grande th{padding-top:11px;padding-bottom:11px}
 .prt-linha{display:flex;align-items:center;gap:8px;border-bottom:1px solid #edf0ee;padding:4px 2px}.prt-linha .excel-value{flex:1;padding:4px 0}.prt-res{width:auto;min-width:72px;padding:5px 8px;border-radius:8px;border:1px solid #d7ded9;font-weight:800;text-align:center}.prt-res.res-m{background:#fff1dc;color:#875716}.prt-res.res-v{background:#fde7e5;color:#9b3127}.dash-h.fiv:before{background:#b39a3b}
 .dash-split{border:0;border-top:2px dashed #d9cfa6;margin:34px 0 0}
@@ -511,6 +511,7 @@ function migrate(x){
   x.embrioes=x.embrioes||[];
   x.fiv=x.fiv||[];
   x.iatfExcluded=x.iatfExcluded||[];
+  x.toquesRet=Array.isArray(x.toquesRet)?x.toquesRet:[]; // toques do retorno: {id,seasonId,data}
   // padroniza RGD MRA (com espaço) em todas as listas
   [['animals','rgd'],['iatf','rgd'],['acasalamentos','rgd'],['fiv','rgdDoadora'],['embrioes','rgd'],['naoUtilizadas','rgd'],['iatfExcluded','rgd']].forEach(([l,k])=>(x[l]||[]).forEach(r=>{if(r&&typeof r[k]==='string'){const f=fixRgd(r[k]);if(f!==r[k])r[k]=f}}));
   x.animals.forEach(a=>{a.active=true;if(!a.seasonId)a.seasonId=x.meta.activeSeasonId;if(!a.createdAt)a.createdAt='2026-08-30'});
@@ -595,7 +596,7 @@ function migrate(x){
     r.caneca=String(r.caneca||'').trim();
     r.returnSire=String(r.returnSire||'').trim();
     r.returnResult=normResult(r.returnResult);
-    if(Array.isArray(r.retAnt))r.retAnt=r.retAnt.map(x=>({return:x.return||'',returnSire:String(x.returnSire||'').trim(),returnResult:normResult(x.returnResult)}));else delete r.retAnt;
+    if(Array.isArray(r.retAnt))r.retAnt=r.retAnt.map(x=>({return:x.return||'',returnSire:String(x.returnSire||'').trim(),returnResult:normResult(x.returnResult),returnToque:x.returnToque||''}));else delete r.retAnt;
     r.qty=Number(r.qty||0); r.result=normResult(r.result);
   });
   garantirNIatf(x.iatf||[]);
@@ -783,8 +784,8 @@ function hasReturn(r){return !!(String(r.return||'').trim()||String(r.returnSire
 // vai pro histórico r.retAnt=[{return,returnSire,returnResult}] e os campos do retorno ficam pro novo.
 // Cada retorno (antigo ou atual) gasta 1 dose do touro dele e conta na % do touro.
 function retAnt(r){return Array.isArray(r&&r.retAnt)?r.retAnt:[]}
-function todosRetornos(r){return [...retAnt(r),...(hasReturn(r)?[{return:r.return,returnSire:r.returnSire,returnResult:r.returnResult}]:[])]}
-function retAntTxt(r){return retAnt(r).map((x,i)=>`${i+1}º ${fmtDate(x.return)||'—'} ${x.returnSire||'—'} ${normResult(x.returnResult)||'—'}`).join('; ')}
+function todosRetornos(r){return [...retAnt(r),...(hasReturn(r)?[{return:r.return,returnSire:r.returnSire,returnResult:r.returnResult,returnToque:r.returnToque||''}]:[])]}
+function retAntTxt(r){return retAnt(r).map((x,i)=>`${i+1}º ${fmtDate(x.return)||'—'} ${x.returnSire||'—'} ${normResult(x.returnResult)||'—'}${x.returnToque?' (toque '+fmtDate(x.returnToque)+')':''}`).join('; ')}
 // resultado que vale pra linha: o do retorno (acontece depois da IATF), senão o da IATF
 function effectiveResult(r){return normResult(r.returnResult)||normResult(r.result)}
 function iatfRowIsEmpty(r){return !Number(r.qty)&&!normResult(r.result)&&!String(r.secondSire||'').trim()&&!hasReturn(r)}
@@ -2189,7 +2190,7 @@ function iatfPage(){
   </div>
   <div class="toolbar">
     <div class="filters">
-      <button class="primary" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="ghost" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="ghost" onclick="openReturnsPanel()">↩ Retornos (${returnRows().length})</button><button class="ghost btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button>
+      <button class="primary" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="ghost" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="ghost" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="ghost btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button>
       <div id="iatfResumo" class="fiv-resumo inline"></div>
     </div>
   </div>
@@ -2465,7 +2466,7 @@ function updateIatfResult(id,val,el){
 
 /* FILTRO ▼ NOS TÍTULOS DAS JANELAS Retornos e PRTs — igual Excel: marca os valores que quer ver.
    Filtra escondendo as linhas (cada <tr> guarda o valor em data-f-<coluna>). Fica valendo enquanto o app está aberto. */
-const mfFiltros={ret:{},prt:{}},mfOrdem={};let mfCtx=null;
+const mfFiltros={ret:{},prt:{},base:{},tq:{}},mfOrdem={};let mfCtx=null;
 const mfChave=v=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v);return m?m[3]+m[2]+m[1]:v};
 const mfMostra=v=>v===''?'(Vazio)':v;
 function mfHead(p,c,label){return `<button class="excel-filter-btn mf-btn ${mfFiltros[p][c]?'active':''}" data-mf="${p}:${c}" onclick="mfAbre(event,'${p}','${c}')"><span>${label}</span><span class="filter-arrow">▼</span></button>`}
@@ -2518,15 +2519,17 @@ function retAgora(r){
   return v==='P'?'Prenha':v==='V'?'Vazia':v==='PRT'?'PRT':'Esperando toque';
 }
 // pega/grava o retorno i da linha (i = retAnt.length é o atual; i = total é um NOVO, só se o último deu V)
-function retGet(r,i){const a=retAnt(r);return i<a.length?a[i]:i===a.length&&hasReturn(r)?{return:r.return,returnSire:r.returnSire,returnResult:r.returnResult}:null}
+function retGet(r,i){const a=retAnt(r);return i<a.length?a[i]:i===a.length&&hasReturn(r)?{return:r.return,returnSire:r.returnSire,returnResult:r.returnResult,returnToque:r.returnToque||''}:null}
 function retPodeNovo(r){const t=todosRetornos(r);return !retFoi(r)&&(!t.length||normResult(t[t.length-1].returnResult)==='V')}
 function editRet(id,i,campo,val,el){
   const r=db.iatf.find(x=>x.id===id);if(!r)return;val=String(val||'').trim();
   if(campo==='returnSire'&&val&&!sireExists(val)){alert(`O touro "${val}" não existe no Estoque.`);el.value=el.dataset.prev||'';return}
   if(campo==='returnResult'){const v=normResult(val);if(val&&!v){alert('Resultado deve ser P, V ou PRT.');el.value='';return}val=v;el.value=v}
   const tot=todosRetornos(r).length;
-  if(i>=tot){if(!val)return;if(tot)r.retAnt=[...retAnt(r),{return:r.return||'',returnSire:r.returnSire||'',returnResult:normResult(r.returnResult)}];r.return='';r.returnSire='';r.returnResult=''}
-  if(i<retAnt(r).length)r.retAnt[i][campo]=val;else r[campo]=val;
+  if(i>=tot){if(!val)return;if(tot)r.retAnt=[...retAnt(r),{return:r.return||'',returnSire:r.returnSire||'',returnResult:normResult(r.returnResult),returnToque:r.returnToque||''}];r.return='';r.returnSire='';r.returnResult='';r.returnToque=''}
+  const alvo=i<retAnt(r).length?r.retAnt[i]:r;alvo[campo]=val;
+  // resultado lançado dentro de um TOQUE grava a data desse toque (apagou o resultado: tira a data)
+  if(campo==='returnResult'&&retVista!=='base')alvo.returnToque=val?retVista:'';
   if(el)el.dataset.prev=val;
   syncAnimalSire(r.seasonId,r.rgd);const res=effectiveResult(r);if(res&&res!=='V')removeEmptyFollowUps(r);save();
   // novo bloco liberado/travado, coluna Agora e filtros: redesenha mantendo o lugar e o foco
@@ -2543,12 +2546,12 @@ async function excluirRet(id,i){
   if(!await pergunta(`Excluir o ${i+1}º retorno da ${r.rgd}?\n\n${fmtDate(x.return)||'—'} · ${x.returnSire||'—'} · ${normResult(x.returnResult)||'sem resultado'}`))return;
   const a=retAnt(r);
   if(i<a.length){a.splice(i,1);r.retAnt=a}
-  else if(a.length){const u=a.pop();r.return=u.return;r.returnSire=u.returnSire;r.returnResult=u.returnResult;r.retAnt=a}
-  else{r.return='';r.returnSire='';r.returnResult=''}
+  else if(a.length){const u=a.pop();r.return=u.return;r.returnSire=u.returnSire;r.returnResult=u.returnResult;r.returnToque=u.returnToque||'';r.retAnt=a}
+  else{r.return='';r.returnSire='';r.returnResult='';r.returnToque=''}
   if(!retAnt(r).length)delete r.retAnt;
   syncAnimalSire(r.seasonId,r.rgd);save();
   if(page==='iatf')manterTela(iatfPage);
-  if(returnRows().length)retRedesenha();else closeModal();
+  retRedesenha();
 } window.excluirRet=excluirRet;
 /* PREVISÃO DOSES x TEM NO ESTOQUE — linhas da estação com touro e SEM QTD (ainda não baixaram do
    estoque; cada uma = 1 dose prevista) comparadas com o saldo. Mostra só os touros que vão faltar. */
@@ -2569,28 +2572,97 @@ function abrirPrevisaoDoses(){
   </tbody></table></div>`:'<div class="notice green">✅ Nenhum touro vai faltar.</div>'}
   <div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
 } window.abrirPrevisaoDoses=abrirPrevisaoDoses;
-function openReturnsPanel(){
-  const list=returnRows();
-  if(!list.length)return openModal(`<h2>Retornos</h2><div class="notice green">Nenhum retorno lançado nesta estação. Preencha Retorno (data) e Touro Retorno na tabela da IATF.</div><div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
-  const nMax=Math.max(...list.map(r=>todosRetornos(r).length)),nCol=nMax+(list.some(r=>todosRetornos(r).length===nMax&&(retPodeNovo(r)||retFoi(r)))?1:0);
-  const G=[...Array(nCol).keys()],cor=v=>v==='P'?'#216440':v==='V'?'#9b3127':v==='PRT'?'#875716':'';
-  const bloco=(r,i)=>{const x=retGet(r,i),livre=!x&&i===todosRetornos(r).length&&retPodeNovo(r);
-    if(!x&&i===todosRetornos(r).length&&retFoi(r))return `<td colspan="3" class="rg-ini"><div class="rg-foi">➜ Foi pra ${retFoi(r)}ª IATF</div></td>`;
-    if(!x&&!livre)return `<td class="rg-ini"></td><td></td><td></td>`;
-    const k=`${r.id}_${i}`,v=x?normResult(x.returnResult):'';
-    return `<td class="rg-ini"><input class="cell-input nav-rd${i}" type="date" data-k="${k}_d" value="${esc(x?x.return||'':'')}" onchange="editRet('${r.id}',${i},'return',this.value,this)"></td>
-      <td><input class="cell-input nav-rt${i}" list="bullsList" data-k="${k}_t" data-prev="${esc(x?x.returnSire||'':'')}" value="${esc(x?x.returnSire||'':'')}" placeholder="${livre?'＋ touro':'—'}" onfocus="this.select()" onkeydown="iatfEnter(event,'nav-rt${i}')" onchange="editRet('${r.id}',${i},'returnSire',this.value,this)"></td>
-      <td><div class="rg-res"><input class="cell-input iatf-result nav-rr${i}" list="retResList" maxlength="3" data-k="${k}_r" style="color:${cor(v)}" value="${esc(v)}" placeholder="—" ${x?'':'disabled'} oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-rr${i}')" onchange="editRet('${r.id}',${i},'returnResult',this.value,this)">${x?`<button class="rg-x" title="Excluir este retorno" onclick="excluirRet('${r.id}',${i})">🗑</button>`:''}</div></td>`};
-  const dt=(r,i)=>{const x=retGet(r,i);if(!x&&i===todosRetornos(r).length&&retFoi(r)){const f=`Foi pra ${retFoi(r)}ª IATF`;return {d:f,t:f,r:f}}return x?{d:fmtDate(x.return)||'',t:x.returnSire||'',r:normResult(x.returnResult)||''}:{d:'',t:'',r:''}};
-  openModal(`<h2>Retornos — ${esc(activeSeason().name)}</h2>${bullDatalist()}<datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
-  <div class="table-wrap mf-grande ret-tab"><table><thead>
-    <tr class="rg-top"><th colspan="3"></th>${G.map(i=>`<th colspan="3" class="rg-ini rg-g">${i+1}º Retorno</th>`).join('')}</tr>
-    <tr><th>${mfHead('ret','rgd','RGD')}</th><th>${mfHead('ret','cat','Categoria')}</th><th>${mfHead('ret','apos','Veio da')}</th>${G.map(i=>`<th class="rg-ini">${mfHead('ret','d'+i,'Data')}</th><th>${mfHead('ret','t'+i,'Touro')}</th><th>${mfHead('ret','r'+i,'Result.')}</th>`).join('')}</tr></thead><tbody>
-  ${list.map(r=>{return `<tr data-id="${r.id}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" ${G.map(i=>{const v=dt(r,i);return `data-f-d${i}="${esc(v.d)}" data-f-t${i}="${esc(v.t)}" data-f-r${i}="${v.r}"`}).join(' ')}>
-    <td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td>${G.map(i=>bloco(r,i)).join('')}</tr>`}).join('')}
+/* TELA DE RETORNOS — igual uma IATF. Em cima: 🐄 Matrizes no retorno (base) · 1º Toque dd/mm · 2º Toque... · ＋ Novo toque.
+   Base = matrizes com retorno SEM resultado (o último retorno dela) que não foram pra outra IATF.
+   Toque = a data fica só em cima (dá pra mudar); lista as lançadas nesse toque e, no toque mais novo, as que esperam.
+   Lançar o resultado no toque grava returnToque. Deu V: do lado tem "Novo retorno" (data + touro) — preencheu, ela
+   volta pra base como 2º retorno. Foi pra uma IATF: sai da base (não fica duplicada). */
+let retVista='base';
+function retSessoes(){const sid=db.meta.activeSeasonId,L=(db.toquesRet||[]).filter(t=>t.seasonId===sid&&t.data).map(t=>t.data),set=new Set(L);
+  seasonRows().forEach(r=>todosRetornos(r).forEach(x=>{if(x.returnToque&&!set.has(x.returnToque)){set.add(x.returnToque);L.push(x.returnToque)}}));
+  return [...set].sort()}
+function retPendentes(){const out=[];seasonRows().forEach(r=>{const t=todosRetornos(r),i=t.length-1;if(i>=0&&!normResult(t[i].returnResult)&&!retFoi(r))out.push({r,i,x:t[i],v:''})});
+  return out.sort((a,b)=>String(a.r.rgd).localeCompare(String(b.r.rgd),'pt-BR',{numeric:true}))}
+function retSessao(D,criar){const sid=db.meta.activeSeasonId;db.toquesRet=db.toquesRet||[];let t=db.toquesRet.find(x=>x.seasonId===sid&&x.data===D);
+  if(!t&&criar){t={id:uid('tq'),seasonId:sid,data:D,itens:[]};db.toquesRet.push(t)}if(t&&!Array.isArray(t.itens))t.itens=[];return t}
+// linhas do toque D: as que você PUXOU pro toque (ainda sem resultado) + as lançadas nesse toque
+function retDoToque(D){const t=retSessao(D),itens=new Set(t?t.itens:[]),out=[],vistos=new Set();
+  seasonRows().forEach(r=>todosRetornos(r).forEach((x,i)=>{const v=normResult(x.returnResult),k=r.id+'_'+i;
+    if(x.returnToque===D||(!v&&itens.has(k))){if(!vistos.has(k)){vistos.add(k);out.push({r,i,x,v})}}}));
+  return out.sort((a,b)=>String(a.r.rgd).localeCompare(String(b.r.rgd),'pt-BR',{numeric:true}))}
+// puxar pro toque: só quem está em Matrizes no retorno (sem resultado) e ainda não está neste toque
+function retPuxar(D){const t=retSessao(D),ja=new Set(t?t.itens:[]),ls=retPendentes().filter(({r,i})=>!ja.has(r.id+'_'+i));
+  if(!ls.length)return alert('Todas as matrizes no retorno já estão neste toque.');
+  openModal(`<h2>Puxar pro toque de ${fmtDate(D)}</h2>
+  <div class="quick-add" style="margin-bottom:10px"><button class="ghost" onclick="$$('.rt-px').forEach(x=>x.checked=true)">Marcar todas</button><button class="ghost" onclick="$$('.rt-px').forEach(x=>x.checked=false)">Desmarcar</button><span class="muted" style="margin-left:auto;align-self:center">${ls.length} no retorno</span></div>
+  <div class="table-wrap mf-grande"><table><thead><tr><th></th><th>RGD</th><th>Categoria</th><th>Data retorno</th><th>Touro retorno</th></tr></thead><tbody>
+  ${ls.map(({r,i,x})=>`<tr><td><input type="checkbox" class="rt-px" value="${r.id}_${i}"></td><td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${fmtDate(x.return)||'—'}</td><td>${esc(x.returnSire||'—')}</td></tr>`).join('')}
   </tbody></table></div>
-  <div class="actions"><button class="ghost excel-filter-btn" style="width:auto;text-transform:none;letter-spacing:0;font-weight:600;padding:10px 16px;border:1px solid #d6ddd7;border-radius:10px" onclick="retExcelMenu(event)">⬇ Baixar Excel ▾</button><button class="primary" onclick="closeModal()">Fechar</button></div>`);
-  mfAplica('ret')
+  <div class="actions"><button class="ghost" onclick="openReturnsPanel()">Cancelar</button><button class="primary" onclick="retPuxarOk('${D}')">Puxar selecionadas</button></div>`)} window.retPuxar=retPuxar;
+function retPuxarOk(D){const ks=$$('.rt-px:checked').map(x=>x.value);if(!ks.length)return alert('Marque pelo menos uma.');
+  const t=retSessao(D,true);ks.forEach(k=>{if(!t.itens.includes(k))t.itens.push(k)});save();openReturnsPanel()} window.retPuxarOk=retPuxarOk;
+function retTirar(D,k){const t=retSessao(D);if(t){t.itens=t.itens.filter(x=>x!==k);save()}openReturnsPanel()} window.retTirar=retTirar;
+function retSemData(){const out=[];seasonRows().forEach(r=>todosRetornos(r).forEach((x,i)=>{const v=normResult(x.returnResult);if(v&&!x.returnToque)out.push({r,i,x,v})}));return out}
+function retVer(v){retVista=v;openReturnsPanel()} window.retVer=retVer;
+const retHoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function retNovoToque(ev){ev.preventDefault();ev.stopPropagation();closeExcelFilter();
+  const d=document.createElement('div');d.id='excelFilterPopup';d.className='excel-popup';
+  d.innerHTML=`<div style="font-weight:800;margin-bottom:8px">Data do toque</div><input id="tqData" type="date" class="excel-search" value="${retHoje()}"><div class="excel-actions"><button class="excel-ok" onclick="retCriarToque()">Criar toque</button></div>`;
+  document.body.appendChild(d);const r=ev.currentTarget.getBoundingClientRect();d.style.left=Math.max(10,Math.min(r.left,innerWidth-250))+'px';d.style.top=(r.bottom+6)+'px'} window.retNovoToque=retNovoToque;
+function retCriarToque(){const v=($('#tqData')||{}).value;if(!v)return;
+  if(!retSessoes().includes(v)){retSessao(v,true);save()}
+  closeExcelFilter();retVer(v)} window.retCriarToque=retCriarToque;
+function retMudaData(old,nova){if(!nova||nova===old)return;if(retSessoes().includes(nova)){alert(`Já existe toque em ${fmtDate(nova)}.`);return openReturnsPanel()}
+  (db.toquesRet||[]).forEach(t=>{if(t.seasonId===db.meta.activeSeasonId&&t.data===old)t.data=nova});
+  seasonRows().forEach(r=>{retAnt(r).forEach(x=>{if(x.returnToque===old)x.returnToque=nova});if(r.returnToque===old)r.returnToque=nova});
+  retSessao(nova,true);
+  save();retVer(nova)} window.retMudaData=retMudaData;
+async function retExcluirToque(D){const n=retDoToque(D).filter(l=>l.x.returnToque===D).length;
+  if(n)return alert(`Esse toque tem ${n} resultado(s). Apague os resultados antes de excluir o toque.`);
+  if(!await pergunta(`Excluir o toque de ${fmtDate(D)}?`))return;
+  db.toquesRet=(db.toquesRet||[]).filter(t=>!(t.seasonId===db.meta.activeSeasonId&&t.data===D));save();retVer('base')} window.retExcluirToque=retExcluirToque;
+function retPorNoToque(D){const ks=new Set($$('.rt-sd:checked').map(x=>x.value));if(!ks.size)return alert('Marque pelo menos uma.');
+  retSemData().forEach(({r,i})=>{if(!ks.has(r.id+'_'+i))return;const alvo=i<retAnt(r).length?r.retAnt[i]:r;alvo.returnToque=D});save();openReturnsPanel()} window.retPorNoToque=retPorNoToque;
+function openReturnsPanel(){
+  const ses=retSessoes();if(retVista!=='base'&&!ses.includes(retVista))retVista='base';
+  const pend=retPendentes(),cor=v=>v==='P'?'#216440':v==='V'?'#9b3127':v==='PRT'?'#875716':'';
+  const abas=`<div class="rt-abas"><button class="${retVista==='base'?'on':''}" onclick="retVer('base')">🐄 Matrizes no retorno (${pend.length})</button>${ses.map((t,k)=>`<button class="${retVista===t?'on':''}" onclick="retVer('${t}')">${k+1}º Toque · ${fmtDate(t).slice(0,5)}</button>`).join('')}<button class="rt-novo" onclick="retNovoToque(event)">＋ Novo toque</button></div>`;
+  const head=`<h2>Retornos — ${esc(activeSeason().name)}</h2>${bullDatalist()}<datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>${abas}`;
+  const fim=`<button class="ghost" onclick="exportReturns()">⬇ Baixar Excel</button><button class="primary" onclick="closeModal()">Fechar</button>`;
+  const ini=({r,i,x})=>`<td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td>`;
+  const fAttr=({r,i,x,v})=>`data-id="${r.id}" data-i="${i}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" data-f-num="${i+1}º" data-f-data="${fmtDate(x.return)||''}" data-f-touro="${esc(x.returnSire||'')}" data-f-res="${v||''}"`;
+  const hIni=k=>`<th>${mfHead(k,'rgd','RGD')}</th><th>${mfHead(k,'cat','Categoria')}</th><th>${mfHead(k,'data','Data retorno')}</th><th>${mfHead(k,'touro','Touro retorno')}</th>`;
+  if(retVista==='base'){
+    openModal(`${head}
+    <div class="rt-info"><b>${pend.length}</b> matriz(es) no retorno esperando toque. Pra lançar o resultado, abra o toque em cima.</div>
+    ${pend.length?`<div class="table-wrap mf-grande ret-tab"><table><thead><tr>${hIni('base')}<th>Retornos anteriores</th><th></th></tr></thead><tbody>
+    ${pend.map(l=>{const {r,i,x}=l,k=`${r.id}_${i}`;return `<tr ${fAttr(l)}>${ini(l)}
+      <td><input class="cell-input" type="date" data-k="${k}_d" value="${esc(x.return||'')}" onchange="editRet('${r.id}',${i},'return',this.value,this)"></td>
+      <td><input class="cell-input nav-bt" list="bullsList" data-k="${k}_t" data-prev="${esc(x.returnSire||'')}" value="${esc(x.returnSire||'')}" placeholder="—" onfocus="this.select()" onkeydown="iatfEnter(event,'nav-bt')" onchange="editRet('${r.id}',${i},'returnSire',this.value,this)"></td>
+      <td>${todosRetornos(r).slice(0,i).map((y,j)=>`${j+1}º ${fmtDate(y.return).slice(0,5)||'—'} ${esc(y.returnSire||'—')} <b style="color:${cor(normResult(y.returnResult))}">${normResult(y.returnResult)||'—'}</b>`).join('<br>')||'—'}</td>
+      <td><button class="rg-x" title="Excluir este retorno" onclick="excluirRet('${r.id}',${i})">🗑</button></td></tr>`}).join('')}
+    </tbody></table></div>`:'<div class="notice green">Nenhuma matriz no retorno esperando toque.</div>'}
+    <div class="actions">${fim}</div>`);
+    return mfAplica('base');
+  }
+  const D=retVista,ls=retDoToque(D),feitas=ls.filter(l=>l.v).length,sd=retSemData();
+  const novo=({r,i,v})=>{const t=todosRetornos(r);if(v!=='V')return `<td class="rg-ini" colspan="2"></td>`;
+    const nx=t[i+1];
+    // próximo retorno já lançado e com resultado: só mostra; sem resultado (ou nenhum ainda): campos pra digitar
+    if(nx&&normResult(nx.returnResult))return `<td class="rg-ini" colspan="2"><div class="rg-foi">➜ ${i+2}º retorno ${fmtDate(nx.return).slice(0,5)} · ${esc(nx.returnSire||'—')}</div></td>`;
+    if(!nx&&retFoi(r))return `<td class="rg-ini" colspan="2"><div class="rg-foi">➜ Foi pra ${retFoi(r)}ª IATF</div></td>`;
+    const k=`${r.id}_${i+1}`;return `<td class="rg-ini"><input class="cell-input" type="date" data-k="${k}_d" value="${esc(nx?nx.return||'':'')}" onchange="editRet('${r.id}',${i+1},'return',this.value,this)"></td><td><input class="cell-input" list="bullsList" data-k="${k}_t" data-prev="${esc(nx?nx.returnSire||'':'')}" value="${esc(nx?nx.returnSire||'':'')}" placeholder="＋ touro" onfocus="this.select()" onchange="editRet('${r.id}',${i+1},'returnSire',this.value,this)"></td>`};
+  openModal(`${head}
+  <div class="rt-tq-top"><label>Data do ${ses.indexOf(D)+1}º toque</label><input type="date" class="input" value="${D}" onchange="retMudaData('${D}',this.value)"><span><b>${ls.length-feitas}</b> esperando · <b>${feitas}</b> lançada(s) neste toque</span><button class="primary" style="margin-left:auto" onclick="retPuxar('${D}')">＋ Puxar do retorno</button></div>
+  ${ls.length?`<div class="table-wrap mf-grande ret-tab"><table><thead><tr class="rg-top"><th colspan="6"></th><th colspan="2" class="rg-ini rg-g">Deu V: novo retorno</th></tr><tr>${hIni('tq')}<th>${mfHead('tq','res','Resultado')}</th><th></th><th class="rg-ini">Data</th><th>Touro</th></tr></thead><tbody>
+  ${ls.map(l=>{const {r,i,x,v}=l;return `<tr ${fAttr(l)}>${ini(l)}<td>${fmtDate(x.return)||'—'}</td><td>${esc(x.returnSire||'—')}</td>
+    <td><input class="cell-input iatf-result nav-tq" list="retResList" maxlength="3" data-k="${r.id}_${i}_r" style="color:${cor(v)}" value="${esc(v)}" placeholder="—" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-tq')" onchange="editRet('${r.id}',${i},'returnResult',this.value,this)"></td><td>${v?'':`<button class="rg-x" title="Tirar deste toque (volta só pro retorno)" onclick="retTirar('${D}','${r.id}_${i}')">✕</button>`}</td>${novo(l)}</tr>`}).join('')}
+  </tbody></table></div>`:'<div class="notice green">Toque vazio. Clique em <b>＋ Puxar do retorno</b> e marque as matrizes que vão ser tocadas.</div>'}
+  ${sd.length?`<div class="rt-sd-box"><b>Resultados lançados sem data de toque (${sd.length})</b> — marque os que foram neste toque:
+    <div class="rt-sd-l">${sd.map(({r,i,x,v})=>`<label><input type="checkbox" class="rt-sd" value="${r.id}_${i}"> <b>${esc(r.rgd)}</b> ${i+1}º retorno ${fmtDate(x.return).slice(0,5)} · <b style="color:${cor(v)}">${v}</b></label>`).join('')}</div>
+    <button class="ghost" onclick="$$('.rt-sd').forEach(x=>x.checked=true)">Marcar todas</button> <button class="primary" onclick="retPorNoToque('${D}')">Pôr neste toque</button></div>`:''}
+  <div class="actions"><button class="ghost" style="color:#b14d3d" onclick="retExcluirToque('${D}')">Excluir toque</button>${fim}</div>`);
+  mfAplica('tq')
 } window.openReturnsPanel=openReturnsPanel;
 
 async function returnsAddToIatf(){
@@ -2614,20 +2686,16 @@ async function returnsAddToIatf(){
 // Excel dos retornos: um bloco de colunas por retorno (igual à tela). Da janela: só as linhas que o filtro deixa ver.
 function retExportRows(rows){const n=Math.max(1,...rows.map(r=>todosRetornos(r).length));
   return rows.map(r=>{const o={RGD:r.rgd,CATEGORIA:r.category||'',APOS_IATF:Number(r.cycle)};const t=todosRetornos(r);
-    for(let i=0;i<n;i++){const x=t[i]||{};o[`RETORNO_${i+1}_DATA`]=fmtDate(x.return)||'';o[`RETORNO_${i+1}_TOURO`]=x.returnSire||'';o[`RETORNO_${i+1}_RESULTADO`]=normResult(x.returnResult)||''}
+    for(let i=0;i<n;i++){const x=t[i]||{};o[`RETORNO_${i+1}_DATA`]=fmtDate(x.return)||'';o[`RETORNO_${i+1}_TOURO`]=x.returnSire||'';o[`RETORNO_${i+1}_RESULTADO`]=normResult(x.returnResult)||'';o[`RETORNO_${i+1}_TOQUE`]=fmtDate(x.returnToque)||''}
     o.AGORA=retAgora(r);return o})}
-// Baixar Excel ▾: escolhe o que sai — igual à tela (com o filtro), só com resultado, só esperando toque ou tudo
-const retUltRes=r=>{const t=todosRetornos(r);return normResult((t[t.length-1]||{}).returnResult)};
-function retExcelMenu(ev){ev.preventDefault();ev.stopPropagation();closeExcelFilter();
-  const ops=[['tela','Igual à tela (com o filtro)'],['res','Só com resultado'],['esp','Só esperando toque'],['tudo','Tudo']];
-  const d=document.createElement('div');d.id='excelFilterPopup';d.className='excel-popup';
-  d.innerHTML=ops.map(([k,t])=>`<button style="display:block;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:7px;cursor:pointer;font:600 14px system-ui,sans-serif" onmouseenter="this.style.background='#e8f3ec'" onmouseleave="this.style.background=''" onclick="closeExcelFilter();exportReturns('${k}')">${t}</button>`).join('');
-  document.body.appendChild(d);const r=ev.currentTarget.getBoundingClientRect(),h=d.offsetHeight;d.style.left=Math.max(10,Math.min(r.left,innerWidth-250))+'px';d.style.top=Math.max(10,r.top-h-6)+'px'} window.retExcelMenu=retExcelMenu;
-function exportReturns(modo='tela'){
-  const vis=new Set($$('#modalBody tbody tr').filter(t=>t.style.display!=='none').map(t=>t.dataset.id));
-  const rows=returnRows().filter(r=>modo==='tudo'?true:modo==='res'?!!retUltRes(r):modo==='esp'?!retUltRes(r):(!vis.size||vis.has(r.id)));
-  if(!rows.length)return alert('Nenhum retorno pra baixar com essa escolha.');
-  jsonToXlsx(retExportRows(rows),'retornos_'+fileSafe(activeSeason().name)+'.xlsx','Retornos');
+// Excel da tela de Retornos = o que está na tela (com o filtro). No toque: o que vai pra ABCZ.
+function exportReturns(){
+  const vis=new Set($$('#modalBody tbody tr').filter(t=>t.style.display!=='none').map(t=>t.dataset.id+'_'+t.dataset.i));
+  const ls=(retVista==='base'?retPendentes():retDoToque(retVista)).filter(l=>vis.has(l.r.id+'_'+l.i));
+  if(!ls.length)return alert('Nada pra baixar.');
+  const base=({r,i,x})=>({RGD:r.rgd,CATEGORIA:r.category||'',IATF:Number(r.cycle)+'ª IATF',DATA_IATF:fmtDate(cycleDate(r.cycle))||'',TOURO_IATF:r.firstSire||'',RETORNO:(i+1)+'º',DATA_RETORNO:fmtDate(x.return)||'',TOURO_RETORNO:x.returnSire||''});
+  if(retVista==='base')return jsonToXlsx(ls.map(l=>({...base(l),RETORNOS_ANTERIORES:retAntTxt(l.r)})),'matrizes_no_retorno_'+fileSafe(activeSeason().name)+'.xlsx','Matrizes no retorno');
+  const D=retVista;jsonToXlsx(ls.map(l=>({DATA_TOQUE:fmtDate(D),...base(l),RESULTADO:l.v||''})),'toque_retorno_'+fmtDate(D).replace(/\//g,'-')+'.xlsx','Toque '+fmtDate(D).replace(/\//g,'-'));
 } window.exportReturns=exportReturns;
 function setPrtResult(rgd,v){
   const r=prtLinha(rgd);if(!r)return;
@@ -3971,7 +4039,7 @@ async function deleteSeason(id){
 } window.deleteSeason=deleteSeason;
 
 /* Linhas de exportação, usadas no Excel da IATF e no Excel geral da estação */
-function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
+function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',TOQUE_RETORNO:fmtDate(r.returnToque)||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
 // Uma aba por IATF ("1ª IATF", "2ª IATF"...), só das IATFs que têm lançamento
 function iatfSheets(rows){
   const cycles=[...new Set(rows.map(r=>Number(r.cycle)))].sort((a,b)=>a-b);
