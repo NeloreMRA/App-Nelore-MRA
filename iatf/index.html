@@ -2588,7 +2588,7 @@ function openReturnsPanel(){
   ${list.map(r=>{const ag=retAgora(r);return `<tr data-id="${r.id}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" data-f-agora="${esc(ag)}" ${G.map(i=>{const v=dt(r,i);return `data-f-d${i}="${esc(v.d)}" data-f-t${i}="${esc(v.t)}" data-f-r${i}="${v.r}"`}).join(' ')}>
     <td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td><td><span class="badge ${ag==='Prenha'?'res-p':ag==='Vazia'?'res-v':ag==='PRT'?'res-m':ag.startsWith('Foi')?'qa-nova':'res-none'}">${esc(ag)}</span></td>${G.map(i=>bloco(r,i)).join('')}</tr>`}).join('')}
   </tbody></table></div>
-  <div class="actions"><button class="ghost" onclick="exportReturns()">⬇ Baixar Excel</button><button class="primary" onclick="closeModal()">Fechar</button></div>`);
+  <div class="actions"><button class="ghost excel-filter-btn" style="width:auto;text-transform:none;letter-spacing:0;font-weight:600;padding:10px 16px;border:1px solid #d6ddd7;border-radius:10px" onclick="retExcelMenu(event)">⬇ Baixar Excel ▾</button><button class="primary" onclick="closeModal()">Fechar</button></div>`);
   mfAplica('ret')
 } window.openReturnsPanel=openReturnsPanel;
 
@@ -2615,9 +2615,17 @@ function retExportRows(rows){const n=Math.max(1,...rows.map(r=>todosRetornos(r).
   return rows.map(r=>{const o={RGD:r.rgd,CATEGORIA:r.category||'',APOS_IATF:Number(r.cycle)};const t=todosRetornos(r);
     for(let i=0;i<n;i++){const x=t[i]||{};o[`RETORNO_${i+1}_DATA`]=fmtDate(x.return)||'';o[`RETORNO_${i+1}_TOURO`]=x.returnSire||'';o[`RETORNO_${i+1}_RESULTADO`]=normResult(x.returnResult)||''}
     o.AGORA=retAgora(r);return o})}
-function exportReturns(){
+// Baixar Excel ▾: escolhe o que sai — igual à tela (com o filtro), só com resultado, só esperando toque ou tudo
+const retUltRes=r=>{const t=todosRetornos(r);return normResult((t[t.length-1]||{}).returnResult)};
+function retExcelMenu(ev){ev.preventDefault();ev.stopPropagation();closeExcelFilter();
+  const ops=[['tela','Igual à tela (com o filtro)'],['res','Só com resultado'],['esp','Só esperando toque'],['tudo','Tudo']];
+  const d=document.createElement('div');d.id='excelFilterPopup';d.className='excel-popup';
+  d.innerHTML=ops.map(([k,t])=>`<button style="display:block;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:7px;cursor:pointer;font:600 14px system-ui,sans-serif" onmouseenter="this.style.background='#e8f3ec'" onmouseleave="this.style.background=''" onclick="closeExcelFilter();exportReturns('${k}')">${t}</button>`).join('');
+  document.body.appendChild(d);const r=ev.currentTarget.getBoundingClientRect(),h=d.offsetHeight;d.style.left=Math.max(10,Math.min(r.left,innerWidth-250))+'px';d.style.top=Math.max(10,r.top-h-6)+'px'} window.retExcelMenu=retExcelMenu;
+function exportReturns(modo='tela'){
   const vis=new Set($$('#modalBody tbody tr').filter(t=>t.style.display!=='none').map(t=>t.dataset.id));
-  const rows=returnRows().filter(r=>!vis.size||vis.has(r.id));
+  const rows=returnRows().filter(r=>modo==='tudo'?true:modo==='res'?!!retUltRes(r):modo==='esp'?!retUltRes(r):(!vis.size||vis.has(r.id)));
+  if(!rows.length)return alert('Nenhum retorno pra baixar com essa escolha.');
   jsonToXlsx(retExportRows(rows),'retornos_'+fileSafe(activeSeason().name)+'.xlsx','Retornos');
 } window.exportReturns=exportReturns;
 function setPrtResult(rgd,v){
