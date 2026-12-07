@@ -386,7 +386,17 @@ button.btn-prev.falta{background:#fde7e5!important;border-color:#e9a59c!importan
 /* caixa de digitar sempre do tamanho da célula inteira (o dono pediu: nada de caixinha menor dentro da célula) */
 td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border-box}
 /* colunas de escolher (Resultado, Retorno, Monta, Tipo): sem setinha; clicar na célula já abre a lista */
-#pageSub{display:none!important}input[type=date].dt-vazia:not(:focus){color:transparent}
+#pageSub{display:none!important}
+/* topo da IATF: coluna da esquerda = IATF + Criar / Data da IATF / Data do toque; botões 2x2 no meio; resumo à direita */
+.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.it-esq{display:grid;gap:5px;width:290px}.it-esq .it-l{display:flex;gap:6px}.it-esq .it-l select{flex:1;min-width:0}
+.it-esq .date-box{justify-content:space-between;padding:2px 4px 2px 10px}.it-esq .date-box label{white-space:nowrap}.it-esq .date-box .input{width:150px;min-width:0}
+.it-btns{display:grid;grid-template-columns:auto auto;gap:6px}
+.it-btns button{border-radius:9px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
+.it-btns .it-mat{font-weight:800}
+.it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{background:#eaf0ec}
+.it-topo .fiv-resumo.inline{margin:0}.it-btns button.btn-prev{font-size:13px!important;padding:8px 14px!important;align-self:auto}
+@media(max-width:760px){.it-esq{width:100%}.it-btns{width:100%;grid-template-columns:1fr 1fr}}input[type=date].dt-vazia:not(:focus){color:transparent}
 td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList])::-webkit-calendar-picker-indicator{opacity:0!important}
 </style>
 </head>
@@ -2184,17 +2194,13 @@ function iatfPage(){
   $('#content').innerHTML=`
   ${bullDatalist()}${animalDatalist()}<datalist id="resultList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
   <div class="iatf-page">
-  <div class="toolbar" style="margin-bottom:9px">
-    <div class="filters">
-      ${seletorIatfHTML()}
-      ${caixaTopo('data',`Data da ${iatfCycle}ª IATF`,cycleDate(iatfCycle),`<input type="date" class="input" style="min-width:145px" value="${esc(cycleDate(iatfCycle))}" onchange="setCycleDate(${iatfCycle},this.value)">`)}${caixaTopo('toque','Data do Toque',toqueDate(iatfCycle),`<input type="date" class="input" style="min-width:145px" value="${esc(toqueDate(iatfCycle))}" onchange="setToqueDate(${iatfCycle},this.value)">`)}
+  <div class="it-topo">
+    <div class="it-esq">
+      <div class="it-l">${seletorIatfHTML()}</div>
+      ${caixaTopo('data',`Data da ${iatfCycle}ª IATF`,cycleDate(iatfCycle),`<input type="date" class="input" value="${esc(cycleDate(iatfCycle))}" onchange="setCycleDate(${iatfCycle},this.value)">`)}${caixaTopo('toque','Data do toque',toqueDate(iatfCycle),`<input type="date" class="input" value="${esc(toqueDate(iatfCycle))}" onchange="setToqueDate(${iatfCycle},this.value)">`)}
     </div>
-  </div>
-  <div class="toolbar">
-    <div class="filters">
-      <button class="primary" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="ghost" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="ghost" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="ghost btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button>
-      <div id="iatfResumo" class="fiv-resumo inline"></div>
-    </div>
+    <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="it-min" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="it-min" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="it-min btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button></div>
+    <div id="iatfResumo" class="fiv-resumo inline"></div>
   </div>
   <div id="iatfTable"></div>
   </div>`;
