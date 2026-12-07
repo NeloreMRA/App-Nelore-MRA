@@ -2457,18 +2457,19 @@ function updateIatfResult(id,val,el){
 
 /* FILTRO ▼ NOS TÍTULOS DAS JANELAS Retornos e PRTs — igual Excel: marca os valores que quer ver.
    Filtra escondendo as linhas (cada <tr> guarda o valor em data-f-<coluna>). Fica valendo enquanto o app está aberto. */
-const mfFiltros={ret:{},prt:{}};let mfCtx=null;
+const mfFiltros={ret:{},prt:{}},mfOrdem={};let mfCtx=null;
+const mfChave=v=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v);return m?m[3]+m[2]+m[1]:v};
 const mfMostra=v=>v===''?'(Vazio)':v;
 function mfHead(p,c,label){return `<button class="excel-filter-btn mf-btn ${mfFiltros[p][c]?'active':''}" data-mf="${p}:${c}" onclick="mfAbre(event,'${p}','${c}')"><span>${label}</span><span class="filter-arrow">▼</span></button>`}
 function mfLinhas(p){return $$('#modalBody tbody tr').filter(tr=>tr.dataset.fRgd!==undefined)}
-function mfAplica(p){const f=mfFiltros[p];mfLinhas(p).forEach(tr=>{const ok=Object.keys(f).every(c=>f[c].has(tr.dataset['f'+c[0].toUpperCase()+c.slice(1)]??''));tr.style.display=ok?'':'none';if(!ok){const ck=tr.querySelector('input[type=checkbox]');if(ck)ck.checked=false}});
+function mfAplica(p){const f=mfFiltros[p],o=mfOrdem[p];if(o){const k='f'+o.c[0].toUpperCase()+o.c.slice(1),ls=mfLinhas(p);ls.sort((a,b)=>o.dir*mfChave(a.dataset[k]??'').localeCompare(mfChave(b.dataset[k]??''),'pt-BR',{numeric:true})).forEach(tr=>tr.parentNode.appendChild(tr))}mfLinhas(p).forEach(tr=>{const ok=Object.keys(f).every(c=>f[c].has(tr.dataset['f'+c[0].toUpperCase()+c.slice(1)]??''));tr.style.display=ok?'':'none';if(!ok){const ck=tr.querySelector('input[type=checkbox]');if(ck)ck.checked=false}});
   $$('#modalBody .mf-btn').forEach(b=>{const [pp,c]=b.dataset.mf.split(':');b.classList.toggle('active',!!mfFiltros[pp][c])})}
 function mfMarcar(cls,on){$$('.'+cls).forEach(x=>{if(x.closest('tr')?.style.display!=='none')x.checked=on})} window.mfMarcar=mfMarcar;
 function mfAbre(ev,p,c){ev.preventDefault();ev.stopPropagation();closeExcelFilter();
   const k='f'+c[0].toUpperCase()+c.slice(1),vals=[...new Set(mfLinhas(p).map(tr=>tr.dataset[k]??''))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
   const sel=mfFiltros[p][c]||new Set(vals);mfCtx={p,c,vals,sel:new Set([...sel].filter(v=>vals.includes(v)))};
   const d=document.createElement('div');d.id='excelFilterPopup';d.className='excel-popup';
-  d.innerHTML=`<input class="excel-search" placeholder="Buscar... (Enter aplica)" oninput="mfBusca(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();mfOk(true)}">
+  d.innerHTML=`<div class="excel-sort-row"><button onclick="mfOrdena(1)">A→Z ▲</button><button onclick="mfOrdena(-1)">Z→A ▼</button></div><input class="excel-search" placeholder="Buscar... (Enter aplica)" oninput="mfBusca(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();mfOk(true)}">
   <label class="excel-check-all"><input id="mfTodos" type="checkbox" ${mfCtx.sel.size===vals.length?'checked':''} onchange="mfTodos(this.checked)"><span>Selecionar tudo</span></label>
   <div class="excel-values">${vals.map((v,i)=>`<label class="excel-value" data-search="${esc(mfMostra(v)).toLowerCase()}"><input type="checkbox" data-i="${i}" ${mfCtx.sel.has(v)?'checked':''} onchange="mfCtx.sel[this.checked?'add':'delete'](mfCtx.vals[${i}]);$('#mfTodos').checked=mfCtx.sel.size===mfCtx.vals.length"><span>${esc(mfMostra(v))}</span></label>`).join('')}</div>
   <div class="excel-actions"><button class="excel-clear" onclick="mfLimpa()">Limpar filtro</button><button class="excel-ok" onclick="mfOk()">OK</button></div>`;
@@ -2479,6 +2480,7 @@ function mfTodos(on){$$('#excelFilterPopup .excel-value').forEach(x=>{if(x.class
 function mfOk(busca){if(!mfCtx)return;let sel=mfCtx.sel;const q=($('#excelFilterPopup .excel-search')||{}).value;
   if(q&&q.trim()){const vis=new Set($$('#excelFilterPopup .excel-value').filter(x=>!x.classList.contains('hidden')).map(x=>mfCtx.vals[+x.querySelector('input').dataset.i]));sel=busca?vis:new Set([...sel].filter(v=>vis.has(v)));if(!sel.size)return}
   if(sel.size===mfCtx.vals.length)delete mfFiltros[mfCtx.p][mfCtx.c];else mfFiltros[mfCtx.p][mfCtx.c]=new Set(sel);const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfOk=mfOk;
+function mfOrdena(dir){if(!mfCtx)return;const p=mfCtx.p;mfOrdem[p]={c:mfCtx.c,dir};closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfOrdena=mfOrdena;
 function mfLimpa(){if(!mfCtx)return;delete mfFiltros[mfCtx.p][mfCtx.c];const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfLimpa=mfLimpa;
 /* PAINEL DE PRTs — devolver manualmente para uma IATF */
 function openPrtPanel(){
