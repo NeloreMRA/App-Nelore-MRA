@@ -385,8 +385,8 @@ button.btn-prev.falta{background:#fde7e5!important;border-color:#e9a59c!importan
 
 /* caixa de digitar sempre do tamanho da célula inteira (o dono pediu: nada de caixinha menor dentro da célula) */
 td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border-box}
-/* colunas de escolher (Resultado, Retorno, Monta, Tipo): setinha ▾ sempre aparecendo; clicar nela abre a lista */
-td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%235d6a62'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 6px center!important;padding-right:20px!important;cursor:pointer}
+/* colunas de escolher (Resultado, Retorno, Monta, Tipo): sem setinha; clicar na célula já abre a lista */
+#pageSub{display:none!important}input[type=date].dt-vazia:not(:focus){color:transparent}
 td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList])::-webkit-calendar-picker-indicator{opacity:0!important}
 </style>
 </head>
@@ -2631,7 +2631,7 @@ let retForamAberto=false;
 function openReturnsPanel(){
   const todas=returnRows(),list=todas.filter(r=>!retFoi(r)),foram=todas.filter(r=>retFoi(r));
   const cor=v=>v==='P'?'#216440':v==='V'?'#9b3127':v==='PRT'?'#875716':'';
-  const head=`<div class="rt-topo"><h2>Retornos — ${esc(activeSeason().name)}</h2><div><button class="ghost excel-filter-btn" style="width:auto;text-transform:none;letter-spacing:0;font-weight:600;padding:10px 16px;border:1px solid #d6ddd7;border-radius:10px" onclick="retExcelMenu(event)">⬇ Baixar Excel ▾</button><button class="primary" onclick="closeModal()">Fechar</button></div></div>${bullDatalist()}<datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>`;
+  const head=`<div class="rt-topo"><h2>Retornos — ${esc(activeSeason().name)}</h2><div><button class="ghost excel-filter-btn" style="width:auto;text-transform:none;letter-spacing:0;font-weight:600;padding:10px 16px;border:1px solid #d6ddd7;border-radius:10px" onclick="retExcelMenu(event)">⬇ Baixar Excel ▾</button></div></div>${bullDatalist()}<datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>`;
   const fim='';
   if(!todas.length)return openModal(`${head}<div class="notice green">Nenhum retorno lançado nesta estação.</div>${fim}`);
   const nMax=Math.max(1,...list.map(r=>todosRetornos(r).length)),nCol=nMax+(list.some(r=>todosRetornos(r).length===nMax&&retPodeNovo(r))?1:0);
@@ -4452,12 +4452,12 @@ async function bootAuth(){
 }
 bootAuth();
 
-// setinha das colunas de escolher: clicar no canto direito abre uma listinha do próprio app (o showPicker do navegador não abria)
+// colunas de escolher: clicar na célula já abre uma listinha do próprio app (digitar fecha e vale o que digitou)
 const LISTA_SETA=/^(fivResultList|resultList|retResList|montaResList|fivTipoList)$/;
 function fecharListaSeta(){const m=document.getElementById('listaSeta');if(m)m.remove()}
 document.addEventListener('mousedown',e=>{const m=document.getElementById('listaSeta');if(m&&!m.contains(e.target))fecharListaSeta()},true);
 document.addEventListener('click',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||!LISTA_SETA.test(el.getAttribute('list')||''))return;
-  const r=el.getBoundingClientRect();if(e.clientX<r.right-26)return;
+  const r=el.getBoundingClientRect();
   const dl=document.getElementById(el.getAttribute('list'));const ops=dl?[...dl.options].map(o=>o.value).filter(Boolean):[];if(!ops.length)return;
   fecharListaSeta();const m=document.createElement('div');m.id='listaSeta';
   m.style.cssText=`position:fixed;z-index:9999;left:${Math.max(4,r.left)}px;top:${r.bottom+2}px;min-width:${Math.max(80,r.width)}px;background:#fff;border:1px solid #cfd8d2;border-radius:8px;box-shadow:0 8px 24px #0003;padding:4px 0;font:600 14px system-ui,sans-serif`;
@@ -4467,5 +4467,16 @@ document.addEventListener('click',e=>{const el=e.target;if(!el||el.tagName!=='IN
   document.body.appendChild(m);const mb=m.getBoundingClientRect();if(mb.bottom>innerHeight-4)m.style.top=Math.max(4,r.top-mb.height-2)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharListaSeta()},true);
 document.addEventListener('scroll',fecharListaSeta,true);
+document.addEventListener('input',e=>{if(e.isTrusted)fecharListaSeta()},true);
+// clicar numa célula seleciona o texto já no 1º clique (o navegador desfazia a seleção ao soltar o mouse) e
+// clicar na borda da célula (fora da caixinha) também entra nela
+let _focoClique=null;
+document.addEventListener('mousedown',e=>{const t=e.target;if(t&&t.tagName==='TD'){const i=t.querySelector(':scope > input.cell-input:not([disabled]),:scope > select.cell-input');if(i&&!i.contains(e.target)){e.preventDefault();i.focus();if(i.select)i.select();i.click()}}
+  _focoClique=(t&&t.tagName==='INPUT'&&t.classList.contains('cell-input')&&document.activeElement!==t)?t:null},true);
+document.addEventListener('mouseup',e=>{if(_focoClique&&e.target===_focoClique&&_focoClique.type!=='date'){e.preventDefault();if(_focoClique.select)_focoClique.select()}_focoClique=null},true);
+// data vazia: some o dd/mm/aaaa (fica só o calendariozinho)
+function marcaDatasVazias(){document.querySelectorAll('input[type=date]').forEach(i=>i.classList.toggle('dt-vazia',!i.value))}
+new MutationObserver(()=>{cancelAnimationFrame(window._dtv);window._dtv=requestAnimationFrame(marcaDatasVazias)}).observe(document.body,{childList:true,subtree:true});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.type==='date')e.target.classList.toggle('dt-vazia',!e.target.value)},true));
 </script>
 </body></html>
