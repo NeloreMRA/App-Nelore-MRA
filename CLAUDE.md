@@ -231,3 +231,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - + Matriz, situação separada (sempre aparecem todos, mesmo com 0): Vazia na IATF, PRT → Vazia, Vazia no retorno, Nova (essas 4 já marcadas), PRT, Retorno sem toque, Em outra IATF sem resultado, Prenha.
 - Retornos: sem coluna "Agora" (o dono achou confuso); "Após a" virou "Veio da". Quem foi pra outra IATF: o bloco seguinte ao último retorno mostra "Foi pra Xª IATF" (sem campos); bloco vazio editável só pra quem deu V e não foi pra IATF. O Excel continua com a coluna AGORA.
 - Retornos: "Foi pra Xª IATF" é uma caixa quadrada (.rg-foi) ocupando o bloco todo, pra não parecer etiqueta de categoria.
+- + Matriz (simplificado de novo): só Vazia na IATF, PRT → Vazia, Vazia no retorno, Nova (marcadas) e IATF sem resultado. PRT, Retorno sem toque e Prenha nem aparecem.
