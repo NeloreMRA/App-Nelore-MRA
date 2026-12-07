@@ -996,7 +996,10 @@ function bind(){
 function pageAllowed(p){return !ALLOWED_PAGES||ALLOWED_PAGES.includes(p)}
 function firstAllowedPage(){const all=['dashboard','animals','iatf','stock','acasal','fiv','embrioes','deleted','settings'];return all.find(pageAllowed)||'dashboard'}
 function applyAllowedPages(){$$('.nav').forEach(b=>b.style.display=pageAllowed(b.dataset.page)?'':'none');if(!pageAllowed(page)){page=firstAllowedPage();$$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===page))}}
-function go(p){if(!pageAllowed(p))p=firstAllowedPage();page=p;$$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
+function go(p){if(!pageAllowed(p))p=firstAllowedPage();
+  // trocou de tela: os filtros ▼ das tabelas limpam (o Dashboard tem os dele e fica como está)
+  if(p!==page){Object.keys(excelFilters).forEach(k=>excelFilters[k]={});if(typeof mfFiltros!=='undefined')Object.keys(mfFiltros).forEach(k=>mfFiltros[k]={})}
+  page=p;$$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
 // celular: o menu de baixo rola pro lado — deixa o botão da tela aberta visível
 /* CELULAR: barra de baixo com 5 telas fixas + "☰ Mais" (o resto, estação, voltar pro App e Sair).
    Respeita as telas liberadas pro usuário; se forem até 6, aparecem todas e não tem "Mais". */
@@ -1709,7 +1712,8 @@ function renderByKind(k){
 function excelApply(){if(!excelFilterContext)return;const {kind,key,values}=excelFilterContext;let selected=excelFilterContext.selected;
   // digitou na busca: vale só o que aparece na lista (marcado), igual Excel
   const q=($('#excelFilterPopup .excel-search')||{}).value;if(q&&q.trim()){const vis=new Set(excelVisiveis().map(i=>values[i]));selected=new Set([...selected].filter(v=>vis.has(v)));if(!selected.size)return}if(selected.size===values.length)delete excelFilters[kind][key];else excelFilters[kind][key]=[...selected];const k=kind;novaOrdem(k);closeExcelFilter();renderByKind(k)} window.excelApply=excelApply;
-function excelClear(){if(!excelFilterContext)return;const {kind,key}=excelFilterContext;delete excelFilters[kind][key];const k=kind;novaOrdem(k);closeExcelFilter();renderByKind(k)} window.excelClear=excelClear;
+// Limpar filtro = limpa TODOS os filtros ▼ da tabela (não só da coluna clicada)
+function excelClear(){if(!excelFilterContext)return;const {kind,key}=excelFilterContext;excelFilters[kind]={};const k=kind;novaOrdem(k);closeExcelFilter();renderByKind(k)} window.excelClear=excelClear;
 function excelSort(dir){if(!excelFilterContext)return;const {kind,key}=excelFilterContext;if(kind==='animals')animalSort={key,dir};else if(kind==='iatf')iatfSort={key,dir};else if(kind==='acasal')acasalSort={key,dir};else if(kind==='embrioes')embrioesSort={key,dir};else if(kind==='fiv')fivSort={key,dir};else if(kind==='monta')montaSort={key,dir};else stockSort={key,dir};novaOrdem(kind);closeExcelFilter();renderByKind(kind)} window.excelSort=excelSort;
 document.addEventListener('click',e=>{const p=$('#excelFilterPopup');if(p&&!p.contains(e.target)&&!e.target.closest('.excel-filter-btn'))closeExcelFilter()});
 
@@ -2498,7 +2502,7 @@ function mfOk(busca){if(!mfCtx)return;let sel=mfCtx.sel;const q=($('#excelFilter
   if(q&&q.trim()){const vis=new Set($$('#excelFilterPopup .excel-value').filter(x=>!x.classList.contains('hidden')).map(x=>mfCtx.vals[+x.querySelector('input').dataset.i]));sel=busca?vis:new Set([...sel].filter(v=>vis.has(v)));if(!sel.size)return}
   if(sel.size===mfCtx.vals.length)delete mfFiltros[mfCtx.p][mfCtx.c];else mfFiltros[mfCtx.p][mfCtx.c]=new Set(sel);const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfOk=mfOk;
 function mfOrdena(dir){if(!mfCtx)return;const p=mfCtx.p;mfOrdem[p]={c:mfCtx.c,dir};closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfOrdena=mfOrdena;
-function mfLimpa(){if(!mfCtx)return;delete mfFiltros[mfCtx.p][mfCtx.c];const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfLimpa=mfLimpa;
+function mfLimpa(){if(!mfCtx)return;mfFiltros[mfCtx.p]={};const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfLimpa=mfLimpa;
 /* PAINEL DE PRTs — devolver manualmente para uma IATF */
 function openPrtPanel(){
   const ordem=categories();
