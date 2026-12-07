@@ -2692,7 +2692,7 @@ function retExcelMenu(ev){ev.preventDefault();ev.stopPropagation();closeExcelFil
 function exportReturns(modo='tudo'){
   if(modo==='tudo')return jsonToXlsx(retExportRows(returnRows()),'retornos_'+fileSafe(activeSeason().name)+'.xlsx','Retornos');
   const D=modo,out=[];
-  seasonRows().forEach(r=>todosRetornos(r).forEach((x,i)=>{if(x.returnToque===D)out.push({DATA_TOQUE:fmtDate(D),RGD:r.rgd,CATEGORIA:r.category||'',TOURO_IATF:r.firstSire||'',RETORNO:(i+1)+'º',DATA_RETORNO:fmtDate(x.return)||'',TOURO_RETORNO:x.returnSire||'',RESULTADO:normResult(x.returnResult)||''})}));
+  seasonRows().forEach(r=>todosRetornos(r).forEach((x,i)=>{if(x.returnToque===D)out.push({DATA_TOQUE:fmtDate(D),RGD:r.rgd,CATEGORIA:r.category||'',TOURO_IATF:r.firstSire||'',DATA_RETORNO:fmtDate(x.return)||'',TOURO_RETORNO:x.returnSire||'',RESULTADO:normResult(x.returnResult)||''})}));
   out.sort((a,b)=>String(a.RGD).localeCompare(String(b.RGD),'pt-BR',{numeric:true}));
   if(!out.length)return alert('Nada nesse toque.');
   jsonToXlsx(out,'toque_retorno_'+fmtDate(D).replace(/\//g,'-')+'.xlsx','Toque '+fmtDate(D).replace(/\//g,'-'));
