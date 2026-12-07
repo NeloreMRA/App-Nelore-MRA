@@ -394,7 +394,7 @@ td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border
 .it-btns{display:grid;grid-template-columns:auto auto;gap:6px}
 .it-btns button{border-radius:9px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
 .it-btns .it-mat{font-weight:800}
-.it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{background:#eaf0ec}
+.it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{filter:brightness(.97)}.it-btns .it-prt{background:#fff4e0;border-color:#efd8a6;color:#8a5a12}.it-btns .it-ret{background:#e9f1fb;border-color:#c8d8f1;color:#2c4a86}.it-btns .it-exc{color:#a33627}
 .it-topo .fiv-resumo.inline{margin:0}.it-btns button.btn-prev{font-size:13px!important;padding:8px 14px!important;align-self:auto}
 @media(max-width:760px){.it-esq{width:100%}.it-btns{width:100%;grid-template-columns:1fr 1fr}}input[type=date].dt-vazia:not(:focus){color:transparent}
 td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList])::-webkit-calendar-picker-indicator{opacity:0!important}
@@ -2205,7 +2205,7 @@ function iatfPage(){
       <div class="it-l">${seletorIatfHTML()}</div>
       ${caixaTopo('data',`Data da ${iatfCycle}ª IATF`,cycleDate(iatfCycle),`<input type="date" class="input" value="${esc(cycleDate(iatfCycle))}" onchange="setCycleDate(${iatfCycle},this.value)">`)}${caixaTopo('toque','Data do toque',toqueDate(iatfCycle),`<input type="date" class="input" value="${esc(toqueDate(iatfCycle))}" onchange="setToqueDate(${iatfCycle},this.value)">`)}
     </div>
-    <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="it-min" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="it-min" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="it-min btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button></div>
+    <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="it-min it-prt" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="it-min it-ret" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="it-min btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button></div>
     <div id="iatfResumo" class="fiv-resumo inline"></div>
   </div>
   <div id="iatfTable"></div>
@@ -3449,17 +3449,15 @@ function fivPage(){
   $('#content').innerHTML=`
   ${bullDatalist()}${animalDatalist()}<datalist id="fivResultList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist><datalist id="fivTipoList"><option value="Fresco"></option><option value="VIT"></option><option value="DT"></option></datalist>
   <div class="fiv-page">
-  <div class="toolbar" style="margin-bottom:9px">
-    <div class="filters">
-      ${lista.length?`<select id="fivSel" onchange="selectFiv(this.value)">${lista.map(d=>`<option value="${esc(d)}" ${d===atual?'selected':''}>${esc(fivNome(d))}</option>`).join('')}</select>`:''}<button class="ghost" onclick="openCriarFiv()">+ Criar FIV</button>
-      ${atual!==null?`${caixaTopo('data','Data da FIV',atual,`<input type="date" class="input" style="min-width:145px" value="${esc(atual)}" onchange="mudarDataFiv(this.value,this)">`)}${caixaTopo('toque','Data do Toque',fivToque(atual),`<input type="date" class="input" style="min-width:145px" value="${esc(fivToque(atual))}" onchange="setFivToque(this.value)">`)}${caixaTopo('local','Local',fivLocal(atual),`<input class="input" id="fivLocal" style="min-width:0;width:150px" value="${esc(fivLocal(atual))}" onchange="setFivLocal(this.value)" onkeydown="if(event.key==='Enter')this.blur()">`)}`:''}
+  <div class="it-topo">
+    <div class="it-esq">
+      <div class="it-l">${lista.length?`<select id="fivSel" onchange="selectFiv(this.value)">${lista.map(d=>`<option value="${esc(d)}" ${d===atual?'selected':''}>${esc(fivNome(d))}</option>`).join('')}</select>`:''}<button class="ghost" onclick="openCriarFiv()">+ Criar</button></div>
+      ${atual!==null?`${caixaTopo('data','Data da FIV',atual,`<input type="date" class="input" value="${esc(atual)}" onchange="mudarDataFiv(this.value,this)">`)}${caixaTopo('toque','Data do toque',fivToque(atual),`<input type="date" class="input" value="${esc(fivToque(atual))}" onchange="setFivToque(this.value)">`)}${caixaTopo('local','Local',fivLocal(atual),`<input class="input" id="fivLocal" value="${esc(fivLocal(atual))}" onchange="setFivLocal(this.value)" onkeydown="if(event.key==='Enter')this.blur()">`)}`:''}
     </div>
+    ${atual!==null?`<div class="it-btns"><button class="primary it-mat" onclick="addBlankFiv()">+ Linha em branco</button><button class="it-min" onclick="openFivEntryModal()">+ Cadastrar em tela</button><button class="it-min it-prt" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button><button class="it-min it-exc" onclick="excluirFivVazia()">Excluir esta FIV</button></div>
+    <div id="fivResumo" class="fiv-resumo inline"></div>`:''}
   </div>
-  ${atual===null?`<div class="notice">Nenhuma FIV nesta estação. Clique em <strong>+ Criar FIV</strong> e escolha a data.</div>`:`
-  <div class="toolbar">
-    <div class="quick-add fiv-qa"><button class="primary" onclick="addBlankFiv()">+ Linha em branco</button><button class="ghost" onclick="openFivEntryModal()">+ Cadastrar em tela</button><button class="ghost" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button><div id="fivResumo" class="fiv-resumo inline"></div></div>
-    <button class="mini" style="color:#a33627;border-color:#e7bbb5" onclick="excluirFivVazia()">Excluir esta FIV</button>
-  </div>
+  ${atual===null?`<div class="notice">Nenhuma FIV nesta estação. Clique em <strong>+ Criar</strong> e escolha a data.</div>`:`
   <div id="fivTable"></div>`}
   </div>`;
   renderFivTable();
