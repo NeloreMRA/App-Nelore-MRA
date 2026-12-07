@@ -2511,15 +2511,16 @@ function returnRows(){
   const sr=seasonRows(),ult=r=>{const t=todosRetornos(r);return String((t[t.length-1]||{}).return||'')};
   return sr.filter(r=>todosRetornos(r).length).sort((a,b)=>ult(b).localeCompare(ult(a))||Number(b.cycle)-Number(a.cycle)||String(a.rgd).localeCompare(String(b.rgd),'pt-BR',{numeric:true}));
 }
+// IATF pra onde ela foi depois desta (0 = não foi pra nenhuma)
+function retFoi(r){const dep=seasonRows().filter(x=>x.rgd===r.rgd&&Number(x.cycle)>Number(r.cycle)).map(x=>Number(x.cycle));return dep.length?Math.min(...dep):0}
 function retAgora(r){
-  const dep=seasonRows().filter(x=>x.rgd===r.rgd&&Number(x.cycle)>Number(r.cycle)).map(x=>Number(x.cycle));
-  if(dep.length)return `Foi pra ${Math.max(...dep)}ª IATF`;
+  const f=retFoi(r);if(f)return `Foi pra ${f}ª IATF`;
   const t=todosRetornos(r),u=t[t.length-1]||{},v=normResult(u.returnResult);
   return v==='P'?'Prenha':v==='V'?'Vazia':v==='PRT'?'PRT':'Esperando toque';
 }
 // pega/grava o retorno i da linha (i = retAnt.length é o atual; i = total é um NOVO, só se o último deu V)
 function retGet(r,i){const a=retAnt(r);return i<a.length?a[i]:i===a.length&&hasReturn(r)?{return:r.return,returnSire:r.returnSire,returnResult:r.returnResult}:null}
-function retPodeNovo(r){const t=todosRetornos(r);return !t.length||normResult(t[t.length-1].returnResult)==='V'}
+function retPodeNovo(r){const t=todosRetornos(r);return !retFoi(r)&&(!t.length||normResult(t[t.length-1].returnResult)==='V')}
 function editRet(id,i,campo,val,el){
   const r=db.iatf.find(x=>x.id===id);if(!r)return;val=String(val||'').trim();
   if(campo==='returnSire'&&val&&!sireExists(val)){alert(`O touro "${val}" não existe no Estoque.`);el.value=el.dataset.prev||'';return}
@@ -2572,21 +2573,22 @@ function abrirPrevisaoDoses(){
 function openReturnsPanel(){
   const list=returnRows();
   if(!list.length)return openModal(`<h2>Retornos</h2><div class="notice green">Nenhum retorno lançado nesta estação. Preencha Retorno (data) e Touro Retorno na tabela da IATF.</div><div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
-  const nMax=Math.max(...list.map(r=>todosRetornos(r).length)),nCol=nMax+(list.some(r=>todosRetornos(r).length===nMax&&retPodeNovo(r))?1:0);
+  const nMax=Math.max(...list.map(r=>todosRetornos(r).length)),nCol=nMax+(list.some(r=>todosRetornos(r).length===nMax&&(retPodeNovo(r)||retFoi(r)))?1:0);
   const G=[...Array(nCol).keys()],cor=v=>v==='P'?'#216440':v==='V'?'#9b3127':v==='PRT'?'#875716':'';
   const bloco=(r,i)=>{const x=retGet(r,i),livre=!x&&i===todosRetornos(r).length&&retPodeNovo(r);
+    if(!x&&i===todosRetornos(r).length&&retFoi(r))return `<td colspan="3" class="rg-ini"><span class="badge qa-nova">Foi pra ${retFoi(r)}ª IATF</span></td>`;
     if(!x&&!livre)return `<td class="rg-ini"></td><td></td><td></td>`;
     const k=`${r.id}_${i}`,v=x?normResult(x.returnResult):'';
     return `<td class="rg-ini"><input class="cell-input nav-rd${i}" type="date" data-k="${k}_d" value="${esc(x?x.return||'':'')}" onchange="editRet('${r.id}',${i},'return',this.value,this)"></td>
       <td><input class="cell-input nav-rt${i}" list="bullsList" data-k="${k}_t" data-prev="${esc(x?x.returnSire||'':'')}" value="${esc(x?x.returnSire||'':'')}" placeholder="${livre?'＋ touro':'—'}" onfocus="this.select()" onkeydown="iatfEnter(event,'nav-rt${i}')" onchange="editRet('${r.id}',${i},'returnSire',this.value,this)"></td>
       <td><div class="rg-res"><input class="cell-input iatf-result nav-rr${i}" list="retResList" maxlength="3" data-k="${k}_r" style="color:${cor(v)}" value="${esc(v)}" placeholder="—" ${x?'':'disabled'} oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-rr${i}')" onchange="editRet('${r.id}',${i},'returnResult',this.value,this)">${x?`<button class="rg-x" title="Excluir este retorno" onclick="excluirRet('${r.id}',${i})">🗑</button>`:''}</div></td>`};
-  const dt=(r,i)=>{const x=retGet(r,i);return x?{d:fmtDate(x.return)||'',t:x.returnSire||'',r:normResult(x.returnResult)||''}:{d:'',t:'',r:''}};
+  const dt=(r,i)=>{const x=retGet(r,i);if(!x&&i===todosRetornos(r).length&&retFoi(r)){const f=`Foi pra ${retFoi(r)}ª IATF`;return {d:f,t:f,r:f}}return x?{d:fmtDate(x.return)||'',t:x.returnSire||'',r:normResult(x.returnResult)||''}:{d:'',t:'',r:''}};
   openModal(`<h2>Retornos — ${esc(activeSeason().name)}</h2>${bullDatalist()}<datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
   <div class="table-wrap mf-grande ret-tab"><table><thead>
-    <tr class="rg-top"><th colspan="4"></th>${G.map(i=>`<th colspan="3" class="rg-ini rg-g">${i+1}º Retorno</th>`).join('')}<th></th></tr>
-    <tr><th>${mfHead('ret','rgd','RGD')}</th><th>${mfHead('ret','cat','Categoria')}</th><th>${mfHead('ret','apos','Após a')}</th><th>${mfHead('ret','agora','Agora')}</th>${G.map(i=>`<th class="rg-ini">${mfHead('ret','d'+i,'Data')}</th><th>${mfHead('ret','t'+i,'Touro')}</th><th>${mfHead('ret','r'+i,'Result.')}</th>`).join('')}</tr></thead><tbody>
-  ${list.map(r=>{const ag=retAgora(r);return `<tr data-id="${r.id}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" data-f-agora="${esc(ag)}" ${G.map(i=>{const v=dt(r,i);return `data-f-d${i}="${esc(v.d)}" data-f-t${i}="${esc(v.t)}" data-f-r${i}="${v.r}"`}).join(' ')}>
-    <td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td><td><span class="badge ${ag==='Prenha'?'res-p':ag==='Vazia'?'res-v':ag==='PRT'?'res-m':ag.startsWith('Foi')?'qa-nova':'res-none'}">${esc(ag)}</span></td>${G.map(i=>bloco(r,i)).join('')}</tr>`}).join('')}
+    <tr class="rg-top"><th colspan="3"></th>${G.map(i=>`<th colspan="3" class="rg-ini rg-g">${i+1}º Retorno</th>`).join('')}</tr>
+    <tr><th>${mfHead('ret','rgd','RGD')}</th><th>${mfHead('ret','cat','Categoria')}</th><th>${mfHead('ret','apos','Veio da')}</th>${G.map(i=>`<th class="rg-ini">${mfHead('ret','d'+i,'Data')}</th><th>${mfHead('ret','t'+i,'Touro')}</th><th>${mfHead('ret','r'+i,'Result.')}</th>`).join('')}</tr></thead><tbody>
+  ${list.map(r=>{return `<tr data-id="${r.id}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" ${G.map(i=>{const v=dt(r,i);return `data-f-d${i}="${esc(v.d)}" data-f-t${i}="${esc(v.t)}" data-f-r${i}="${v.r}"`}).join(' ')}>
+    <td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td>${G.map(i=>bloco(r,i)).join('')}</tr>`}).join('')}
   </tbody></table></div>
   <div class="actions"><button class="ghost excel-filter-btn" style="width:auto;text-transform:none;letter-spacing:0;font-weight:600;padding:10px 16px;border:1px solid #d6ddd7;border-radius:10px" onclick="retExcelMenu(event)">⬇ Baixar Excel ▾</button><button class="primary" onclick="closeModal()">Fechar</button></div>`);
   mfAplica('ret')
