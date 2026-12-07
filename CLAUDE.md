@@ -243,3 +243,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - IATF topo (opção A aprovada): coluna esquerda IATF+Criar / Data da IATF / Data do toque (`.it-esq`), botões 2x2 (+ Matriz negrito; PRTs, Retornos, Previsão em cinza claro `.it-min`), resumo à direita na mesma linha.
 - Filtros ▼ (app Cobertura todo): "Limpar filtro" limpa TODOS os filtros da tabela (excelClear/mfLimpa). Trocar de tela limpa os filtros das tabelas (go()); o Dashboard não usa excelFilters e fica como está.
 - A→Z / Z→A em todas as tabelas (cmpCol): célula vazia fica sempre no fim, igual Excel (antes ia pro topo no A→Z e parecia que as linhas coladas "voltavam").
+- FIV: mesmo topo da IATF (coluna esquerda FIV+Criar / Data da FIV / Data do toque / Local; botões 2x2: + Linha em branco, + Cadastrar em tela, PRTs, Excluir esta FIV; resumo do lado). Botões PRTs (amarelinho .it-prt) e Retornos (azulzinho .it-ret) com cor clarinha na IATF e FIV.
