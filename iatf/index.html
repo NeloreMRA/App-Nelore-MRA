@@ -2455,24 +2455,47 @@ function updateIatfResult(id,val,el){
   }
 } window.updateIatfResult=updateIatfResult;
 
+/* FILTRO ▼ NOS TÍTULOS DAS JANELAS Retornos e PRTs — igual Excel: marca os valores que quer ver.
+   Filtra escondendo as linhas (cada <tr> guarda o valor em data-f-<coluna>). Fica valendo enquanto o app está aberto. */
+const mfFiltros={ret:{},prt:{}};let mfCtx=null;
+const mfMostra=v=>v===''?'(Vazio)':v;
+function mfHead(p,c,label){return `<button class="excel-filter-btn mf-btn ${mfFiltros[p][c]?'active':''}" data-mf="${p}:${c}" onclick="mfAbre(event,'${p}','${c}')"><span>${label}</span><span class="filter-arrow">▼</span></button>`}
+function mfLinhas(p){return $$('#modalBody tbody tr').filter(tr=>tr.dataset.fRgd!==undefined)}
+function mfAplica(p){const f=mfFiltros[p];mfLinhas(p).forEach(tr=>{const ok=Object.keys(f).every(c=>f[c].has(tr.dataset['f'+c[0].toUpperCase()+c.slice(1)]??''));tr.style.display=ok?'':'none';if(!ok){const ck=tr.querySelector('input[type=checkbox]');if(ck)ck.checked=false}});
+  $$('#modalBody .mf-btn').forEach(b=>{const [pp,c]=b.dataset.mf.split(':');b.classList.toggle('active',!!mfFiltros[pp][c])})}
+function mfMarcar(cls,on){$$('.'+cls).forEach(x=>{if(x.closest('tr')?.style.display!=='none')x.checked=on})} window.mfMarcar=mfMarcar;
+function mfAbre(ev,p,c){ev.preventDefault();ev.stopPropagation();closeExcelFilter();
+  const k='f'+c[0].toUpperCase()+c.slice(1),vals=[...new Set(mfLinhas(p).map(tr=>tr.dataset[k]??''))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+  const sel=mfFiltros[p][c]||new Set(vals);mfCtx={p,c,vals,sel:new Set([...sel].filter(v=>vals.includes(v)))};
+  const d=document.createElement('div');d.id='excelFilterPopup';d.className='excel-popup';
+  d.innerHTML=`<input class="excel-search" placeholder="Buscar... (Enter aplica)" oninput="mfBusca(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();mfOk(true)}">
+  <label class="excel-check-all"><input id="mfTodos" type="checkbox" ${mfCtx.sel.size===vals.length?'checked':''} onchange="mfTodos(this.checked)"><span>Selecionar tudo</span></label>
+  <div class="excel-values">${vals.map((v,i)=>`<label class="excel-value" data-search="${esc(mfMostra(v)).toLowerCase()}"><input type="checkbox" data-i="${i}" ${mfCtx.sel.has(v)?'checked':''} onchange="mfCtx.sel[this.checked?'add':'delete'](mfCtx.vals[${i}]);$('#mfTodos').checked=mfCtx.sel.size===mfCtx.vals.length"><span>${esc(mfMostra(v))}</span></label>`).join('')}</div>
+  <div class="excel-actions"><button class="excel-clear" onclick="mfLimpa()">Limpar filtro</button><button class="excel-ok" onclick="mfOk()">OK</button></div>`;
+  document.body.appendChild(d);const r=ev.currentTarget.getBoundingClientRect();let left=Math.max(10,Math.min(r.left,innerWidth-250)),top=r.bottom+5;if(top+330>innerHeight)top=Math.max(10,r.top-330);d.style.left=left+'px';d.style.top=top+'px';
+  const bs=d.querySelector('.excel-search');if(!matchMedia('(pointer:coarse)').matches)bs.focus()} window.mfAbre=mfAbre;
+function mfBusca(q){q=norm(q).toLowerCase();$$('#excelFilterPopup .excel-value').forEach(x=>x.classList.toggle('hidden',!!q&&!norm(x.dataset.search).toLowerCase().includes(q)))} window.mfBusca=mfBusca;
+function mfTodos(on){$$('#excelFilterPopup .excel-value').forEach(x=>{if(x.classList.contains('hidden'))return;const i=x.querySelector('input');i.checked=on;mfCtx.sel[on?'add':'delete'](mfCtx.vals[+i.dataset.i])})} window.mfTodos=mfTodos;
+function mfOk(busca){if(!mfCtx)return;let sel=mfCtx.sel;const q=($('#excelFilterPopup .excel-search')||{}).value;
+  if(q&&q.trim()){const vis=new Set($$('#excelFilterPopup .excel-value').filter(x=>!x.classList.contains('hidden')).map(x=>mfCtx.vals[+x.querySelector('input').dataset.i]));sel=busca?vis:new Set([...sel].filter(v=>vis.has(v)));if(!sel.size)return}
+  if(sel.size===mfCtx.vals.length)delete mfFiltros[mfCtx.p][mfCtx.c];else mfFiltros[mfCtx.p][mfCtx.c]=new Set(sel);const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfOk=mfOk;
+function mfLimpa(){if(!mfCtx)return;delete mfFiltros[mfCtx.p][mfCtx.c];const p=mfCtx.p;closeExcelFilter();mfCtx=null;mfAplica(p)} window.mfLimpa=mfLimpa;
 /* PAINEL DE PRTs — devolver manualmente para uma IATF */
 function openPrtPanel(){
-  const list=prtAnimals();
+  const ordem=categories();
+  const list=prtAnimals().sort((a,b)=>(ordem.indexOf(a.category)-ordem.indexOf(b.category))||String(a.rgd).localeCompare(String(b.rgd),'pt-BR',{numeric:true}));
   if(!list.length)return openModal(`<h2>PRTs</h2><div class="notice green">Nenhuma matriz com resultado PRT nesta estação.</div><div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
-  const porCat=categories().map(cat=>{
-    const l=list.filter(a=>a.category===cat);
-    if(!l.length)return '';
-    return `<div style="margin-bottom:14px"><div class="sub" style="font-weight:700;margin-bottom:6px"><span class="badge ${catClass(cat)}">${cat}</span> — ${l.length}</div>
-    ${l.map(a=>`<div class="prt-linha"><label class="excel-value"><input type="checkbox" class="prt-pick" value="${esc(a.rgd)}"><span><strong>${esc(a.rgd)}</strong> <span class="muted">— ${a.prtRes==='V'?'era PRT, deu Vazia':'PRT'} na ${a.prtCycle}ª IATF</span>${toqueDate(a.prtCycle)?` <span class="muted">· toque ${fmtDate(toqueDate(a.prtCycle))}</span>`:''}</span></label><select class="prt-res ${a.prtRes==='V'?'res-v':'res-m'}" title="Resultado" onchange="setPrtResult('${esc(a.rgd)}',this.value)"><option value="PRT" ${a.prtRes==='PRT'?'selected':''}>PRT</option><option value="P">P</option><option value="V" ${a.prtRes==='V'?'selected':''}>V</option></select></div>`).join('')}</div>`
-  }).join('');
   openModal(`<h2>PRTs — devolver para uma IATF</h2>
   <div class="notice green">Lance o resultado do toque do lado (P sai da lista; V continua aqui pra ir pra outra IATF). Pra devolver, marque e escolha a IATF embaixo.</div>
-  <div style="max-height:340px;overflow:auto;border:1px solid #e3e7e4;border-radius:8px;padding:10px">${porCat}</div>
+  <div class="table-wrap" style="max-height:340px"><table id="mfPrt"><thead><tr><th style="width:30px"><input type="checkbox" onchange="mfMarcar('prt-pick',this.checked)" title="Marcar todas"></th><th>${mfHead('prt','rgd','RGD')}</th><th>${mfHead('prt','cat','Categoria')}</th><th>${mfHead('prt','ciclo','PRT na')}</th><th>${mfHead('prt','toque','Toque')}</th><th>${mfHead('prt','res','Resultado')}</th></tr></thead><tbody>
+  ${list.map(a=>{const tq=toqueDate(a.prtCycle)?fmtDate(toqueDate(a.prtCycle)):'';return `<tr data-f-rgd="${esc(a.rgd)}" data-f-cat="${esc(a.category||'')}" data-f-ciclo="${a.prtCycle}ª IATF" data-f-toque="${esc(tq)}" data-f-res="${a.prtRes}"><td><input type="checkbox" class="prt-pick" value="${esc(a.rgd)}"></td><td><strong>${esc(a.rgd)}</strong></td><td><span class="badge ${catClass(a.category)}">${esc(a.category||'')}</span></td><td>${a.prtCycle}ª IATF</td><td>${tq||'—'}</td><td><select class="prt-res ${a.prtRes==='V'?'res-v':'res-m'}" title="Resultado" onchange="setPrtResult('${esc(a.rgd)}',this.value)"><option value="PRT" ${a.prtRes==='PRT'?'selected':''}>PRT</option><option value="P">P</option><option value="V" ${a.prtRes==='V'?'selected':''}>V</option></select></td></tr>`}).join('')}
+  </tbody></table></div>
   <div class="form-grid" style="margin-top:14px">
     <div class="field"><label>Devolver para</label><select id="prtCycle">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<option value="${c}" ${c===iatfCycle?'selected':''}>${c}ª IATF</option>`).join('')}</select></div>
     <div class="field" style="justify-content:flex-end"><button class="ghost" onclick="prtSelectAll()">Marcar todas</button></div>
   </div>
-  <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="returnPrts()">Devolver selecionadas</button></div>`)
+  <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="returnPrts()">Devolver selecionadas</button></div>`);
+  mfAplica('prt')
 } window.openPrtPanel=openPrtPanel;
 /* PAINEL DE RETORNOS — todas as matrizes que tiveram retorno nesta estação */
 function returnRows(){
@@ -2502,14 +2525,15 @@ function openReturnsPanel(){
   if(!list.length)return openModal(`<h2>Retornos</h2><div class="notice green">Nenhum retorno lançado nesta estação. Preencha Retorno (data) e Touro Retorno na tabela da IATF.</div><div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
   openModal(`<h2>Retornos — ${esc(activeSeason().name)}</h2>
   <div class="notice green">Lance aqui o <strong>resultado do retorno</strong> (P, V ou PRT) — Enter desce pra próxima. Pra colocar matrizes numa IATF, marque e escolha qual embaixo.</div><datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
-  <div class="table-wrap" style="max-height:340px"><table><thead><tr><th style="width:30px"><input type="checkbox" onchange="$$('.ret-pick').forEach(x=>x.checked=this.checked)" title="Marcar todas"></th><th>Data</th><th>RGD</th><th>Categoria</th><th>Após a</th><th>Touro</th><th>Resultado</th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td><input type="checkbox" class="ret-pick" value="${esc(r.rgd)}"></td><td>${fmtDate(r.return)||'—'}</td><td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td><td>${esc(r.returnSire||'—')}</td><td><input class="cell-input iatf-result nav-ret-res" list="retResList" maxlength="3" style="border:1px solid #d7ded9!important" value="${esc(r.returnResult||'')}" placeholder="—" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-ret-res')" onchange="updateIatfReturn('${r.id}','returnResult',this.value,this)"></td></tr>`).join('')}
+  <div class="table-wrap" style="max-height:340px"><table><thead><tr><th style="width:30px"><input type="checkbox" onchange="mfMarcar('ret-pick',this.checked)" title="Marcar todas"></th><th>${mfHead('ret','data','Data')}</th><th>${mfHead('ret','rgd','RGD')}</th><th>${mfHead('ret','cat','Categoria')}</th><th>${mfHead('ret','apos','Após a')}</th><th>${mfHead('ret','touro','Touro')}</th><th>${mfHead('ret','res','Resultado')}</th></tr></thead><tbody>
+  ${list.map(r=>`<tr data-f-data="${fmtDate(r.return)||''}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" data-f-touro="${esc(r.returnSire||'')}" data-f-res="${esc(normResult(r.returnResult)||'')}"><td><input type="checkbox" class="ret-pick" value="${esc(r.rgd)}"></td><td>${fmtDate(r.return)||'—'}</td><td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td><td>${esc(r.returnSire||'—')}</td><td><input class="cell-input iatf-result nav-ret-res" list="retResList" maxlength="3" style="border:1px solid #d7ded9!important" value="${esc(r.returnResult||'')}" placeholder="—" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-ret-res')" onchange="updateIatfReturn('${r.id}','returnResult',this.value,this);this.closest('tr').dataset.fRes=normResult(this.value)||''"></td></tr>`).join('')}
   </tbody></table></div>
   <div class="form-grid" style="margin-top:14px">
     <div class="field"><label>Adicionar as marcadas na</label><select id="retCycle">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<option value="${c}" ${c===iatfCycle?'selected':''}>${c}ª IATF</option>`).join('')}</select></div>
     <div class="field" style="justify-content:flex-end"><button class="primary" onclick="returnsAddToIatf()">Adicionar na IATF</button></div>
   </div>
   <div class="actions"><button class="ghost" onclick="exportReturns()">⬇ Baixar Excel</button><button class="ghost" onclick="closeModal()">Fechar</button></div>`);
+  mfAplica('ret')
 } window.openReturnsPanel=openReturnsPanel;
 async function returnsAddToIatf(){
   const picks=[...new Set($$('.ret-pick').filter(x=>x.checked).map(x=>x.value))];
@@ -2545,7 +2569,7 @@ function setPrtResult(rgd,v){
   if(prtAnimals().length){openPrtPanel();$$('.prt-pick').forEach(x=>x.checked=marcadas.has(x.value));const s=$('#prtCycle');if(s&&cy)s.value=cy}
   else closeModal();
 } window.setPrtResult=setPrtResult;
-function prtSelectAll(){$$('.prt-pick').forEach(x=>x.checked=true)} window.prtSelectAll=prtSelectAll;
+function prtSelectAll(){mfMarcar('prt-pick',true)} window.prtSelectAll=prtSelectAll;
 function returnPrts(){
   const picks=$$('.prt-pick').filter(x=>x.checked).map(x=>x.value);
   if(!picks.length)return alert('Marque pelo menos uma matriz.');
