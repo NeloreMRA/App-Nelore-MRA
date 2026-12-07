@@ -4292,8 +4292,20 @@ async function bootAuth(){
 }
 bootAuth();
 
-// setinha das colunas de escolher: clicar no canto direito abre a lista de opções
-document.addEventListener('click',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||!/^(fivResultList|resultList|retResList|montaResList|fivTipoList)$/.test(el.getAttribute('list')||''))return;
-  const r=el.getBoundingClientRect();if(e.clientX>r.right-26){try{el.showPicker()}catch(x){el.focus()}}});
+// setinha das colunas de escolher: clicar no canto direito abre uma listinha do próprio app (o showPicker do navegador não abria)
+const LISTA_SETA=/^(fivResultList|resultList|retResList|montaResList|fivTipoList)$/;
+function fecharListaSeta(){const m=document.getElementById('listaSeta');if(m)m.remove()}
+document.addEventListener('mousedown',e=>{const m=document.getElementById('listaSeta');if(m&&!m.contains(e.target))fecharListaSeta()},true);
+document.addEventListener('click',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||!LISTA_SETA.test(el.getAttribute('list')||''))return;
+  const r=el.getBoundingClientRect();if(e.clientX<r.right-26)return;
+  const dl=document.getElementById(el.getAttribute('list'));const ops=dl?[...dl.options].map(o=>o.value).filter(Boolean):[];if(!ops.length)return;
+  fecharListaSeta();const m=document.createElement('div');m.id='listaSeta';
+  m.style.cssText=`position:fixed;z-index:9999;left:${Math.max(4,r.left)}px;top:${r.bottom+2}px;min-width:${Math.max(80,r.width)}px;background:#fff;border:1px solid #cfd8d2;border-radius:8px;box-shadow:0 8px 24px #0003;padding:4px 0;font:600 14px system-ui,sans-serif`;
+  m.innerHTML=['',...ops].map(v=>`<div data-v="${v}" style="padding:8px 14px;cursor:pointer;${v?'':'color:#8a958e'}">${v||'(vazio)'}</div>`).join('');
+  m.querySelectorAll('div').forEach(d=>{d.onmouseenter=()=>d.style.background='#e8f3ec';d.onmouseleave=()=>d.style.background='';
+    d.onmousedown=ev=>{ev.preventDefault();el.value=d.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));fecharListaSeta()}});
+  document.body.appendChild(m);const mb=m.getBoundingClientRect();if(mb.bottom>innerHeight-4)m.style.top=Math.max(4,r.top-mb.height-2)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharListaSeta()},true);
+document.addEventListener('scroll',fecharListaSeta,true);
 </script>
 </body></html>
