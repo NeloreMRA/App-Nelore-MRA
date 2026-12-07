@@ -1261,9 +1261,8 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();e.stopPropagation();
   const hostId=gridHostId(info.table),{r,c}=info,isTab=e.key==='Tab',back=e.shiftKey;
   completarTouro(el);
-  // Coluna Resultado (IATF e FIV): o 1º Enter depois de digitar só confirma e fica na célula;
-  // o próximo Enter (sem digitar nada) desce.
-  const ficar=!isTab&&ehCelRes(el)&&el.dataset.digitou==='1';
+  // Coluna Resultado: Enter desce direto, igual às outras (o dono não quer mais o Enter duas vezes).
+  const ficar=false;
   el.blur(); // grava a célula (dispara o change)
   setTimeout(()=>{
     const table=gridTableOf(hostId,info.table);
