@@ -2685,13 +2685,13 @@ function quickAddAnimalToCycle(){
   <div class="form-grid qa-filtros" style="margin-bottom:10px">
     <div class="field"><label>Categoria</label>
       <div class="quick-add">
-        ${categories().map(c=>`<label class="iatf-cat-check ${catClass(c)}"><input type="checkbox" class="qa-cat" value="${esc(c)}" checked onchange="qaApplyFilters()"> ${esc(c)}</label>`).join('')}
+        ${categories().map(c=>`<label class="iatf-cat-check ${catClass(c)}"><input type="checkbox" class="qa-cat" value="${esc(c)}" onchange="qaApplyFilters()"> ${esc(c)}</label>`).join('')}
       </div>
     </div>
     ${(()=>{const cs=[...new Set(disponiveis.map(a=>a.c).filter(Boolean))].sort((a,b)=>a-b);return cs.length?`<div class="field"><label>Última IATF dela (desmarcado = todas)</label><div class="quick-add">${cs.map(c=>`<label class="iatf-cat-check qa-ciclo-op"><input type="checkbox" class="qa-ciclo" value="${c}" onchange="qaApplyFilters()"> ${c}ª IATF</label>`).join('')}</div></div>`:''})()}
-    <div class="field"><label>Situação de agora (conta o retorno)</label>
+    <div class="field"><label>Situação (desmarcado = todas)</label>
       <div class="quick-add">
-        ${QA_SIT.map(x=>`<label class="iatf-cat-check" style="background:${x[2]};color:${x[3]}"><input type="checkbox" class="qa-status" value="${x[0]}" ${x[4]?'checked':''} onchange="qaApplyFilters()"> ${x[1]} (${n(x[0])})</label>`).join('')}
+        ${QA_SIT.map(x=>`<label class="iatf-cat-check" style="background:${x[2]};color:${x[3]}"><input type="checkbox" class="qa-status" value="${x[0]}" onchange="qaApplyFilters()"> ${x[1]} (${n(x[0])})</label>`).join('')}
       </div>
     </div>
   </div>
@@ -2707,7 +2707,7 @@ function qaApplyFilters(){
   const q=norm(($('#qaSearch')||{value:''}).value).toLowerCase();
   let visiveis=0;
   $$('.qa-row').forEach(x=>{
-    const ok=(cats.has(x.dataset.cat)||!todasCats.has(x.dataset.cat))&&stats.has(x.dataset.sit)&&(!cic.size||cic.has(x.dataset.ciclo))&&(!q||x.dataset.search.includes(q));
+    const ok=(!cats.size||cats.has(x.dataset.cat)||!todasCats.has(x.dataset.cat))&&(!stats.size||stats.has(x.dataset.sit))&&(!cic.size||cic.has(x.dataset.ciclo))&&(!q||x.dataset.search.includes(q));
     x.classList.toggle('hidden',!ok);if(ok)visiveis++;
   });
   const c=$('#qaCount');if(c)c.textContent=`${visiveis} na lista`;

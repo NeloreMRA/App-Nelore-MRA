@@ -233,3 +233,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Retornos: "Foi pra Xª IATF" é uma caixa quadrada (.rg-foi) ocupando o bloco todo, pra não parecer etiqueta de categoria.
 - + Matriz (simplificado de novo): só Vazia na IATF, PRT → Vazia, Vazia no retorno, Nova (marcadas) e IATF sem resultado. PRT, Retorno sem toque e Prenha nem aparecem.
 - Criar IATF nova NÃO abre mais o + Matriz sozinho (o dono pediu); ele clica no botão quando quiser.
+- + Matriz: nada vem marcado (situação e IATF); desmarcado = mostra todas as que podem entrar.
