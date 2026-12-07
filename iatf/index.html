@@ -380,6 +380,9 @@ button.btn-prev.falta{background:#fde7e5!important;border-color:#e9a59c!importan
   .mc-q.on{background:#eaf3ee;border-color:#1f6a49}.mc-q.on .ic{background:#1f6a49;color:#fff}
   .mc-fim{display:flex;flex-direction:column;gap:8px;margin-top:22px}
 }
+
+/* caixa de digitar sempre do tamanho da célula inteira (o dono pediu: nada de caixinha menor dentro da célula) */
+td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border-box}
 </style>
 </head>
 <body class="auth-pending">
@@ -1987,9 +1990,9 @@ function renderAnimalTable(){
   <td><input class="cell-input nav-sire" list="bullsList" style="min-width:210px" value="${esc(a.firstSire)}" data-prev="${esc(a.firstSire)}" onkeydown="iatfEnter(event,'nav-sire')" onfocus="this.select()" onchange="editAnimalCell('${a.id}','firstSire',this.value,this)"></td>
   <td><select class="cell-input category-select nav-cat ${catClass(a.category)}" style="min-width:120px" onkeydown="iatfEnter(event,'nav-cat')" onchange="editAnimalCell('${a.id}','category',this.value,this)">${categories().map(x=>`<option ${x===a.category?'selected':''}>${x}</option>`).join('')}</select></td>
   <td><span class="badge ${resClass(a.status)}">${statusLabel(a.status)}</span></td>
-  <td class="td-acs td-hist"><button type="button" class="acs-q no-print" tabindex="-1" title="Histórico da matriz" onmousedown="event.preventDefault()" onclick="abrirHistMatriz(event,'${a.id}')">?</button><input class="cell-input nav-cycle" type="number" min="1" step="1" style="width:70px;text-align:center" value="${a.curCycle}" placeholder="—" title="Número da IATF em que essa matriz está. Vazio = ainda não está em nenhuma." onkeydown="iatfEnter(event,'nav-cycle')" onchange="setAnimalIatfCycle('${a.id}',this.value,this)"></td>
+  <td class="td-acs td-hist"><button type="button" class="acs-q no-print" tabindex="-1" title="Histórico da matriz" onmousedown="event.preventDefault()" onclick="abrirHistMatriz(event,'${a.id}')">?</button><input class="cell-input nav-cycle" type="number" min="1" step="1" style="min-width:70px;text-align:center" value="${a.curCycle}" placeholder="—" title="Número da IATF em que essa matriz está. Vazio = ainda não está em nenhuma." onkeydown="iatfEnter(event,'nav-cycle')" onchange="setAnimalIatfCycle('${a.id}',this.value,this)"></td>
   <td><input class="cell-input nav-obs" style="min-width:190px" value="${esc(a.obs||'')}" onkeydown="iatfEnter(event,'nav-obs')" onchange="editAnimalCell('${a.id}','obs',this.value,this)"></td>
-  <td style="white-space:nowrap"><input class="cell-input nav-created" type="date" style="width:135px" value="${esc(a.createdAt||'')}" onkeydown="iatfEnter(event,'nav-created')" onchange="editAnimalCell('${a.id}','createdAt',this.value,this)"></td>
+  <td style="white-space:nowrap"><input class="cell-input nav-created" type="date" style="min-width:135px" value="${esc(a.createdAt||'')}" onkeydown="iatfEnter(event,'nav-created')" onchange="editAnimalCell('${a.id}','createdAt',this.value,this)"></td>
   <td><button class="mini" onclick="deleteAnimal('${a.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
   restoreViewPosition(__view);
 }
@@ -2231,7 +2234,7 @@ function renderMontaRows(){
   <td><strong>${esc(r.rgd)}</strong></td>
   <td><input class="cell-input nav-msire" list="bullsList" style="min-width:190px" value="${esc(r.sire||'')}" placeholder="—" onfocus="this.select()" onkeydown="iatfEnter(event,'nav-msire')" onchange="updateMontaCell('${r.id}','sire',this.value)"></td>
   <td style="text-align:center" title="Puxado da última IATF dessa matriz">${resBadge(r.iatfRes)}</td>
-  <td><input class="cell-input nav-mres" list="montaResList" maxlength="1" style="width:70px;text-align:center" value="${esc(montaRes(r.result))}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-mres')" onchange="updateMontaResult('${r.id}',this.value,this)"></td>
+  <td><input class="cell-input nav-mres" list="montaResList" maxlength="1" style="min-width:70px;text-align:center" value="${esc(montaRes(r.result))}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-mres')" onchange="updateMontaResult('${r.id}',this.value,this)"></td>
   <td><span class="badge ${catClass(r.category)}">${esc(r.category)}</span></td>
   <td><button class="mini" onclick="tirarDaMonta('${r.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
   restoreViewPosition(__view);
@@ -3051,7 +3054,7 @@ function renderEmbrioesTable(){
   const head2=EMB_GROUPS.filter(g=>!embClosed[g.k]).map(g=>g.cols.map(([k,l])=>`<th class="${g.cls}" style="position:static">${excelHead('embrioes',k,l)}</th>`).join('')).join('');
   const cell=(e,g,[k,,editable],isTotal)=>{
     const v=e[k],col=embCellColor(k,v);
-    if(editable)return `<td style="background:${g.bg}"><input class="cell-input nav-emb-${k.toLowerCase()}" inputmode="decimal" style="width:44px;min-width:44px;text-align:center" value="${v||''}" onkeydown="iatfEnter(event,'nav-emb-${k.toLowerCase()}')" onchange="editEmbriao('${e.id}','${k}',this.value,this)"></td>`;
+    if(editable)return `<td style="background:${g.bg}"><input class="cell-input nav-emb-${k.toLowerCase()}" inputmode="decimal" style="min-width:44px;min-width:44px;text-align:center" value="${v||''}" onkeydown="iatfEnter(event,'nav-emb-${k.toLowerCase()}')" onchange="editEmbriao('${e.id}','${k}',this.value,this)"></td>`;
     return `<td class="c-${k}" style="background:${g.bg};text-align:center;${isTotal?'font-weight:700;':''}color:${col||g.color}">${v}</td>`;
   };
   const body=e=>EMB_GROUPS.map(g=>embClosed[g.k]
@@ -3321,7 +3324,7 @@ function openFivPrt(){
   openModal(`<h2>PRTs — ${esc(fivNome(fivAtual()))}${fivToque(fivAtual())?` <span class="muted" style="font-size:14px;font-weight:400">· toque ${fmtDate(fivToque(fivAtual()))}</span>`:''}</h2>
   <div class="notice green">Troque o resultado pra <strong>P</strong> ou <strong>V</strong> (Enter desce pra próxima).</div>
   <div class="table-wrap" style="max-height:380px"><table><thead><tr><th>Nº</th><th>RGD Doadora</th><th>Touro</th><th>Nº Receptora</th><th>Nº ABCZ</th><th>Tipo</th><th>Resultado</th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td>${r.n||''}</td><td><strong>${esc(r.rgdDoadora)}</strong></td><td>${esc(r.sire||'')}</td><td>${esc(r.receptora||'')}</td><td>${esc(r.abcz||'')}</td><td>${esc(r.tipo||'')}</td><td><input class="cell-input nav-fivprt-res" list="fivResultList" maxlength="3" style="width:70px;text-align:center;border:1px solid #d7ded9!important" value="${esc(r.resultado||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-fivprt-res')" onchange="editFiv('${r.id}','resultado',this.value,this)"></td></tr>`).join('')}
+  ${list.map(r=>`<tr><td>${r.n||''}</td><td><strong>${esc(r.rgdDoadora)}</strong></td><td>${esc(r.sire||'')}</td><td>${esc(r.receptora||'')}</td><td>${esc(r.abcz||'')}</td><td>${esc(r.tipo||'')}</td><td><input class="cell-input nav-fivprt-res" list="fivResultList" maxlength="3" style="min-width:70px;text-align:center;border:1px solid #d7ded9!important" value="${esc(r.resultado||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-fivprt-res')" onchange="editFiv('${r.id}','resultado',this.value,this)"></td></tr>`).join('')}
   </tbody></table></div>
   <div class="actions"><button class="primary" onclick="closeModal();manterTela(renderFivTable)">Pronto</button></div>`);
   setTimeout(()=>{const i=$('.nav-fivprt-res');if(i){i.focus();i.select()}},50);
@@ -3352,9 +3355,9 @@ function renderFivTable(){
   <td><input class="cell-input nav-fiv-sire" list="bullsList" style="min-width:200px" value="${esc(r.sire)}" onkeydown="iatfEnter(event,'nav-fiv-sire')" onfocus="this.select()" onchange="editFiv('${r.id}','sire',this.value,this)"></td>
   <td><input class="cell-input nav-fiv-recept" style="min-width:110px" value="${esc(r.receptora||'')}" onkeydown="iatfEnter(event,'nav-fiv-recept')" onchange="editFiv('${r.id}','receptora',this.value,this)"></td>
   <td><input class="cell-input nav-fiv-abcz" style="min-width:110px" value="${esc(r.abcz||'')}" onkeydown="iatfEnter(event,'nav-fiv-abcz')" onchange="editFiv('${r.id}','abcz',this.value,this)"></td>
-  <td><input class="cell-input nav-fiv-tipo" list="fivTipoList" style="width:80px" value="${esc(r.tipo||'')}" onchange="editFiv('${r.id}','tipo',this.value,this)"></td>
-  <td><input class="cell-input nav-fiv-res" list="fivResultList" maxlength="3" style="width:70px;text-align:center" value="${esc(r.resultado||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-fiv-res')" onchange="editFiv('${r.id}','resultado',this.value,this)"></td>
-  <td><select class="cell-input nav-fiv-sex" style="width:92px;min-width:92px;text-align:center" onchange="editFiv('${r.id}','sexagem',this.value,this)"><option value=""></option>${['M','F'].map(x=>`<option ${r.sexagem===x?'selected':''}>${x}</option>`).join('')}</select></td>
+  <td><input class="cell-input nav-fiv-tipo" list="fivTipoList" style="min-width:80px" value="${esc(r.tipo||'')}" onchange="editFiv('${r.id}','tipo',this.value,this)"></td>
+  <td><input class="cell-input nav-fiv-res" list="fivResultList" maxlength="3" style="min-width:70px;text-align:center" value="${esc(r.resultado||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-fiv-res')" onchange="editFiv('${r.id}','resultado',this.value,this)"></td>
+  <td><select class="cell-input nav-fiv-sex" style="min-width:92px;min-width:92px;text-align:center" onchange="editFiv('${r.id}','sexagem',this.value,this)"><option value=""></option>${['M','F'].map(x=>`<option ${r.sexagem===x?'selected':''}>${x}</option>`).join('')}</select></td>
   <td><button class="mini" onclick="deleteFiv('${r.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
   restoreViewPosition(__view);
 }
