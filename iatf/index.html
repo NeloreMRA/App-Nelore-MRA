@@ -1960,6 +1960,8 @@ async function setAnimalIatfCycle(id,val,el){
    mexe de novo no ▼ (A→Z, filtro) ou troca de IATF/FIV/data. Linha nova entra no fim. */
 const ordemTela={},ordemVer={};
 function novaOrdem(kind){ordemVer[kind]=(ordemVer[kind]||0)+1}
+// A→Z / Z→A igual Excel: célula vazia fica sempre no fim (nas duas ordens)
+function cmpCol(x,y,d){x=String(x??'').trim();y=String(y??'').trim();if(!x||!y)return !x&&!y?0:!x?1:-1;return x.localeCompare(y,'pt-BR',{numeric:true})*d}
 function linhasEstaveis(kind,all,passa,ordenar,ctx){
   const sig=JSON.stringify([ordemVer[kind]||0,ctx,excelFilters[kind]||{}]);
   const o=ordemTela[kind];
@@ -1972,7 +1974,7 @@ function linhasEstaveis(kind,all,passa,ordenar,ctx){
 function animalRowsFiltered(){
   const all=seasonAnimals().map(a=>({...a,firstSire:currentSire(a),status:latestStatus(a.rgd),curCycle:matrizCurrentCycle(a.rgd)}));
   const k=animalSort.key,d=animalSort.dir;
-  return linhasEstaveis('animals',all,a=>excelPass('animals',a),rows=>k?rows.sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'pt-BR',{numeric:true})*d):rows,[db.meta.activeSeasonId,animalSort,animalFilters]);
+  return linhasEstaveis('animals',all,a=>excelPass('animals',a),rows=>k?rows.sort((a,b)=>cmpCol(a[k],b[k],d)):rows,[db.meta.activeSeasonId,animalSort,animalFilters]);
 }
 function sortAnimal(k){novaOrdem('animals');if(animalSort.key===k)animalSort.dir*=-1;else animalSort={key:k,dir:1};renderAnimalTable()}
 window.sortAnimal=sortAnimal;
@@ -2129,7 +2131,7 @@ function iatfRowsFiltered(){
   const k=iatfSort.key,d=iatfSort.dir;
   return linhasEstaveis('iatf',all,r=>excelPass('iatf',r),rows=>{
     if(k==='n')rows.sort((a,b)=>((Number(a.n)||0)-(Number(b.n)||0))*d);
-    else if(k)rows.sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'pt-BR',{numeric:true})*d);return rows},[db.meta.activeSeasonId,iatfCycle,iatfSort]);
+    else if(k)rows.sort((a,b)=>cmpCol(a[k],b[k],d));return rows},[db.meta.activeSeasonId,iatfCycle,iatfSort]);
 }
 function sortIatf(k){novaOrdem('iatf');if(iatfSort.key===k)iatfSort.dir*=-1;else iatfSort={key:k,dir:1};renderIatfRows()} window.sortIatf=sortIatf;
 function iff(k,v){iatfFilters[k]=v;renderIatfRows()} window.iff=iff;
@@ -2240,7 +2242,7 @@ function montaRowsFiltered(){
   const k=montaSort.key,d=montaSort.dir;
   return linhasEstaveis('monta',all,r=>excelPass('monta',r),rows=>{
     if(k==='n')rows.sort((a,b)=>((Number(a.n)||0)-(Number(b.n)||0))*d);
-    else if(k)rows.sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'pt-BR',{numeric:true})*d);return rows},[db.meta.activeSeasonId,montaAtual,montaSort]);
+    else if(k)rows.sort((a,b)=>cmpCol(a[k],b[k],d));return rows},[db.meta.activeSeasonId,montaAtual,montaSort]);
 }
 function atualizarResumoMonta(){const el=$('#montaResumo');if(el)el.innerHTML=resumoHTML(resumoRes(montaRowsDe(montaAtual),r=>montaRes(r.result)),true)}
 const resBadge=v=>v?`<span class="badge ${resClass(v)}">${v}</span>`:'<span style="color:#aab3ad">—</span>';
@@ -2931,7 +2933,7 @@ function desenharBuscaAcasal(){
 } window.desenharBuscaAcasal=desenharBuscaAcasal;
 function acasalRowsFiltered(){
   const k=acasalSort.key,d=acasalSort.dir;
-  return linhasEstaveis('acasal',acasalDaData(),a=>excelPass('acasal',a),rows=>k?rows.sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'pt-BR',{numeric:true})*d):rows,[db.meta.activeSeasonId,acasalAtual(),acasalSort]);
+  return linhasEstaveis('acasal',acasalDaData(),a=>excelPass('acasal',a),rows=>k?rows.sort((a,b)=>cmpCol(a[k],b[k],d)):rows,[db.meta.activeSeasonId,acasalAtual(),acasalSort]);
 }
 function acasalPage(){
   title('Acasalamentos','Planejamento de touros por IATF/FIV — independente das abas Matrizes e IATF. Pertence à estação '+activeSeason().name+'.');
@@ -3437,7 +3439,7 @@ function fivRowsFiltered(){
   const k=fivSort.key,d=fivSort.dir;
   return linhasEstaveis('fiv',fivDaData(),r=>excelPass('fiv',r),rows=>{
     if(k==='n')rows.sort((a,b)=>((Number(a.n)||0)-(Number(b.n)||0))*d);
-    else if(k)rows.sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'pt-BR',{numeric:true})*d);return rows},[db.meta.activeSeasonId,fivAtual(),fivSort]);
+    else if(k)rows.sort((a,b)=>cmpCol(a[k],b[k],d));return rows},[db.meta.activeSeasonId,fivAtual(),fivSort]);
 }
 function fivPage(){
   title('FIV','RGD Doadora livre; touro do Estoque de Sêmen. Lançamentos pertencem à estação '+activeSeason().name+'.');
@@ -3651,7 +3653,7 @@ function saveFivEntryModal(){
 /* ESTOQUE - SÊMEN */
 function stockRowsFiltered(){
   const k=stockSort.key,d=stockSort.dir;
-  return linhasEstaveis('stock',db.semen.map(stockLinha),s=>excelPass('stock',s),rows=>k?rows.sort((a,b)=>typeof a[k]==='number'?(a[k]-b[k])*d:String(a[k]??'').localeCompare(String(b[k]??''),'pt-BR',{numeric:true})*d):rows,[stockSort,stockFilters]);
+  return linhasEstaveis('stock',db.semen.map(stockLinha),s=>excelPass('stock',s),rows=>k?rows.sort((a,b)=>typeof a[k]==='number'?(a[k]-b[k])*d:cmpCol(a[k],b[k],d)):rows,[stockSort,stockFilters]);
 }
 function sortStock(k){novaOrdem('stock');if(stockSort.key===k)stockSort.dir*=-1;else stockSort={key:k,dir:1};renderStock()} window.sortStock=sortStock;
 function sf(k,v){stockFilters[k]=v;renderStock()} window.sf=sf;
