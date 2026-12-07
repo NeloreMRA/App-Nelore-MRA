@@ -186,7 +186,7 @@ td:has(> .cell-input:focus){outline:2px solid #1f7a4d;outline-offset:-2px;backgr
 .hm-l b{font-size:12px;color:#233129}.hm-l span{color:#4a5850}.hm-sem{font-size:11px;color:#9aa49d!important}.hm-fim{border-top:1px solid #e8ece9;margin-top:4px;padding:8px 6px 3px;font-size:12px;font-weight:700;color:#4a5850}
 .acs-pop em{font-style:normal;font-size:10px;color:#c0392b;font-weight:700;margin-left:4px}.acs-vazio{font-size:13px;color:#69746c;padding:6px}
 @media print{.acs-q,.acs-pop{display:none!important}}
-.modal-card:has(.mf-grande){width:min(1100px,100%);max-height:96vh}.mf-grande{max-height:max(340px,calc(96vh - 360px))!important}.mf-grande td,.mf-grande th{padding-top:11px;padding-bottom:11px}
+.modal-card:has(#qaList){width:min(1100px,100%);max-height:96vh}.modal-card:has(.mf-grande){width:min(1100px,100%);max-height:96vh}.mf-grande{max-height:max(340px,calc(96vh - 360px))!important}.mf-grande td,.mf-grande th{padding-top:11px;padding-bottom:11px}
 .prt-linha{display:flex;align-items:center;gap:8px;border-bottom:1px solid #edf0ee;padding:4px 2px}.prt-linha .excel-value{flex:1;padding:4px 0}.prt-res{width:auto;min-width:72px;padding:5px 8px;border-radius:8px;border:1px solid #d7ded9;font-weight:800;text-align:center}.prt-res.res-m{background:#fff1dc;color:#875716}.prt-res.res-v{background:#fde7e5;color:#9b3127}.dash-h.fiv:before{background:#b39a3b}
 .dash-split{border:0;border-top:2px dashed #d9cfa6;margin:34px 0 0}
 .dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
@@ -594,6 +594,7 @@ function migrate(x){
     r.caneca=String(r.caneca||'').trim();
     r.returnSire=String(r.returnSire||'').trim();
     r.returnResult=normResult(r.returnResult);
+    if(Array.isArray(r.retAnt))r.retAnt=r.retAnt.map(x=>({return:x.return||'',returnSire:String(x.returnSire||'').trim(),returnResult:normResult(x.returnResult)}));else delete r.retAnt;
     r.qty=Number(r.qty||0); r.result=normResult(r.result);
   });
   garantirNIatf(x.iatf||[]);
@@ -769,7 +770,7 @@ function sireNames(){return [...new Set(db.semen.map(s=>String(s.name||'').trim(
 function sireExists(name){const n=norm(name);return sireNames().some(x=>norm(x)===n)}
 function bullDatalist(){return `<datalist id="bullsList">${sireNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`}
 // Doses usadas: Qtd da IATF no touro da IATF + 1 dose por retorno no touro do retorno.
-function usedSemen(){const u={};db.iatf.forEach(r=>{const s=norm(r.firstSire);if(s&&Number(r.qty)>0)u[s]=(u[s]||0)+Number(r.qty);const rs=norm(r.returnSire);if(rs)u[rs]=(u[rs]||0)+1});return u}
+function usedSemen(){const u={};db.iatf.forEach(r=>{const s=norm(r.firstSire);if(s&&Number(r.qty)>0)u[s]=(u[s]||0)+Number(r.qty);const rs=norm(r.returnSire);if(rs)u[rs]=(u[rs]||0)+1;retAnt(r).forEach(x=>{const s2=norm(x.returnSire);if(s2)u[s2]=(u[s2]||0)+1})});return u}
 /* RETORNO — inseminação no curral depois de uma IATF (ex: apareceu no cio). Fica na mesma linha
    da IATF: data (r.return), touro (r.returnSire, gasta 1 dose) e resultado (r.returnResult).
    Ordem dos eventos da matriz: IATF N → retorno da N → IATF N+1 → ... */
@@ -777,6 +778,12 @@ function stockCaneca(name){const n=norm(name);if(!n)return '';const s=db.semen.f
 // Nº Caneca da linha da IATF: o que foi digitado nela; se vazio, puxa a caneca do touro no Estoque
 function iatfCaneca(r){return String(r.caneca||'').trim()||stockCaneca(r.firstSire)}
 function hasReturn(r){return !!(String(r.return||'').trim()||String(r.returnSire||'').trim()||normResult(r.returnResult))}
+// RETORNO 2, 3...: deu V no retorno e inseminou de novo no curral (sem ir pra outra IATF). O retorno antigo
+// vai pro histórico r.retAnt=[{return,returnSire,returnResult}] e os campos do retorno ficam pro novo.
+// Cada retorno (antigo ou atual) gasta 1 dose do touro dele e conta na % do touro.
+function retAnt(r){return Array.isArray(r&&r.retAnt)?r.retAnt:[]}
+function todosRetornos(r){return [...retAnt(r),...(hasReturn(r)?[{return:r.return,returnSire:r.returnSire,returnResult:r.returnResult}]:[])]}
+function retAntTxt(r){return retAnt(r).map((x,i)=>`${i+1}º ${fmtDate(x.return)||'—'} ${x.returnSire||'—'} ${normResult(x.returnResult)||'—'}`).join('; ')}
 // resultado que vale pra linha: o do retorno (acontece depois da IATF), senão o da IATF
 function effectiveResult(r){return normResult(r.returnResult)||normResult(r.result)}
 function iatfRowIsEmpty(r){return !Number(r.qty)&&!normResult(r.result)&&!String(r.secondSire||'').trim()&&!hasReturn(r)}
@@ -1775,7 +1782,7 @@ function bullStats(){
   const map={};const get=n=>{const k=norm(n);return map[k]=map[k]||{name:String(n).trim(),doses:0,n:0,p:0}};
   seasonRows().forEach(r=>{
     if(String(r.firstSire||'').trim()){const b=get(r.firstSire);b.doses+=Number(r.qty)||0;if(isDiagnosed(r.result)){b.n++;if(normResult(r.result)==='P')b.p++}}
-    if(String(r.returnSire||'').trim()){const b=get(r.returnSire);b.doses+=1;if(normResult(r.returnResult)){b.n++;if(normResult(r.returnResult)==='P')b.p++}}
+    todosRetornos(r).forEach(x=>{if(!String(x.returnSire||'').trim())return;const b=get(x.returnSire);b.doses+=1;if(normResult(x.returnResult)){b.n++;if(normResult(x.returnResult)==='P')b.p++}});
   });
   return Object.values(map).filter(b=>b.doses||b.n).map(b=>({...b,rate:b.n?b.p/b.n*100:null}))
     .sort((a,b)=>b.doses-a.doses||b.n-a.n||(b.rate??-1)-(a.rate??-1)||a.name.localeCompare(b.name,'pt-BR'));
@@ -1805,7 +1812,7 @@ function bullSection(){
   const itens=[];
   seasonRows().forEach(r=>{
     if(String(r.firstSire||'').trim())itens.push({c:Number(r.cycle),nome:String(r.firstSire).trim(),res:r.result,x:Number(r.qty)||0});
-    if(String(r.returnSire||'').trim())itens.push({c:Number(r.cycle),nome:String(r.returnSire).trim(),res:r.returnResult,x:1});
+    todosRetornos(r).forEach(x=>{if(String(x.returnSire||'').trim())itens.push({c:Number(r.cycle),nome:String(x.returnSire).trim(),res:x.returnResult,x:1})});
   });
   if(!itens.length)return '<div class="dempty">Nenhum touro usado nas IATFs desta estação ainda.</div>';
   const ciclos=[...new Set(itens.map(i=>i.c))].sort((a,b)=>a-b);
@@ -2370,7 +2377,7 @@ function histMatriz(rgd){
   const it=[],n=norm(rgd),res=v=>v?`<span class="badge ${resClass(v)}">${v}</span>`:'<span class="hm-sem">sem resultado</span>',d=v=>v?fmtDate(v).slice(0,5):'';
   seasonRows().filter(r=>norm(r.rgd)===n).sort((a,b)=>Number(a.cycle)-Number(b.cycle)).forEach(r=>{
     it.push({o:Number(r.cycle)*10,h:`<b>${r.cycle}ª IATF</b><span>${[d(cycleDate(r.cycle)),esc(r.firstSire||'—'),Number(r.qty)?r.qty+' dose(s)':''].filter(Boolean).join(' · ')}</span>${res(normResult(r.result))}`});
-    if(hasReturn(r))it.push({o:Number(r.cycle)*10+5,h:`<b>↩ Retorno</b><span>${[d(r.return),esc(r.returnSire||'—')].filter(Boolean).join(' · ')}</span>${res(normResult(r.returnResult))}`});
+    todosRetornos(r).forEach((x,i,arr)=>it.push({o:Number(r.cycle)*10+5+i/10,h:`<b>↩ Retorno${arr.length>1?' '+(i+1):''}</b><span>${[d(x.return),esc(x.returnSire||'—')].filter(Boolean).join(' · ')}</span>${res(normResult(x.returnResult))}`}));
   });
   (db.iatfExcluded||[]).filter(e=>e.seasonId===db.meta.activeSeasonId&&norm(e.rgd)===n).forEach(e=>it.push({o:Number(e.cycle)*10+1,h:`<b>${e.cycle}ª IATF</b><span>tirada dessa IATF</span><span class="hm-sem">excluída</span>`}));
   seasonMontas().forEach(m=>montaRowsDe(m.id).filter(r=>norm(r.rgd)===n).forEach(r=>it.push({o:100000+Number(m.n),h:`<b>${m.n}ª Monta</b><span>${[d(m.data),esc(r.sire||m.touro||'—')].filter(Boolean).join(' · ')}</span>${res(montaRes(r.result))}`})));
@@ -2489,20 +2496,16 @@ function openPrtPanel(){
   const list=prtAnimals().sort((a,b)=>(ordem.indexOf(a.category)-ordem.indexOf(b.category))||String(a.rgd).localeCompare(String(b.rgd),'pt-BR',{numeric:true}));
   if(!list.length)return openModal(`<h2>PRTs</h2><div class="notice green">Nenhuma matriz com resultado PRT nesta estação.</div><div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
   openModal(`<h2>PRTs — devolver para uma IATF</h2>
-  <div class="notice green">Lance o resultado do toque do lado (P sai da lista; V continua aqui pra ir pra outra IATF). Pra devolver, marque e escolha a IATF embaixo.</div>
-  <div class="table-wrap mf-grande"><table id="mfPrt"><thead><tr><th style="width:30px"><input type="checkbox" onchange="mfMarcar('prt-pick',this.checked)" title="Marcar todas"></th><th>${mfHead('prt','rgd','RGD')}</th><th>${mfHead('prt','cat','Categoria')}</th><th>${mfHead('prt','ciclo','PRT na')}</th><th>${mfHead('prt','toque','Toque')}</th><th>${mfHead('prt','res','Resultado')}</th></tr></thead><tbody>
-  ${list.map(a=>{const tq=toqueDate(a.prtCycle)?fmtDate(toqueDate(a.prtCycle)):'';return `<tr data-f-rgd="${esc(a.rgd)}" data-f-cat="${esc(a.category||'')}" data-f-ciclo="${a.prtCycle}ª IATF" data-f-toque="${esc(tq)}" data-f-res="${a.prtRes}"><td><input type="checkbox" class="prt-pick" value="${esc(a.rgd)}"></td><td><strong>${esc(a.rgd)}</strong></td><td><span class="badge ${catClass(a.category)}">${esc(a.category||'')}</span></td><td>${a.prtCycle}ª IATF</td><td>${tq||'—'}</td><td><select class="prt-res ${a.prtRes==='V'?'res-v':'res-m'}" title="Resultado" onchange="setPrtResult('${esc(a.rgd)}',this.value)"><option value="PRT" ${a.prtRes==='PRT'?'selected':''}>PRT</option><option value="P">P</option><option value="V" ${a.prtRes==='V'?'selected':''}>V</option></select></td></tr>`}).join('')}
+  <div class="notice green">Lance o resultado do toque do lado (P sai da lista; V continua aqui até ir pra outra IATF). Pra pôr numa IATF, use o <strong>+ Matriz</strong>.</div>
+  <div class="table-wrap mf-grande"><table id="mfPrt"><thead><tr><th>${mfHead('prt','rgd','RGD')}</th><th>${mfHead('prt','cat','Categoria')}</th><th>${mfHead('prt','ciclo','PRT na')}</th><th>${mfHead('prt','toque','Toque')}</th><th>${mfHead('prt','res','Resultado')}</th></tr></thead><tbody>
+  ${list.map(a=>{const tq=toqueDate(a.prtCycle)?fmtDate(toqueDate(a.prtCycle)):'';return `<tr data-f-rgd="${esc(a.rgd)}" data-f-cat="${esc(a.category||'')}" data-f-ciclo="${a.prtCycle}ª IATF" data-f-toque="${esc(tq)}" data-f-res="${a.prtRes}"><td><strong>${esc(a.rgd)}</strong></td><td><span class="badge ${catClass(a.category)}">${esc(a.category||'')}</span></td><td>${a.prtCycle}ª IATF</td><td>${tq||'—'}</td><td><select class="prt-res ${a.prtRes==='V'?'res-v':'res-m'}" title="Resultado" onchange="setPrtResult('${esc(a.rgd)}',this.value)"><option value="PRT" ${a.prtRes==='PRT'?'selected':''}>PRT</option><option value="P">P</option><option value="V" ${a.prtRes==='V'?'selected':''}>V</option></select></td></tr>`}).join('')}
   </tbody></table></div>
-  <div class="form-grid" style="margin-top:14px">
-    <div class="field"><label>Devolver para</label><select id="prtCycle">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<option value="${c}" ${c===iatfCycle?'selected':''}>${c}ª IATF</option>`).join('')}</select></div>
-    <div class="field" style="justify-content:flex-end"><button class="ghost" onclick="prtSelectAll()">Marcar todas</button></div>
-  </div>
-  <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="returnPrts()">Devolver selecionadas</button></div>`);
+  <div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
   mfAplica('prt')
 } window.openPrtPanel=openPrtPanel;
 /* PAINEL DE RETORNOS — todas as matrizes que tiveram retorno nesta estação */
 function returnRows(){
-  return seasonRows().filter(hasReturn).sort((a,b)=>String(b.return||'').localeCompare(String(a.return||''))||Number(b.cycle)-Number(a.cycle)||String(a.rgd).localeCompare(String(b.rgd),'pt-BR',{numeric:true}));
+  const sr=seasonRows();return sr.filter(r=>hasReturn(r)&&!sr.some(x=>x.rgd===r.rgd&&Number(x.cycle)>Number(r.cycle))).sort((a,b)=>String(b.return||'').localeCompare(String(a.return||''))||Number(b.cycle)-Number(a.cycle)||String(a.rgd).localeCompare(String(b.rgd),'pt-BR',{numeric:true}));
 }
 /* PREVISÃO DOSES x TEM NO ESTOQUE — linhas da estação com touro e SEM QTD (ainda não baixaram do
    estoque; cada uma = 1 dose prevista) comparadas com o saldo. Mostra só os touros que vão faltar. */
@@ -2526,18 +2529,34 @@ function abrirPrevisaoDoses(){
 function openReturnsPanel(){
   const list=returnRows();
   if(!list.length)return openModal(`<h2>Retornos</h2><div class="notice green">Nenhum retorno lançado nesta estação. Preencha Retorno (data) e Touro Retorno na tabela da IATF.</div><div class="actions"><button class="primary" onclick="closeModal()">Fechar</button></div>`);
+  const temAnt=list.some(r=>retAnt(r).length);
   openModal(`<h2>Retornos — ${esc(activeSeason().name)}</h2>
-  <div class="notice green">Lance aqui o <strong>resultado do retorno</strong> (P, V ou PRT) — Enter desce pra próxima. Pra colocar matrizes numa IATF, marque e escolha qual embaixo.</div><datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
-  <div class="table-wrap mf-grande"><table><thead><tr><th style="width:30px"><input type="checkbox" onchange="mfMarcar('ret-pick',this.checked)" title="Marcar todas"></th><th>${mfHead('ret','data','Data')}</th><th>${mfHead('ret','rgd','RGD')}</th><th>${mfHead('ret','cat','Categoria')}</th><th>${mfHead('ret','apos','Após a')}</th><th>${mfHead('ret','touro','Touro')}</th><th>${mfHead('ret','res','Resultado')}</th></tr></thead><tbody>
-  ${list.map(r=>`<tr data-f-data="${fmtDate(r.return)||''}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" data-f-touro="${esc(r.returnSire||'')}" data-f-res="${esc(normResult(r.returnResult)||'')}"><td><input type="checkbox" class="ret-pick" value="${esc(r.rgd)}"></td><td>${fmtDate(r.return)||'—'}</td><td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td><td>${esc(r.returnSire||'—')}</td><td><input class="cell-input iatf-result nav-ret-res" list="retResList" maxlength="3" style="border:1px solid #d7ded9!important" value="${esc(r.returnResult||'')}" placeholder="—" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-ret-res')" onchange="updateIatfReturn('${r.id}','returnResult',this.value,this);this.closest('tr').dataset.fRes=normResult(this.value)||''"></td></tr>`).join('')}
+  <div class="notice green">Lance o <strong>resultado do retorno</strong> (P, V ou PRT) — Enter desce. Deu V e inseminou de novo no curral: <strong>＋ Novo retorno</strong>. Pra pôr numa IATF, use o <strong>+ Matriz</strong>.</div><datalist id="retResList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
+  <div class="table-wrap mf-grande"><table><thead><tr><th>${mfHead('ret','data','Data')}</th><th>${mfHead('ret','rgd','RGD')}</th><th>${mfHead('ret','cat','Categoria')}</th><th>${mfHead('ret','apos','Após a')}</th><th>${mfHead('ret','num','Retorno')}</th><th>${mfHead('ret','touro','Touro')}</th><th>${mfHead('ret','res','Resultado')}</th>${temAnt?`<th>Retornos anteriores</th>`:''}<th></th></tr></thead><tbody>
+  ${list.map(r=>{const nr=retAnt(r).length+1;return `<tr data-f-data="${fmtDate(r.return)||''}" data-f-rgd="${esc(r.rgd)}" data-f-cat="${esc(r.category||'')}" data-f-apos="${Number(r.cycle)}ª IATF" data-f-num="${nr}º" data-f-touro="${esc(r.returnSire||'')}" data-f-res="${esc(normResult(r.returnResult)||'')}"><td>${fmtDate(r.return)||'—'}</td><td><strong>${esc(r.rgd)}</strong></td><td><span class="badge ${catClass(r.category)}">${esc(r.category||'')}</span></td><td>${Number(r.cycle)}ª IATF</td><td>${nr}º</td><td>${esc(r.returnSire||'—')}</td><td><input class="cell-input iatf-result nav-ret-res" list="retResList" maxlength="3" style="border:1px solid #d7ded9!important" value="${esc(r.returnResult||'')}" placeholder="—" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-ret-res')" onchange="updateIatfReturn('${r.id}','returnResult',this.value,this);this.closest('tr').dataset.fRes=normResult(this.value)||'';const b=this.closest('tr').querySelector('.btn-novo-ret');if(b)b.style.visibility=normResult(this.value)==='V'?'':'hidden'"></td>${temAnt?`<td>${retAnt(r).map((x,i)=>`${i+1}º ${fmtDate(x.return).slice(0,5)||'—'} ${esc(x.returnSire||'—')} <b>${normResult(x.returnResult)||'—'}</b>`).join('<br>')}</td>`:''}<td><button class="ghost btn-novo-ret" style="white-space:nowrap;padding:6px 10px;${normResult(r.returnResult)==='V'?'':'visibility:hidden'}" onclick="novoRetorno('${r.id}')">＋ Novo retorno</button></td></tr>`}).join('')}
   </tbody></table></div>
-  <div class="form-grid" style="margin-top:14px">
-    <div class="field"><label>Adicionar as marcadas na</label><select id="retCycle">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<option value="${c}" ${c===iatfCycle?'selected':''}>${c}ª IATF</option>`).join('')}</select></div>
-    <div class="field" style="justify-content:flex-end"><button class="primary" onclick="returnsAddToIatf()">Adicionar na IATF</button></div>
-  </div>
-  <div class="actions"><button class="ghost" onclick="exportReturns()">⬇ Baixar Excel</button><button class="ghost" onclick="closeModal()">Fechar</button></div>`);
+  <div class="actions"><button class="ghost" onclick="exportReturns()">⬇ Baixar Excel</button><button class="primary" onclick="closeModal()">Fechar</button></div>`);
   mfAplica('ret')
 } window.openReturnsPanel=openReturnsPanel;
+function novoRetorno(id){
+  const r=db.iatf.find(x=>x.id===id);if(!r)return;
+  openModal(`<h2>Novo retorno — ${esc(r.rgd)}</h2>
+  <div class="notice green">O ${retAnt(r).length+1}º retorno (${fmtDate(r.return)||'—'} · ${esc(r.returnSire||'—')} · ${normResult(r.returnResult)||'—'}) fica guardado no histórico.</div>${bullDatalist()}
+  <div class="form-grid"><div class="field"><label>Data do novo retorno</label><input id="nrData" type="date" class="input" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"></div>
+  <div class="field"><label>Touro</label><input id="nrTouro" class="input" list="bullsList" placeholder="Digite pra buscar no estoque"></div></div>
+  <div class="actions"><button class="ghost" onclick="openReturnsPanel()">Cancelar</button><button class="primary" onclick="salvarNovoRetorno('${r.id}')">Salvar</button></div>`);
+} window.novoRetorno=novoRetorno;
+function salvarNovoRetorno(id){
+  const r=db.iatf.find(x=>x.id===id);if(!r)return;
+  const data=$('#nrData').value,touro=String($('#nrTouro').value||'').trim();
+  if(!data)return alert('Coloque a data do novo retorno.');
+  if(touro&&!sireExists(touro))return alert(`O touro "${touro}" não existe no Estoque.`);
+  r.retAnt=[...retAnt(r),{return:r.return||'',returnSire:r.returnSire||'',returnResult:normResult(r.returnResult)}];
+  r.return=data;r.returnSire=touro;r.returnResult='';
+  syncAnimalSire(r.seasonId,r.rgd);save();
+  if(page==='iatf')manterTela(iatfPage);
+  openReturnsPanel();
+} window.salvarNovoRetorno=salvarNovoRetorno;
 async function returnsAddToIatf(){
   const picks=[...new Set($$('.ret-pick').filter(x=>x.checked).map(x=>x.value))];
   if(!picks.length)return alert('Marque pelo menos uma matriz.');
@@ -2557,7 +2576,7 @@ async function returnsAddToIatf(){
   iatfPage();
 } window.returnsAddToIatf=returnsAddToIatf;
 function exportReturns(){
-  const out=returnRows().map(r=>({DATA_RETORNO:fmtDate(r.return),RGD:r.rgd,CATEGORIA:r.category||'',APOS_IATF:Number(r.cycle),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||''}));
+  const out=returnRows().map(r=>({DATA_RETORNO:fmtDate(r.return),RGD:r.rgd,CATEGORIA:r.category||'',APOS_IATF:Number(r.cycle),RETORNO_N:retAnt(r).length+1,TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',RETORNOS_ANTERIORES:retAntTxt(r)}));
   jsonToXlsx(out,'retornos_'+fileSafe(activeSeason().name)+'.xlsx','Retornos');
 } window.exportReturns=exportReturns;
 function setPrtResult(rgd,v){
@@ -2567,9 +2586,8 @@ function setPrtResult(rgd,v){
   else if(v==='V'){r[campo]='V';r.prtV=true}
   else{r[campo]='PRT';delete r.prtV}
   save();
-  const marcadas=new Set($$('.prt-pick').filter(x=>x.checked).map(x=>x.value)),cy=($('#prtCycle')||{}).value;
   if(page==='iatf')iatfPage();
-  if(prtAnimals().length){openPrtPanel();$$('.prt-pick').forEach(x=>x.checked=marcadas.has(x.value));const s=$('#prtCycle');if(s&&cy)s.value=cy}
+  if(prtAnimals().length)openPrtPanel()
   else closeModal();
 } window.setPrtResult=setPrtResult;
 function prtSelectAll(){mfMarcar('prt-pick',true)} window.prtSelectAll=prtSelectAll;
@@ -2588,19 +2606,30 @@ function returnPrts(){
   alert(`${criadas} matriz(es) devolvida(s) para a ${cy}ª IATF.`+(jaExistiam?`\n${jaExistiam} já estavam nessa IATF.`:''));
   iatfPage()
 } window.returnPrts=returnPrts;
+/* SITUAÇÃO ATUAL da matriz (pra "+ Matriz"): olha a ÚLTIMA IATF em que ela está, contando o retorno.
+   V = pronta pra próxima (vazia na IATF sem retorno pendente, vazia no retorno, ou PRT que deu V no toque)
+   AGR = vazia na IATF mas tem retorno sem resultado (esperando o toque do retorno) — NÃO é vazia ainda
+   NA = já está numa IATF que ainda não teve toque · NOVA = nunca entrou em IATF nesta estação */
+function sitAtual(rgd){
+  const rows=seasonRows().filter(r=>r.rgd===rgd).sort((a,b)=>Number(b.cycle)-Number(a.cycle));
+  const ms=montaStatus(rgd);if(ms)return {sit:ms,c:rows.length?Number(rows[0].cycle):'',txt:(ms==='P'?'Prenha':'Vazia')+' · monta'};
+  if(!rows.length)return {sit:'NOVA',c:'',txt:'Nova'};
+  const r=rows[0],c=Number(r.cycle),ri=normResult(r.result),rr=normResult(r.returnResult);
+  if(rr)return {c,sit:rr,txt:`${statusLabel(rr)} no retorno · ${c}ª IATF`};
+  if(hasReturn(r))return {c,sit:'AGR',txt:`${ri?statusLabel(ri)+' na '+c+'ª':'Na '+c+'ª IATF'}, esperando toque do retorno${r.return?' ('+fmtDate(r.return)+')':''}`};
+  if(!ri)return {c,sit:'NA',txt:`Já na ${c}ª IATF (sem toque)`};
+  if(ri==='V'&&r.prtV)return {c,sit:'V',txt:`PRT → Vazia · ${c}ª IATF`};
+  return {c,sit:ri,txt:`${statusLabel(ri)} · ${c}ª IATF`};
+}
+const QA_SIT=[['V','Vazia','#fde7e5','#9b3127',1],['NOVA','Nova (nunca entrou)','#e3effd','#235fa8',1],['PRT','PRT','#fff1dc','#875716',0],['AGR','Esperando retorno','#e8eefb','#2c4a86',0],['NA','Já em outra IATF','#eff2f0','#667068',0],['P','Prenha','#e5f5eb','#216440',0]];
 function quickAddAnimalToCycle(){
   const mAlvo=montaAtual?montaById(montaAtual):null;
   const jaNaIatf=new Set(mAlvo?montaRowsDe(mAlvo.id).map(r=>r.rgd):seasonRows().filter(r=>Number(r.cycle)===Number(iatfCycle)).map(r=>r.rgd));
-  const disponiveis=seasonAnimals().filter(a=>!jaNaIatf.has(a.rgd)).map(a=>{
-    // resultado e retorno em cada IATF (pra filtrar "resultado só da 1ª IATF", por exemplo)
-    const por={};seasonRows().filter(r=>r.rgd===a.rgd).forEach(r=>{por[Number(r.cycle)]={s:normResult(r.result),ret:hasReturn(r)?1:0}});
-    return {...a,status:latestStatus(a.rgd),ret:seasonRows().some(r=>r.rgd===a.rgd&&hasReturn(r))?1:0,por};
-  }).sort((a,b)=>a.rgd.localeCompare(b.rgd,'pt-BR',{numeric:true}));
+  const disponiveis=seasonAnimals().filter(a=>!jaNaIatf.has(a.rgd)).map(a=>({...a,...sitAtual(a.rgd)})).sort((a,b)=>a.rgd.localeCompare(b.rgd,'pt-BR',{numeric:true}));
   if(!disponiveis.length)return alert(`Todas as matrizes cadastradas já estão nesta ${mAlvo?'monta':'IATF'}.`);
-  const ciclosQa=[...new Set(seasonRows().map(r=>Number(r.cycle)))].filter(c=>mAlvo||c!==Number(iatfCycle)).sort((a,b)=>a-b);
-  // já vem marcada a IATF anterior a esta (ex.: adicionando na 3ª, mostra o resultado da 2ª)
-  const cicloPadraoQa=mAlvo?ciclosQa[ciclosQa.length-1]:ciclosQa.filter(c=>c<Number(iatfCycle)).pop()??ciclosQa[ciclosQa.length-1];
-  const linhas=disponiveis.map(a=>`<label class="excel-value qa-row" data-cat="${esc(a.category)}" data-status="${a.status}" data-ret="${a.ret}" data-por='${esc(JSON.stringify(a.por))}' data-search="${esc(norm(a.rgd)).toLowerCase()}" style="padding:6px 2px;border-bottom:1px solid #edf0ee"><input type="checkbox" class="qa-pick" value="${esc(a.rgd)}"><span><strong>${esc(a.rgd)}</strong> <span class="badge ${catClass(a.category)}" style="margin-left:6px">${esc(a.category)}</span> <span class="badge qa-st ${resClass(a.status)}" style="margin-left:4px">${statusLabel(a.status)}</span>${a.ret?' <span class="badge qa-ret" style="margin-left:4px;background:#e8eefb;color:#2c4a86">Retorno</span>':''}</span></label>`).join('');
+  const cor=Object.fromEntries(QA_SIT.map(x=>[x[0],x]));
+  const linhas=disponiveis.map(a=>{const c=cor[a.sit]||cor.NA;return `<label class="excel-value qa-row" data-cat="${esc(a.category)}" data-sit="${a.sit}" data-ciclo="${a.c}" data-search="${esc(norm(a.rgd)).toLowerCase()}" style="padding:6px 2px;border-bottom:1px solid #edf0ee"><input type="checkbox" class="qa-pick" value="${esc(a.rgd)}"><span><strong>${esc(a.rgd)}</strong> <span class="badge ${catClass(a.category)}" style="margin-left:6px">${esc(a.category)}</span> <span class="badge" style="margin-left:4px;background:${c[2]};color:${c[3]}">${esc(a.txt)}</span></span></label>`}).join('');
+  const n=k=>disponiveis.filter(a=>a.sit===k).length;
   openModal(`<h2>Adicionar na ${mAlvo?esc(montaNome(mAlvo)):iatfCycle+'ª IATF'}</h2>
   <div class="form-grid qa-filtros" style="margin-bottom:10px">
     <div class="field"><label>Categoria</label>
@@ -2608,42 +2637,27 @@ function quickAddAnimalToCycle(){
         ${categories().map(c=>`<label class="iatf-cat-check ${catClass(c)}"><input type="checkbox" class="qa-cat" value="${esc(c)}" checked onchange="qaApplyFilters()"> ${esc(c)}</label>`).join('')}
       </div>
     </div>
-    ${ciclosQa.length?`<div class="field"><label>Resultado da</label>
+    ${(()=>{const cs=[...new Set(disponiveis.map(a=>a.c).filter(Boolean))].sort((a,b)=>a-b);return cs.length?`<div class="field"><label>Última IATF dela (desmarcado = todas)</label><div class="quick-add">${cs.map(c=>`<label class="iatf-cat-check qa-ciclo-op"><input type="checkbox" class="qa-ciclo" value="${c}" onchange="qaApplyFilters()"> ${c}ª IATF</label>`).join('')}</div></div>`:''})()}
+    <div class="field"><label>Situação de agora (conta o retorno)</label>
       <div class="quick-add">
-        ${ciclosQa.map(c=>`<label class="iatf-cat-check qa-ciclo-op" title="${cycleDate(c)?fmtDate(cycleDate(c)):''}"><input type="radio" name="qaCiclo" class="qa-ciclo" value="${c}" ${c===cicloPadraoQa?'checked':''} onchange="qaApplyFilters()"> ${c}ª IATF</label>`).join('')}
-      </div>
-    </div>`:''}
-    <div class="field"><label>Situação</label>
-      <div class="quick-add">
-        <label class="iatf-cat-check" style="background:#eff2f0;color:#667068"><input type="checkbox" class="qa-status" value="" checked onchange="qaApplyFilters()"> Sem resultado</label>
-        <label class="iatf-cat-check" style="background:#fde7e5;color:#9b3127"><input type="checkbox" class="qa-status" value="V" checked onchange="qaApplyFilters()"> Vazia</label>
-        <label class="iatf-cat-check" style="background:#fff1dc;color:#875716"><input type="checkbox" class="qa-status" value="PRT" onchange="qaApplyFilters()"> PRT</label>
-        <label class="iatf-cat-check" style="background:#e5f5eb;color:#216440"><input type="checkbox" class="qa-status" value="P" onchange="qaApplyFilters()"> Prenha</label>
-        <label class="iatf-cat-check" style="background:#e8eefb;color:#2c4a86"><input type="checkbox" id="qaRet" checked onchange="qaApplyFilters()"> Com retorno</label>
+        ${QA_SIT.filter(x=>n(x[0])).map(x=>`<label class="iatf-cat-check" style="background:${x[2]};color:${x[3]}"><input type="checkbox" class="qa-status" value="${x[0]}" ${x[4]?'checked':''} onchange="qaApplyFilters()"> ${x[1]} (${n(x[0])})</label>`).join('')}
       </div>
     </div>
   </div>
   <input class="input" style="width:100%;margin-bottom:10px" id="qaSearch" placeholder="Buscar por RGD..." oninput="qaApplyFilters()">
   <div class="quick-add" style="margin-bottom:10px"><button class="ghost" type="button" onclick="qaSelectAll(true)">Marcar visíveis</button><button class="ghost" type="button" onclick="qaSelectAll(false)">Desmarcar tudo</button><span class="muted" id="qaCount" style="margin-left:auto;align-self:center"></span></div>
-  <div style="max-height:340px;overflow:auto;border:1px solid #e3e7e4;border-radius:8px;padding:10px" id="qaList">${linhas}</div>
+  <div style="max-height:max(340px,calc(96vh - 470px));overflow:auto;border:1px solid #e3e7e4;border-radius:8px;padding:10px" id="qaList">${linhas}</div>
   <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="saveQuickAnimal()">Adicionar selecionadas</button></div>`);
   setTimeout(()=>{qaApplyFilters();const el=$('#qaSearch');if(el&&innerWidth>600)el.focus()},60)
 } window.quickAddAnimalToCycle=quickAddAnimalToCycle;
 function qaApplyFilters(){
   const cats=new Set($$('.qa-cat:checked').map(x=>x.value)),todasCats=new Set($$('.qa-cat').map(x=>x.value));
-  const stats=new Set($$('.qa-status:checked').map(x=>x.value));
+  const stats=new Set($$('.qa-status:checked').map(x=>x.value)),cic=new Set($$('.qa-ciclo:checked').map(x=>x.value));
   const q=norm(($('#qaSearch')||{value:''}).value).toLowerCase();
-  const ciclo=($('.qa-ciclo:checked')||{value:''}).value,comRet=!!($('#qaRet')||{checked:true}).checked;
   let visiveis=0;
   $$('.qa-row').forEach(x=>{
-    let st=x.dataset.status,ret=x.dataset.ret==='1',dentro=true;
-    // matriz que nunca entrou em IATF nesta estação (cadastro novo) aparece sempre, com a etiqueta "Nova"
-    const por=JSON.parse(x.dataset.por||'{}'),nova=!Object.keys(por).length;if(ciclo&&!nova){const p=por[ciclo];dentro=!!p;st=p?p.s:'';ret=!!(p&&p.ret)}
-    const b=x.querySelector('.qa-st');if(b){b.className='badge qa-st '+(nova?'qa-nova':resClass(st));b.textContent=nova?'Nova':statusLabel(st)}
-    const rb=x.querySelector('.qa-ret');if(rb)rb.style.display=ret?'':'none';
-    const ok=dentro&&(cats.has(x.dataset.cat)||!todasCats.has(x.dataset.cat))&&(nova||stats.has(st))&&(comRet||!ret)&&(!q||x.dataset.search.includes(q));
-    x.classList.toggle('hidden',!ok);
-    if(ok)visiveis++;
+    const ok=(cats.has(x.dataset.cat)||!todasCats.has(x.dataset.cat))&&stats.has(x.dataset.sit)&&(!cic.size||cic.has(x.dataset.ciclo))&&(!q||x.dataset.search.includes(q));
+    x.classList.toggle('hidden',!ok);if(ok)visiveis++;
   });
   const c=$('#qaCount');if(c)c.textContent=`${visiveis} na lista`;
 } window.qaApplyFilters=qaApplyFilters;
@@ -3614,16 +3628,16 @@ function renameSireEverywhere(old,val){
   const o=norm(old);
   const fix=(obj,k)=>{if(obj&&norm(obj[k])===o)obj[k]=val};
   db.animals.forEach(a=>fix(a,'firstSire'));
-  db.iatf.forEach(r=>{fix(r,'firstSire');fix(r,'secondSire');fix(r,'returnSire')});
+  db.iatf.forEach(r=>{fix(r,'firstSire');fix(r,'secondSire');fix(r,'returnSire');retAnt(r).forEach(x=>fix(x,'returnSire'))});
   (db.acasalamentos||[]).forEach(a=>ACASAL_COLS.forEach(([k])=>fix(a,k)));
   (db.embrioes||[]).forEach(e=>fix(e,'touro'));
   (db.fiv||[]).forEach(f=>fix(f,'sire'));
   (db.semenMov||[]).forEach(m=>fix(m,'touro'));
-  (db.deletedAnimals||[]).forEach(d=>{fix(d.animal,'firstSire');(d.iatf||[]).forEach(r=>{fix(r,'firstSire');fix(r,'secondSire');fix(r,'returnSire')})});
+  (db.deletedAnimals||[]).forEach(d=>{fix(d.animal,'firstSire');(d.iatf||[]).forEach(r=>{fix(r,'firstSire');fix(r,'secondSire');fix(r,'returnSire');retAnt(r).forEach(x=>fix(x,'returnSire'))})});
 }
 function sireInUse(name){
   const n=norm(name);if(!n)return false;
-  return db.animals.some(a=>norm(a.firstSire)===n)||db.iatf.some(r=>norm(r.firstSire)===n||norm(r.secondSire)===n||norm(r.returnSire)===n)
+  return db.animals.some(a=>norm(a.firstSire)===n)||db.iatf.some(r=>norm(r.firstSire)===n||norm(r.secondSire)===n||norm(r.returnSire)===n||retAnt(r).some(x=>norm(x.returnSire)===n))
     ||(db.acasalamentos||[]).some(a=>ACASAL_COLS.some(([k])=>norm(a[k])===n))
     ||(db.embrioes||[]).some(e=>norm(e.touro)===n)||(db.fiv||[]).some(f=>norm(f.sire)===n);
 }
@@ -3906,7 +3920,7 @@ async function deleteSeason(id){
 } window.deleteSeason=deleteSeason;
 
 /* Linhas de exportação, usadas no Excel da IATF e no Excel geral da estação */
-function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',CATEGORIA:r.category}}
+function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
 // Uma aba por IATF ("1ª IATF", "2ª IATF"...), só das IATFs que têm lançamento
 function iatfSheets(rows){
   const cycles=[...new Set(rows.map(r=>Number(r.cycle)))].sort((a,b)=>a-b);
@@ -3934,7 +3948,7 @@ async function exportSeasonAll(){
   const matRows=seasonAnimals().slice().sort(byRgd)
     .map(a=>({N:Number(a.n)||'',RGD:a.rgd,'1_ACASALAMENTO':currentSire(a),CATEGORIA:a.category,SITUACAO:statusLabel(latestStatus(a.rgd)),IATF_ATUAL:matrizCurrentCycle(a.rgd)}));
   const montaRowsX=montaExportRows(seasonMontaRows().slice().sort((a,b)=>((montaById(a.montaId)||{}).n||0)-((montaById(b.montaId)||{}).n||0)||(Number(a.n)||0)-(Number(b.n)||0)));
-  const retRows=returnRows().map(r=>({DATA_RETORNO:fmtDate(r.return),RGD:r.rgd,CATEGORIA:r.category||'',APOS_IATF:Number(r.cycle),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||''}));
+  const retRows=returnRows().map(r=>({DATA_RETORNO:fmtDate(r.return),RGD:r.rgd,CATEGORIA:r.category||'',APOS_IATF:Number(r.cycle),RETORNO_N:retAnt(r).length+1,TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',RETORNOS_ANTERIORES:retAntTxt(r)}));
   const acRows=seasonAcasal().filter(a=>String(a.rgd||'').trim()).map(a=>({RGD:a.rgd,CATEGORIA:a.category||'','1_IATF':a.iatf1||'','2_IATF':a.iatf2||'','3_IATF':a.iatf3||'','4_IATF':a.iatf4||'','1_FIV':a.fiv1||'','2_FIV':a.fiv2||''}));
   const nuRows=seasonNaoUtil().filter(r=>String(r.rgd||'').trim()).map(r=>({RGD:r.rgd,CATEGORIA:r.category||'',DESTINACAO:r.destino||'',MOTIVO:r.motivo||''}));
   const fivRows=seasonFiv().filter(r=>String(r.rgdDoadora||'').trim()).map(r=>({RGD_DOADORA:r.rgdDoadora,'1_ACASALAMENTO':r.sire||'',N_RECEPTORA:r.receptora||'',N_ABCZ:r.abcz||'',TIPO:r.tipo||'',DATA:fmtDate(r.data),RESULTADO:r.resultado||'',SEXAGEM:r.sexagem||''}));
@@ -4230,7 +4244,7 @@ function printIatfRows(rows,comResumo){
   const ciclo=ciclos[0]||iatfCycle;
   const titulo=varias?`IATFs ${ciclos.sort((a,b)=>a-b).map(c=>c+'ª').join(', ')} - ${activeSeason().name}`:`${ciclo}ª IATF - ${fmtDate(cycleDate(ciclo))}${toqueDate(ciclo)?' - Toque '+fmtDate(toqueDate(ciclo)):''} - ${activeSeason().name}`;
   const colIatf=varias?'<th style="width:70px">IATF</th>':'';
-  const trs=rows.map(r=>`<tr>${varias?`<td>${Number(r.cycle)}ª <span style="color:#666">${fmtDate(cycleDate(r.cycle))}</span></td>`:''}<td>${esc(r.rgd)}</td><td style="min-width:170px">${esc(r.firstSire)}</td><td style="width:90px">${esc(r.secondSire||'')}</td><td style="width:45px">${esc(iatfCaneca(r))}</td><td style="width:60px">${r.qty||''}</td><td style="width:60px">${esc(r.result)}</td><td>${fmtDate(r.return)}</td><td>${esc(r.returnSire||'')}</td><td>${esc(r.category)}</td></tr>`).join('');
+  const trs=rows.map(r=>`<tr>${varias?`<td>${Number(r.cycle)}ª <span style="color:#666">${fmtDate(cycleDate(r.cycle))}</span></td>`:''}<td>${esc(r.rgd)}</td><td style="min-width:170px">${esc(r.firstSire)}</td><td style="width:90px">${esc(r.secondSire||'')}</td><td style="width:45px">${esc(iatfCaneca(r))}</td><td style="width:60px">${r.qty||''}</td><td style="width:60px">${esc(r.result)}</td><td>${fmtDate(r.return)}${retAnt(r).length?` (${retAnt(r).length+1}º)`:''}</td><td>${esc(r.returnSire||'')}</td><td>${esc(r.category)}</td></tr>`).join('');
   const resumo=comResumo?(varias?ciclos.map(c=>`<div style="font-weight:bold;margin:4px 0">${c}ª IATF</div>${resumoPrintHTML(iatfResumo(rows.filter(r=>Number(r.cycle)===c)))}`).join(''):resumoPrintHTML(iatfResumo(rows))):'';
   printHTML(titulo,`${resumo}<table><thead><tr>${colIatf}<th>RGD</th><th style="min-width:170px">1º Acasalamento</th><th style="width:90px">2º Acasal. (curral)</th><th style="width:45px">Nº Caneca</th><th style="width:60px">Qtd</th><th style="width:60px">Result.</th><th>Retorno</th><th>Touro Retorno</th><th>Categoria</th></tr></thead><tbody>${trs}</tbody></table>`)
 }
