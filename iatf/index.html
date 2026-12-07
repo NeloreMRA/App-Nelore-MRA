@@ -2672,13 +2672,14 @@ function sitAtual(rgd){
   if(ri==='V'&&r.prtV)return {c,sit:'PRTV',txt:`PRT → Vazia · ${c}ª IATF`};
   return {c,sit:ri,txt:`${statusLabel(ri)} · ${c}ª IATF`};
 }
-const QA_SIT=[['V','Vazia na IATF','#fde7e5','#9b3127',1],['PRTV','PRT → Vazia','#fde7e5','#9b3127',1],['RETV','Vazia no retorno','#fde7e5','#9b3127',1],['NOVA','Nova (nunca entrou)','#e3effd','#235fa8',1],['PRT','PRT','#fff1dc','#875716',0],['AGR','Retorno sem toque','#e8eefb','#2c4a86',0],['NA','Em outra IATF sem resultado','#eff2f0','#667068',0],['P','Prenha','#e5f5eb','#216440',0]];
+const QA_SIT=[['V','Vazia na IATF','#fde7e5','#9b3127',1],['PRTV','PRT → Vazia','#fde7e5','#9b3127',1],['RETV','Vazia no retorno','#fde7e5','#9b3127',1],['NOVA','Nova (nunca entrou)','#e3effd','#235fa8',1],['NA','IATF sem resultado','#eff2f0','#667068',0]];
+// PRT, Retorno sem toque e Prenha não aparecem no + Matriz (o dono pediu pra simplificar)
 function quickAddAnimalToCycle(){
   const mAlvo=montaAtual?montaById(montaAtual):null;
   const jaNaIatf=new Set(mAlvo?montaRowsDe(mAlvo.id).map(r=>r.rgd):seasonRows().filter(r=>Number(r.cycle)===Number(iatfCycle)).map(r=>r.rgd));
   const disponiveis=seasonAnimals().filter(a=>!jaNaIatf.has(a.rgd)).map(a=>({...a,...sitAtual(a.rgd)})).sort((a,b)=>a.rgd.localeCompare(b.rgd,'pt-BR',{numeric:true}));
   if(!disponiveis.length)return alert(`Todas as matrizes cadastradas já estão nesta ${mAlvo?'monta':'IATF'}.`);
-  const cor=Object.fromEntries(QA_SIT.map(x=>[x[0],x]));
+  const cor=Object.fromEntries(QA_SIT.map(x=>[x[0],x]));disponiveis.splice(0,disponiveis.length,...disponiveis.filter(a=>cor[a.sit]));
   const linhas=disponiveis.map(a=>{const c=cor[a.sit]||cor.NA;return `<label class="excel-value qa-row" data-cat="${esc(a.category)}" data-sit="${a.sit}" data-ciclo="${a.c}" data-search="${esc(norm(a.rgd)).toLowerCase()}" style="padding:6px 2px;border-bottom:1px solid #edf0ee"><input type="checkbox" class="qa-pick" value="${esc(a.rgd)}"><span><strong>${esc(a.rgd)}</strong> <span class="badge ${catClass(a.category)}" style="margin-left:6px">${esc(a.category)}</span> <span class="badge" style="margin-left:4px;background:${c[2]};color:${c[3]}">${esc(a.txt)}</span></span></label>`}).join('');
   const n=k=>disponiveis.filter(a=>a.sit===k).length;
   openModal(`<h2>Adicionar na ${mAlvo?esc(montaNome(mAlvo)):iatfCycle+'ª IATF'}</h2>
