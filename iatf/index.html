@@ -2664,13 +2664,13 @@ function sitAtual(rgd){
   const ms=montaStatus(rgd);if(ms)return {sit:ms,c:rows.length?Number(rows[0].cycle):'',txt:(ms==='P'?'Prenha':'Vazia')+' · monta'};
   if(!rows.length)return {sit:'NOVA',c:'',txt:'Nova'};
   const r=rows[0],c=Number(r.cycle),ri=normResult(r.result),rr=normResult(r.returnResult);
-  if(rr)return {c,sit:rr,txt:`${statusLabel(rr)} no retorno · ${c}ª IATF`};
+  if(rr)return {c,sit:rr==='V'?'RETV':rr,txt:`${statusLabel(rr)} no retorno · ${c}ª IATF`};
   if(hasReturn(r))return {c,sit:'AGR',txt:`${ri?statusLabel(ri)+' na '+c+'ª':'Na '+c+'ª IATF'}, esperando toque do retorno${r.return?' ('+fmtDate(r.return)+')':''}`};
   if(!ri)return {c,sit:'NA',txt:`Já na ${c}ª IATF (sem toque)`};
-  if(ri==='V'&&r.prtV)return {c,sit:'V',txt:`PRT → Vazia · ${c}ª IATF`};
+  if(ri==='V'&&r.prtV)return {c,sit:'PRTV',txt:`PRT → Vazia · ${c}ª IATF`};
   return {c,sit:ri,txt:`${statusLabel(ri)} · ${c}ª IATF`};
 }
-const QA_SIT=[['V','Vazia','#fde7e5','#9b3127',1],['NOVA','Nova (nunca entrou)','#e3effd','#235fa8',1],['PRT','PRT','#fff1dc','#875716',0],['AGR','Esperando retorno','#e8eefb','#2c4a86',0],['NA','Já em outra IATF','#eff2f0','#667068',0],['P','Prenha','#e5f5eb','#216440',0]];
+const QA_SIT=[['V','Vazia na IATF','#fde7e5','#9b3127',1],['PRTV','PRT → Vazia','#fde7e5','#9b3127',1],['RETV','Vazia no retorno','#fde7e5','#9b3127',1],['NOVA','Nova (nunca entrou)','#e3effd','#235fa8',1],['PRT','PRT','#fff1dc','#875716',0],['AGR','Retorno sem toque','#e8eefb','#2c4a86',0],['NA','Em outra IATF sem resultado','#eff2f0','#667068',0],['P','Prenha','#e5f5eb','#216440',0]];
 function quickAddAnimalToCycle(){
   const mAlvo=montaAtual?montaById(montaAtual):null;
   const jaNaIatf=new Set(mAlvo?montaRowsDe(mAlvo.id).map(r=>r.rgd):seasonRows().filter(r=>Number(r.cycle)===Number(iatfCycle)).map(r=>r.rgd));
@@ -2689,7 +2689,7 @@ function quickAddAnimalToCycle(){
     ${(()=>{const cs=[...new Set(disponiveis.map(a=>a.c).filter(Boolean))].sort((a,b)=>a-b);return cs.length?`<div class="field"><label>Última IATF dela (desmarcado = todas)</label><div class="quick-add">${cs.map(c=>`<label class="iatf-cat-check qa-ciclo-op"><input type="checkbox" class="qa-ciclo" value="${c}" onchange="qaApplyFilters()"> ${c}ª IATF</label>`).join('')}</div></div>`:''})()}
     <div class="field"><label>Situação de agora (conta o retorno)</label>
       <div class="quick-add">
-        ${QA_SIT.filter(x=>n(x[0])).map(x=>`<label class="iatf-cat-check" style="background:${x[2]};color:${x[3]}"><input type="checkbox" class="qa-status" value="${x[0]}" ${x[4]?'checked':''} onchange="qaApplyFilters()"> ${x[1]} (${n(x[0])})</label>`).join('')}
+        ${QA_SIT.map(x=>`<label class="iatf-cat-check" style="background:${x[2]};color:${x[3]}"><input type="checkbox" class="qa-status" value="${x[0]}" ${x[4]?'checked':''} onchange="qaApplyFilters()"> ${x[1]} (${n(x[0])})</label>`).join('')}
       </div>
     </div>
   </div>
