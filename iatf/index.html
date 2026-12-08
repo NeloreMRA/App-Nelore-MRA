@@ -86,7 +86,7 @@ td{padding:8px 10px;border-bottom:1px solid #edf0ee;white-space:nowrap}tbody tr:
 .mv .d{font-size:12px;color:#69746c;min-width:72px}.mv .c{flex:1;min-width:0}.mv .t{font-weight:800}.mv .s{font-size:12px;color:#69746c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mv .q{font-size:18px;font-weight:800;min-width:52px;text-align:right}.mv .q.ent{color:#1f7a4d}.mv .q.sai{color:#c0392b}.fiv-resumo.inline{margin:0 0 0 6px;gap:6px}.fiv-resumo.inline .fiv-q{padding:4px 14px}.fiv-resumo.inline .fiv-q-t{display:none}.fiv-resumo.inline .fiv-q-c{gap:18px}.fiv-resumo.inline .fiv-q-c div{min-width:50px}.fiv-resumo.inline .fiv-q-c span{font-size:12px}.fiv-resumo.inline .fiv-q-c strong{font-size:20px}.fiv-q{border:1px solid #d9e4dc;background:#fff;border-radius:10px;padding:7px 12px}.fiv-q-t{font-size:10px;font-weight:800;color:#69746c;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}.fiv-q-c{display:flex;gap:16px}.fiv-q-c div{display:flex;flex-direction:column;align-items:center;min-width:44px}.fiv-q-c span{font-size:11px;color:#4a5850}.fiv-q-c strong{font-size:19px;line-height:1.15}
 .date-box{display:flex;align-items:center;gap:7px;background:#edf6f0;border:1px solid #cfe3d5;border-radius:8px;padding:3px 8px}.date-box .input{padding:5px 7px;min-height:0}.date-box label{font-size:12px;font-weight:650}
-.date-box.db-data{background:#e3f1e8;border-color:#b7d8c3}.date-box.db-data label{color:#1f6a49}
+.date-box.db-data{background:#f6f1e6;border-color:#e4d9c0}.date-box.db-data label{color:#6b5a2e}
 .date-box.db-toque{background:#e2eff2;border-color:#b3d4db}.date-box.db-toque label{color:#1d6470}
 .date-box.db-local{background:#eef0e0;border-color:#d3d8b0}.date-box.db-local label{color:#5d6b2a}
 .date-box.falta{background:#fff6e2;border:1px dashed #e2a93f}.date-box.falta label{color:#a0661a}.date-box.falta label:after{content:" •";color:#e08a1e}
@@ -391,8 +391,7 @@ td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border
 header h1{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#pageSel{display:inline-flex;align-items:center;margin-left:10px;max-width:100%}#pageSel:empty{display:none}
 .abas-sel{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;max-width:100%}header>div:first-child{flex:1;min-width:0}header .header-actions{flex-wrap:nowrap;flex:none}
 .abas-sel button{flex:none;border:1px solid #dbe3dd;background:#fff;color:#33403a;border-radius:8px;padding:6px 12px;font:700 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap;line-height:1.15}
-.abas-sel button small{display:block;font-size:10px;font-weight:600;opacity:.75}.abas-sel button.on{background:#233129;color:#fff;border-color:#233129}
-.abas-sel button.mt{color:#2f7d6d}.abas-sel button.mt.on{background:#2f7d6d;color:#fff;border-color:#2f7d6d}.abas-sel .cr{border-style:dashed;color:#1f6a49}
+.abas-sel button small{display:block;font-size:10px;font-weight:600;opacity:.75}.abas-sel button.on{background:#1f6a49;color:#fff;border-color:#1f6a49}.abas-sel .cr{border-style:dashed;color:#1f6a49}
 @media(max-width:760px){.abas-sel button{padding:5px 8px;font-size:12px;border-radius:7px}.abas-sel button small{font-size:9.5px}header{display:grid!important;grid-template-columns:auto auto 1fr auto;align-items:center}header>div:first-child,header h1{display:contents}#pageTitle{grid-column:1;grid-row:1}#helpBtn{grid-column:2;grid-row:1}header .header-actions{grid-column:4;grid-row:1}#pageSel{grid-column:1/-1;grid-row:2;margin:2px 0 0;min-width:0}}
 /* topo da IATF: coluna da esquerda = IATF + Criar / Data da IATF / Data do toque; botões 2x2 no meio; resumo à direita */
 .iatf-result,.nav-fiv-res{text-transform:none!important}.fiv-q-c span{white-space:nowrap}.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -400,7 +399,7 @@ header h1{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#pageSel{displa
 .it-esq .date-box{justify-content:space-between;padding:2px 4px 2px 10px}.it-esq .date-box label{white-space:nowrap}.it-esq .date-box .input{width:150px;min-width:0}
 .it-btns{display:grid;grid-template-columns:auto auto;gap:6px}
 .it-btns button{border-radius:9px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
-.it-btns .it-mat{font-weight:800}
+.it-btns .it-mat{font-weight:800;background:#dff0e5;border:1px solid #a9d1b6;color:#14532f;font-size:14px}.it-btns .it-mat:hover{background:#d2e9da}
 .it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{filter:brightness(.97)}.it-btns .it-prt{background:#fff4e0;border-color:#efd8a6;color:#8a5a12}.it-btns .it-ret{background:#fff0e3;border-color:#f3d2b4;color:#a8501a}.it-btns .it-exc{color:#a33627}
 .it-topo .fiv-resumo.inline{margin:0}.it-btns button.btn-prev{font-size:13px!important;padding:8px 14px!important;align-self:auto}
 @media(max-width:760px){.it-esq{width:100%}.it-btns{width:100%;grid-template-columns:1fr 1fr}}input[type=date].dt-vazia:not(:focus){color:transparent}
@@ -2196,7 +2195,7 @@ function selectIatfCycle(v){v=String(v);if(v.startsWith('m:')){montaAtual=v.slic
 function seletorIatfHTML(){
   const ms=seasonMontas();
   // abas: um botão por IATF (e por monta); a escolhida fica escura
-  return `<div class="abas-sel">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<button class="${!montaAtual&&c===iatfCycle?'on':''}" onclick="selectIatfCycle('${c}')">${c}ª IATF</button>`).join('')}${ms.map(m=>`<button class="mt ${montaAtual===m.id?'on':''}" onclick="selectIatfCycle('m:${esc(m.id)}')">${esc(montaNome(m))}</button>`).join('')}<button class="cr" onclick="abrirCriar()">+ Criar</button></div>`;
+  return `<div class="abas-sel">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<button class="${!montaAtual&&c===iatfCycle?'on':''}" onclick="selectIatfCycle('${c}')">${c}ª IATF${cycleDate(c)?`<small>${fmtDate(cycleDate(c)).slice(0,5)}</small>`:''}</button>`).join('')}${ms.map(m=>`<button class="mt ${montaAtual===m.id?'on':''}" onclick="selectIatfCycle('m:${esc(m.id)}')">${esc(montaNome(m))}${m.data?`<small>${fmtDate(m.data).slice(0,5)}</small>`:''}</button>`).join('')}<button class="cr" onclick="abrirCriar()">+ Criar</button></div>`;
 }
 function abrirCriar(){
   openModal(`<h2>Criar</h2><div class="criar-op"><button class="primary" onclick="closeModal();perguntarIatfNova()">💉 IATF<small>${maxIatfCycle()+1}ª IATF</small></button><button class="primary monta" onclick="closeModal();criarMonta()">🐂 Monta natural<small>${seasonMontas().length+1}ª Monta natural</small></button></div><div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button></div>`);
@@ -2234,16 +2233,12 @@ function montaPage(){
   $('#content').innerHTML=`
   ${bullDatalist()}<datalist id="montaResList"><option value="P"></option><option value="V"></option></datalist>
   <div class="iatf-page monta-page">
-  <div class="toolbar" style="margin-bottom:9px">
-    <div class="filters">
-      ${caixaTopo('data','Data da monta',m.data,`<input type="date" class="input" style="min-width:145px" value="${esc(m.data||'')}" onchange="setMontaCampo('data',this.value)">`)}${caixaTopo('local','Touro',m.touro,`<input class="input" list="bullsList" style="min-width:170px" value="${esc(m.touro||'')}" placeholder="Touro de pasto" onchange="setMontaCampo('touro',this.value)">`)}${caixaTopo('toque','Data do Toque',m.toque,`<input type="date" class="input" style="min-width:145px" value="${esc(m.toque||'')}" onchange="setMontaCampo('toque',this.value)">`)}
+  <div class="it-topo">
+    <div class="it-esq">
+      ${caixaTopo('data','Data da monta',m.data,`<input type="date" class="input" value="${esc(m.data||'')}" onchange="setMontaCampo('data',this.value)">`)}${caixaTopo('local','Touro',m.touro,`<input class="input" list="bullsList" value="${esc(m.touro||'')}" placeholder="Touro de pasto" onchange="setMontaCampo('touro',this.value)">`)}${caixaTopo('toque','Data do toque',m.toque,`<input type="date" class="input" value="${esc(m.toque||'')}" onchange="setMontaCampo('toque',this.value)">`)}
     </div>
-  </div>
-  <div class="toolbar">
-    <div class="filters">
-      <button class="primary" onclick="quickAddAnimalToCycle()">+ Matriz</button>
-      <div id="montaResumo" class="fiv-resumo inline"></div>
-    </div>
+    <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button></div>
+    <div id="montaResumo" class="fiv-resumo inline"></div>
   </div>
   <div id="montaTable"></div>
   </div>`;
