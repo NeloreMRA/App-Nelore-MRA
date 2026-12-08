@@ -24,7 +24,7 @@
 .dot{width:8px;height:8px;border-radius:50%;background:#e0b84f;box-shadow:0 0 0 2px #ffffff18;transition:background .2s}main{padding:0 32px 20px;min-width:0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
 header{min-height:62px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e1e6e2;margin-bottom:12px;gap:14px}
 #content{flex:1 1 auto;min-height:0;overflow-y:auto}
-h1{font-size:22px;margin:0 0 2px}header p{margin:0;color:#768078;font-size:12px}.header-actions,.filters,.quick-add,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;margin:0 0 2px}#pageTitle{font-size:27px;font-weight:800}header p{margin:0;color:#768078;font-size:12px}.header-actions,.filters,.quick-add,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 button{font:inherit}.primary,.ghost,.danger-btn{padding:9px 13px;border-radius:8px;cursor:pointer}.primary{border:0;background:#1f6a49;color:white}.primary:hover{background:#185b3e}
 .ghost{background:white;border:1px solid #d9dfda;color:#334139}.ghost:disabled{opacity:.45;cursor:not-allowed}.danger-btn{background:#fff;border:1px solid #e7bbb5;color:#a33627}
 .input,select{border:1px solid #d7ded9;background:#fff;border-radius:8px;padding:8px 9px;color:#233129;min-height:36px}.input{min-width:180px}
@@ -394,10 +394,10 @@ header h1{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#pageSel{displa
 .abas-sel button small{display:block;font-size:10px;font-weight:600;opacity:.75}.abas-sel button.on{background:#1f6a49;color:#fff;border-color:#1f6a49}.abas-sel .cr{border-style:dashed;color:#1f6a49}
 @media(max-width:760px){.abas-sel button{padding:5px 8px;font-size:12px;border-radius:7px}.abas-sel button small{font-size:9.5px}header{display:grid!important;grid-template-columns:auto auto 1fr auto;align-items:center}header>div:first-child,header h1{display:contents}#pageTitle{grid-column:1;grid-row:1}#helpBtn{grid-column:2;grid-row:1}header .header-actions{grid-column:4;grid-row:1}#pageSel{grid-column:1/-1;grid-row:2;margin:2px 0 0;min-width:0}}
 /* topo da IATF: coluna da esquerda = IATF + Criar / Data da IATF / Data do toque; botões 2x2 no meio; resumo à direita */
-.iatf-result,.nav-fiv-res{text-transform:none!important}.fiv-q-c span{white-space:nowrap}.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.iatf-result,.nav-fiv-res{text-transform:none!important}.fiv-q-c span{white-space:nowrap}.rq{display:flex;gap:2px;background:#fff;border:1px solid #e1e6e2;border-radius:10px;padding:6px 6px}.rq>div{display:flex;flex-direction:column;align-items:center;min-width:62px;padding:0 6px}.rq span{font-size:11.5px;color:#5d6a62;white-space:nowrap}.rq strong{font-size:20px;line-height:1.15}.rq em{font-style:normal;font-size:12.5px;font-weight:800;min-height:16px}@media(max-width:760px){.rq{width:100%;justify-content:space-between}.rq>div{min-width:0;padding:0 2px}}.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .it-esq{display:grid;gap:5px;width:290px}.it-esq .it-l{display:flex;gap:6px}.it-esq .it-l select{flex:1;min-width:0}
 .it-esq .date-box{justify-content:space-between;padding:2px 4px 2px 10px}.it-esq .date-box label{white-space:nowrap}.it-esq .date-box .input{width:150px;min-width:0}
-.it-btns{display:grid;grid-template-columns:auto auto;gap:6px}
+.it-btns{display:grid;grid-template-columns:auto auto;gap:6px}.it-btns.it-1col{grid-template-columns:auto}
 .it-btns button{border-radius:9px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
 .it-btns .it-mat{font-weight:800;background:#dff0e5;border:1px solid #a9d1b6;color:#14532f;font-size:14px}.it-btns .it-mat:hover{background:#d2e9da}
 .it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{filter:brightness(.97)}.it-btns .it-prt{background:#fff4e0;border-color:#efd8a6;color:#8a5a12}.it-btns .it-ret{background:#fff0e3;border-color:#f3d2b4;color:#a8501a}.it-btns .it-exc{color:#a33627}
@@ -3453,7 +3453,7 @@ function fivRowsFiltered(){
 }
 function fivPage(){
   title('FIV','RGD Doadora livre; touro do Estoque de Sêmen. Lançamentos pertencem à estação '+activeSeason().name+'.');
-  setActions(menuOpcoes([['⬇ Baixar Excel',"openFivOutput('export')"],['🖨 Imprimir',"openFivOutput('print')"]]));
+  setActions(menuOpcoes([['⬇ Baixar Excel',"openFivOutput('export')"],['🖨 Imprimir',"openFivOutput('print')"],['🗑 Excluir esta FIV','excluirFivVazia()']]));
   if(excelFilters.fiv)delete excelFilters.fiv.data; // a data agora é escolhida em cima
   const lista=fivDatasLista(),atual=fivAtual();
   $('#pageSel').innerHTML=`<div class="abas-sel">${lista.map((d,i)=>`<button class="${d===atual?'on':''}" onclick="selectFiv('${esc(d)}')">${esc(fivNome(d).split(' — ')[0])}${d?`<small>${fmtDate(d).slice(0,5)}</small>`:''}</button>`).join('')}<button class="cr" onclick="openCriarFiv()">+ Criar</button></div>`;
@@ -3464,7 +3464,7 @@ function fivPage(){
     <div class="it-esq">
       ${atual!==null?`${caixaTopo('data','Data da FIV',atual,`<input type="date" class="input" value="${esc(atual)}" onchange="mudarDataFiv(this.value,this)">`)}${caixaTopo('toque','Data do toque',fivToque(atual),`<input type="date" class="input" value="${esc(fivToque(atual))}" onchange="setFivToque(this.value)">`)}${caixaTopo('local','Local',fivLocal(atual),`<input class="input" id="fivLocal" value="${esc(fivLocal(atual))}" onchange="setFivLocal(this.value)" onkeydown="if(event.key==='Enter')this.blur()">`)}`:''}
     </div>
-    ${atual!==null?`<div class="it-btns"><button class="primary it-mat" onclick="addBlankFiv()">+ Linha em branco</button><button class="it-min it-prt" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button><button class="it-min it-exc" onclick="excluirFivVazia()">Excluir esta FIV</button></div>
+    ${atual!==null?`<div class="it-btns it-1col"><button class="primary it-mat" onclick="addBlankFiv()">+ Linha em branco</button><button class="it-min it-prt" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button></div>
     <div id="fivResumo" class="fiv-resumo inline"></div>`:''}
   </div>
   ${atual===null?`<div class="notice">Nenhuma FIV nesta estação. Clique em <strong>+ Criar</strong> e escolha a data.</div>`:`
@@ -3492,15 +3492,16 @@ function iatfResumo(rows){const q=resumoRes(rows,r=>r.result),ab=rows.filter(r=>
 // linhas do quadro pro Excel (planilha comum) e tabela pra impressão
 const resumoLinhasXlsx=(q,titulo)=>q.ab!==undefined?[[titulo],[],['PRENHA','VAZIA','PRT','ABORTO','TOTAL'],[q.p,q.v,q.prt,q.ab,q.total],[],['% PRENHA','% VAZIA','% ABORTO'],[pctTxt(q.pctP),pctTxt(q.pctV),pctTxt(q.pctAb)],[]]:[[titulo],[],['PRENHA','VAZIA','PRT','TOTAL'],[q.p,q.v,q.prt,q.total],[],['% PRENHA','% VAZIA'],[pctTxt(q.pctP),pctTxt(q.pctV)],[]];
 const resumoPrintHTML=q=>{const ab=q.ab!==undefined;return `<div style="display:flex;gap:14px;margin:0 0 14px"><table style="width:auto"><thead><tr><th>Prenha</th><th>Vazia</th><th>PRT</th>${ab?'<th>Aborto</th>':''}<th>Total</th></tr></thead><tbody><tr><td>${q.p}</td><td>${q.v}</td><td>${q.prt}</td>${ab?`<td>${q.ab}</td>`:''}<td><b>${q.total}</b></td></tr></tbody></table><table style="width:auto"><thead><tr><th>% Prenha</th><th>% Vazia</th>${ab?'<th>% Aborto</th>':''}</tr></thead><tbody><tr><td><b>${pctTxt(q.pctP)}</b></td><td><b>${pctTxt(q.pctV)}</b></td>${ab?`<td><b>${pctTxt(q.pctAb)}</b></td>`:''}</tr></tbody></table></div>`};
+// quadro único: nome em cima, quantidade e a % embaixo (sem repetir o nome)
 function resumoHTML(q,semPrt){
-  const box=(t,cells)=>`<div class="fiv-q"><div class="fiv-q-t">${t}</div><div class="fiv-q-c">${cells.map(([l,v,cor])=>`<div><span>${l}</span><strong style="color:${cor||'#233129'}">${v}</strong></div>`).join('')}</div></div>`;
   const temAb=q.ab!==undefined;
-  return box('Quantidade',[['Prenha',q.p,'#216440'],['Vazia',q.v,'#b8483a'],...(semPrt?[]:[['PRT',q.prt,'#c08a2e']]),...(temAb?[['Aborto',q.ab,'#7b4a99']]:[]),['Total',q.total]])
-    +box('Resultado',[['% Prenha',pctTxt(q.pctP),'#216440'],['% Vazia',pctTxt(q.pctV),'#b8483a'],...(temAb?[['% Aborto',pctTxt(q.pctAb),'#7b4a99']]:[])]);
+  const cols=[['Prenha',q.p,'#216440',q.pctP],['Vazia',q.v,'#b8483a',q.pctV],...(semPrt?[]:[['PRT',q.prt,'#c08a2e',null]]),...(temAb?[['Aborto',q.ab,'#7b4a99',q.pctAb]]:[]),['Total',q.total,'#233129',null]];
+  return `<div class="rq">${cols.map(([l,v,cor,pc])=>`<div><span>${l}</span><strong style="color:${cor}">${v}</strong><em style="color:${cor}">${pc===null?'':pctTxt(pc)}</em></div>`).join('')}</div>`;
 }
 function fivResumoHTML(){return resumoHTML(fivResumo(fivDaData()))}
 function iatfCicloRows(){return seasonRows().filter(r=>Number(r.cycle)===Number(iatfCycle))}
-function atualizarResumoIatf(){const el=$('#iatfResumo');if(el)el.innerHTML=resumoHTML(iatfResumo(iatfCicloRows()));atualizarBtnPrev()}
+// IATF: sem coluna PRT no quadro (PRT entra na Vazia; a quantidade já está no botão PRTs)
+function atualizarResumoIatf(){const el=$('#iatfResumo');if(el){const q=iatfResumo(iatfCicloRows());el.innerHTML=resumoHTML({...q,v:q.v+q.prt},true)}atualizarBtnPrev()}
 function atualizarResumoFiv(){const el=$('#fivResumo');if(el)el.innerHTML=fivResumoHTML();const b=$('#fivPrtBtn');if(b)b.textContent=`⟳ PRTs (${fivDaData().filter(r=>normResult(r.resultado)==='PRT').length})`}
 function openFivPrt(){
   const list=fivDaData().filter(r=>normResult(r.resultado)==='PRT').sort((a,b)=>(Number(a.n)||0)-(Number(b.n)||0));
