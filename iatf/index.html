@@ -832,6 +832,9 @@ const touroVermelho=r=>!(Number(r.qty)>0)&&semSaldo(r.firstSire);
 function pintarTouroIatf(r,el){el=el||document.querySelector(`.iatf-sire[data-id="${r.id}"]`);if(!el)return;const v=touroVermelho(r);el.style.cssText=v?corSemSaldo(r.firstSire):'';el.title=v?'Sem sêmen no estoque':''}
 function normalizedResult(r){return normResult(r)}
 function isDiagnosed(r){return ['P','V','PRT'].includes(normResult(r))}
+// FIV tem também AB = ABORTO (estava prenha e perdeu). Na % de prenhez conta como diagnóstico que NÃO é prenha.
+function fivRes(v){const n=norm(v);return n==='A'||n==='AB'||n==='ABORTO'?'AB':normResult(v)}
+const fivResPct=r=>fivRes(r.resultado)==='AB'?'V':r.resultado;
 // situação só pelas IATFs (última IATF com resultado; retorno vale por cima)
 function iatfStatus(rgd){
   const rows=seasonRows().filter(r=>r.rgd===rgd&&effectiveResult(r)).sort((a,b)=>Number(b.cycle)-Number(a.cycle));
@@ -1660,7 +1663,7 @@ function excelDisplay(kind,key,v){
   if(kind==='animals'&&key==='createdAt')return v===''?'(Vazios)':fmtDate(v);
   if(kind==='animals'&&key==='curCycle')return v===''?'(Sem IATF)':v+'ª IATF';
   if(kind==='acasal'&&key==='createdAt')return v===''?'(Vazios)':fmtDate(v);
-  if(kind==='fiv'&&(key==='resultado'||key==='sexagem'))return v===''?'(Vazio)':v;
+  if(kind==='fiv'&&(key==='resultado'||key==='sexagem'))return v===''?'(Vazio)':v==='AB'?'AB (aborto)':v;
   if(kind==='fiv'&&key==='data')return v===''?'(Vazios)':fmtDate(v);
   if(kind==='iatf'&&key==='result')return v===''?'(Vazio)':v;
   if(kind==='iatf'&&key==='return')return v===''?'(Sem retorno)':fmtDate(v);
@@ -1846,21 +1849,21 @@ function stockSection(){
 /* ----- FIV ----- */
 function fivSection(){
   const rows=seasonFiv().filter(r=>String(r.rgdDoadora||'').trim());
-  const g=rateOf(rows,r=>r.resultado);
-  const aguard=rows.filter(r=>!normResult(r.resultado)).length;
+  const g=rateOf(rows,fivResPct);
+  const aguard=rows.filter(r=>!fivRes(r.resultado)).length,abortos=rows.filter(r=>fivRes(r.resultado)==='AB').length;
   const doadoras=new Set(rows.map(r=>norm(r.rgdDoadora))).size;
   const tipos=['Fresco','VIT','DT'];
   // tudo aqui vem só das linhas da FIV (Embriões está em espera e não entra no dashboard)
   const datas=fivDatasLista().filter(Boolean);
   const abasFiv=[{k:'g',l:'Geral'},...datas.map((d,i)=>({k:d,l:`${i+1}ª FIV`,d:fmtDate(d).slice(0,5)})),...(rows.some(r=>!r.data)?[{k:'',l:'Sem data'}]:[])];
   // um quadrinho por FIV (igual IATF): % geral grande + barra por tipo
-  const fivCard=(titulo,data,rs,total)=>{const g=rateOf(rs,r=>r.resultado);const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),r=>r.resultado)]).filter(([,st])=>st.n);
-    return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} prenhas</small></div></div>
+  const fivCard=(titulo,data,rs,total)=>{const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='AB').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
+    return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} prenhas${ab?` · ${ab} aborto(s)`:''}</small></div></div>
     ${ts.map(([t,st])=>barRow(t,DASH_GOLD,st)).join('')||'<div class="dempty">Sem resultado ainda</div>'}</div>`};
   const cards=`<div class="dash-grid">${fivCard('Todas as FIVs','',rows,true)}${datas.map((d,i)=>{const l=fivLocal(d);return fivCard(`${i+1}ª FIV`,fmtDate(d)+(l?' · '+l:''),rows.filter(r=>r.data===d),false)}).join('')}</div>`;
   const kpi=(l,v)=>`<div class="dkpi" style="--k:#b39a3b"><div class="l">${l}</div><div class="v">${v}</div></div>`;
-  const cardAbas=(titulo,id,campo)=>`<div class="dcard" style="margin-top:12px"><div class="hd"><div class="t">${titulo}</div></div>${tabelaAbas(id,abasFiv,rows.map(r=>({c:r.data||'',nome:String(r[campo]||'').trim()||'(sem touro)',res:r.resultado,x:1})),{nomeCol:campo==='sire'?'Touro':'Doadora',xLabel:'Transf.',cor:DASH_GOLD,vazio:'Sem resultado ainda.'})}</div>`;
-  return `<div class="dash-kpis">${kpi('Transferências',rows.length)}${kpi('Prenhez FIV',pctTxt(g.rate))}${kpi('Prenhas',g.p)}${kpi('Aguardando resultado',aguard)}${kpi('Doadoras',doadoras)}${kpi('FIVs feitas',datas.length)}</div>
+  const cardAbas=(titulo,id,campo)=>`<div class="dcard" style="margin-top:12px"><div class="hd"><div class="t">${titulo}</div></div>${tabelaAbas(id,abasFiv,rows.map(r=>({c:r.data||'',nome:String(r[campo]||'').trim()||'(sem touro)',res:fivResPct(r),x:1})),{nomeCol:campo==='sire'?'Touro':'Doadora',xLabel:'Transf.',cor:DASH_GOLD,vazio:'Sem resultado ainda.'})}</div>`;
+  return `<div class="dash-kpis">${kpi('Transferências',rows.length)}${kpi('Prenhez FIV',pctTxt(g.rate))}${kpi('Prenhas',g.p)}${kpi('Abortos',abortos)}${kpi('Aguardando resultado',aguard)}${kpi('Doadoras',doadoras)}${kpi('FIVs feitas',datas.length)}</div>
   ${rows.length?`<div class="dash-lado" style="margin-top:12px"><div>${cardAbas('% de prenhez por touro — FIV','fivBulls','sire')}${cardAbas('% de prenhez por doadora','donors','rgdDoadora')}</div><div class="lado-cards">${cards}</div></div>`:''}`;
 }
 /* ----- MONTA NATURAL ----- */
@@ -1882,7 +1885,7 @@ function dashboard(){
   setActions(`<button class="ghost" onclick="pdfModo(false);printDashboard()">🖨 Imprimir página</button><button class="ghost" onclick="pdfModo(true);printDashboard()">📄 Enviar PDF</button>`);
   const g=rateOf(seasonRows(),r=>r.result);
   // geral do topo = IATF + FIV somadas (prenhas / IATFs e transferências com resultado)
-  const gf=rateOf(seasonFiv().filter(r=>String(r.rgdDoadora||'').trim()),r=>r.resultado);
+  const gf=rateOf(seasonFiv().filter(r=>String(r.rgdDoadora||'').trim()),fivResPct);
   const gm=rateOf(seasonMontaRows(),r=>montaRes(r.result));
   const tudo={p:g.p+gf.p+gm.p,n:g.n+gf.n+gm.n};tudo.rate=tudo.n?tudo.p/tudo.n*100:null;
   const oc=finalOutcomeCounts();
@@ -3447,7 +3450,7 @@ function fivPage(){
   if(excelFilters.fiv)delete excelFilters.fiv.data; // a data agora é escolhida em cima
   const lista=fivDatasLista(),atual=fivAtual();
   $('#content').innerHTML=`
-  ${bullDatalist()}${animalDatalist()}<datalist id="fivResultList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist><datalist id="fivTipoList"><option value="Fresco"></option><option value="VIT"></option><option value="DT"></option></datalist>
+  ${bullDatalist()}${animalDatalist()}<datalist id="fivResultList"><option value="P"></option><option value="V"></option><option value="PRT"></option><option value="AB"></option></datalist><datalist id="fivTipoList"><option value="Fresco"></option><option value="VIT"></option><option value="DT"></option></datalist>
   <div class="fiv-page">
   <div class="it-topo">
     <div class="it-esq">
@@ -3476,15 +3479,17 @@ function resumoRes(rows,get){
   const p=c('P'),v=c('V'),prt=c('PRT'),diag=p+v+prt;
   return {p,v,prt,total:rows.length,sem:rows.length-diag,diag,pctP:diag?p/diag*100:null,pctV:diag?(v+prt)/diag*100:null};
 }
-function fivResumo(rows){return resumoRes(rows.filter(r=>String(r.rgdDoadora||'').trim()),r=>r.resultado)}
+function fivResumo(rows){rows=rows.filter(r=>String(r.rgdDoadora||'').trim());const q=resumoRes(rows,r=>r.resultado),ab=rows.filter(r=>fivRes(r.resultado)==='AB').length,diag=q.diag+ab;
+  return {...q,ab,diag,sem:q.total-diag,pctP:diag?q.p/diag*100:null,pctV:diag?(q.v+q.prt)/diag*100:null,pctAb:diag?ab/diag*100:null}}
 function iatfResumo(rows){return resumoRes(rows,r=>r.result)}
 // linhas do quadro pro Excel (planilha comum) e tabela pra impressão
 const resumoLinhasXlsx=(q,titulo)=>[[titulo],[],['PRENHA','VAZIA','PRT','TOTAL'],[q.p,q.v,q.prt,q.total],[],['% PRENHA','% VAZIA'],[pctTxt(q.pctP),pctTxt(q.pctV)],[]];
-const resumoPrintHTML=q=>`<div style="display:flex;gap:14px;margin:0 0 14px"><table style="width:auto"><thead><tr><th>Prenha</th><th>Vazia</th><th>PRT</th><th>Total</th></tr></thead><tbody><tr><td>${q.p}</td><td>${q.v}</td><td>${q.prt}</td><td><b>${q.total}</b></td></tr></tbody></table><table style="width:auto"><thead><tr><th>% Prenha</th><th>% Vazia</th></tr></thead><tbody><tr><td><b>${pctTxt(q.pctP)}</b></td><td><b>${pctTxt(q.pctV)}</b></td></tr></tbody></table></div>`;
+const resumoPrintHTML=q=>{const ab=q.ab!==undefined;return `<div style="display:flex;gap:14px;margin:0 0 14px"><table style="width:auto"><thead><tr><th>Prenha</th><th>Vazia</th><th>PRT</th>${ab?'<th>Aborto</th>':''}<th>Total</th></tr></thead><tbody><tr><td>${q.p}</td><td>${q.v}</td><td>${q.prt}</td>${ab?`<td>${q.ab}</td>`:''}<td><b>${q.total}</b></td></tr></tbody></table><table style="width:auto"><thead><tr><th>% Prenha</th><th>% Vazia</th>${ab?'<th>% Aborto</th>':''}</tr></thead><tbody><tr><td><b>${pctTxt(q.pctP)}</b></td><td><b>${pctTxt(q.pctV)}</b></td>${ab?`<td><b>${pctTxt(q.pctAb)}</b></td>`:''}</tr></tbody></table></div>`};
 function resumoHTML(q,semPrt){
   const box=(t,cells)=>`<div class="fiv-q"><div class="fiv-q-t">${t}</div><div class="fiv-q-c">${cells.map(([l,v,cor])=>`<div><span>${l}</span><strong style="color:${cor||'#233129'}">${v}</strong></div>`).join('')}</div></div>`;
-  return box('Quantidade',[['Prenha',q.p,'#216440'],['Vazia',q.v,'#b8483a'],...(semPrt?[]:[['PRT',q.prt,'#c08a2e']]),['Total',q.total]])
-    +box('Resultado',[['% Prenha',pctTxt(q.pctP),'#216440'],['% Vazia',pctTxt(q.pctV),'#b8483a']]);
+  const temAb=q.ab!==undefined;
+  return box('Quantidade',[['Prenha',q.p,'#216440'],['Vazia',q.v,'#b8483a'],...(semPrt?[]:[['PRT',q.prt,'#c08a2e']]),...(temAb?[['Aborto',q.ab,'#7b4a99']]:[]),['Total',q.total]])
+    +box('Resultado',[['% Prenha',pctTxt(q.pctP),'#216440'],['% Vazia',pctTxt(q.pctV),'#b8483a'],...(temAb?[['% Aborto',pctTxt(q.pctAb),'#7b4a99']]:[])]);
 }
 function fivResumoHTML(){return resumoHTML(fivResumo(fivDaData()))}
 function iatfCicloRows(){return seasonRows().filter(r=>Number(r.cycle)===Number(iatfCycle))}
@@ -3550,9 +3555,9 @@ function editFiv(id,key,val,el){
     val=v;
   }
   if(key==='resultado'){
-    const v=normResult(val);
-    if(val && !v){alert('Resultado deve ser P, V ou PRT.');el.value=r.resultado||'';return}
-    val=v;
+    const v=fivRes(val);
+    if(val && !v){alert('Resultado deve ser P, V, PRT ou AB (aborto).');el.value=r.resultado||'';return}
+    val=v;if(el)el.value=v;
   }
   r[key]=val;
   save();
@@ -3566,7 +3571,7 @@ async function deleteFiv(id){
 function openFivOutput(mode){
   if(!fivRowsFiltered().some(r=>String(r.rgdDoadora||'').trim()))return alert(mode==='print'?'Nenhuma linha pra imprimir.':'Nenhuma linha pra exportar.');
   openModal(`<h2>${mode==='print'?'Imprimir':'Exportar'} — ${esc(fivNome(fivAtual()))}</h2>
-  <label class="excel-value" style="padding:10px 2px;font-size:14px"><input type="checkbox" id="fivOutResumo" checked> <span>Incluir o quadro de resultados (Prenha, Vazia, PRT, Total e %)</span></label>
+  <label class="excel-value" style="padding:10px 2px;font-size:14px"><input type="checkbox" id="fivOutResumo" checked> <span>Incluir o quadro de resultados (Prenha, Vazia, PRT, Aborto, Total e %)</span></label>
   <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="runFivOutput('${mode}')">${mode==='print'?'Imprimir':'Exportar Excel'}</button></div>`);
 } window.openFivOutput=openFivOutput;
 function runFivOutput(mode){const comResumo=$('#fivOutResumo').checked;closeModal();if(mode==='print')printFiv(comResumo);else exportFiv(comResumo)} window.runFivOutput=runFivOutput;
@@ -3577,7 +3582,7 @@ async function exportFiv(comResumo=true){
   const cab=['Nº','RGD DOADORA','1º ACASALAMENTO','Nº RECEPTORA','Nº ABCZ','TIPO','DATA','DATA DO TOQUE','LOCAL','RESULTADO','SEXAGEM'];
   const dados=rows.map(r=>[r.n||'',r.rgdDoadora,r.sire||'',r.receptora||'',r.abcz||'',r.tipo||'',fmtDate(r.data||''),fmtDate(fivToque(r.data)),fivLocal(r.data),r.resultado||'',r.sexagem||'']);
   const q=fivResumo(fivDaData());
-  const topo=comResumo?[[fivTituloSaida()],[],['PRENHA','VAZIA','PRT','TOTAL'],[q.p,q.v,q.prt,q.total],[],['% PRENHA','% VAZIA'],[pctTxt(q.pctP),pctTxt(q.pctV)],[]]:[];
+  const topo=comResumo?[[fivTituloSaida()],[],['PRENHA','VAZIA','PRT','ABORTO','TOTAL'],[q.p,q.v,q.prt,q.ab,q.total],[],['% PRENHA','% VAZIA','% ABORTO'],[pctTxt(q.pctP),pctTxt(q.pctV),pctTxt(q.pctAb)],[]]:[];
   const negrito=comResumo?[1,3,6,9]:[1];
   const linhas=[...topo,cab,...dados];
   const nome=`fiv-${fivAtual()||'sem-data'}.xlsx`;
@@ -3616,7 +3621,7 @@ function openFivEntryModal(){
     <div class="field"><label>Nº Receptora</label><input id="fmRecept" class="input"></div>
     <div class="field"><label>Nº ABCZ</label><input id="fmAbcz" class="input"></div>
     <div class="field"><label>Tipo</label><select id="fmTipo"><option value="">—</option><option>Fresco</option><option>VIT</option><option>DT</option></select></div>
-    <div class="field full"><label>Resultado (opcional)</label><select id="fmResultado"><option value="">—</option><option>P</option><option>V</option><option>PRT</option></select></div>
+    <div class="field full"><label>Resultado (opcional)</label><select id="fmResultado"><option value="">—</option><option>P</option><option>V</option><option>PRT</option><option value="AB">AB (aborto)</option></select></div>
     <div class="field full"><label>Sexagem (opcional)</label><select id="fmSexagem"><option value="">—</option><option>M</option><option>F</option></select></div>
   </div>
   <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="saveFivEntryModal()">Salvar</button></div>`);
@@ -3631,8 +3636,8 @@ function saveFivEntryModal(){
   const sire=$('#fmSire').value.trim();
   if(sire && !sireExists(sire))return alert(`O touro "${sire}" não existe no Estoque. Cadastre em Estoque primeiro.`);
   const resultadoRaw=$('#fmResultado').value;
-  const resultado=normResult(resultadoRaw);
-  if(resultadoRaw && !resultado)return alert('Resultado deve ser P, V ou PRT.');
+  const resultado=fivRes(resultadoRaw);
+  if(resultadoRaw && !resultado)return alert('Resultado deve ser P, V, PRT ou AB (aborto).');
   db.fiv=db.fiv||[];
   db.fiv.push({
     id:uid('fiv'),seasonId:db.meta.activeSeasonId,n:fivProxN(fivAtual()||''),
