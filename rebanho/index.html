@@ -520,12 +520,23 @@ function mraDe(c){if(!MRA||!MRA.iatf)return null;const k=rgdK(c.mat),cd=MRA.cycl
   for(const r of MRA.iatf){if(rgdK(r.rgd)!==k)continue;const rs=[...(Array.isArray(r.retAnt)?r.retAnt:[]),{return:r.return,returnResult:r.returnResult,returnToque:r.returnToque}];
     const x=rs.find(y=>y.return===c.ins);if(x)return {res:mraRes(x.returnResult),toque:x.returnToque||'',de:'retorno da '+r.cycle+'ª IATF'}}
   return null}
+// lista dos dias separada: prontos pra lançar (a Cobertura MRA já tem o resultado) · falta toque · já tocados
+function tlOpcoes(sel){const datas=[...new Set(db.cob.filter(c=>!c.x&&(!est||c.est===est)&&c.ins).map(c=>c.ins))].sort().reverse();
+  const gr={pr:[],fa:[],ok:[]};
+  datas.forEach(d=>{const cs=db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)),sem=cs.filter(c=>!c.res),ms=cs.map(mraDe),pr=cs.filter((c,i)=>!c.res&&ms[i]&&ms[i].res).length,de=(ms.find(Boolean)||{}).de||'';
+    const nome=de?(de.startsWith('retorno')?'Retorno':de):'';
+    const txt=`${fd(d)}${nome?' · '+nome:''} · ${cs.length} matriz(es)`+(pr?` · ${pr} pronto(s)`:sem.length?` · falta ${sem.length}`:' · ✓');
+    (pr?gr.pr:sem.length?gr.fa:gr.ok).push(`<option value="${d}" ${d===sel?'selected':''}>${txt}</option>`)});
+  return {datas,html:[['pr','⬇ Prontos pra lançar (a Cobertura MRA já tem)'],['fa','⏳ Falta toque'],['ok','✅ Já tocados']].filter(([k])=>gr[k].length).map(([k,l])=>`<optgroup label="${l}">${gr[k].join('')}</optgroup>`).join('')}}
 async function toqueLote(){
-  const datas=[...new Set(db.cob.filter(c=>!c.x&&(!est||c.est===est)&&c.ins).map(c=>c.ins))].sort().reverse();
+  const {datas,html}=tlOpcoes();
   if(!datas.length)return toast('Nenhuma inseminação nesta estação.');
-  abrirModal('🩺 Toque em lote',`<div class="form"><div><label>Dia da inseminação</label><select id="tlIns" onchange="tlLista()">${datas.map(d=>`<option value="${d}">${fd(d)} · ${db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)).length} matriz(es)</option>`).join('')}</select></div><div><label>Data do toque</label><input type="date" id="tlData" value="${HOJE()}"></div></div><div id="tlMra" class="tl-mra"></div><div id="tlLista" style="margin-top:8px"></div>`,
+  abrirModal('🩺 Toque em lote',`<div class="form"><div><label>Dia da inseminação</label><select id="tlIns" onchange="tlLista()">${html}</select></div><div><label>Data do toque</label><input type="date" id="tlData" value="${HOJE()}"></div></div><div id="tlMra" class="tl-mra"></div><div id="tlLista" style="margin-top:8px"></div>`,
    `<button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="tlSalvar()">Salvar toques</button>`);
-  tlLista();await carregarMRA();if($('#tlIns'))tlLista();
+  {const s0=$('#tlIns');const f=s0.querySelector('optgroup:not([label^="✅"]) option');if(f)s0.value=f.value}
+  tlLista();await carregarMRA();const s1=$('#tlIns');if(!s1)return;
+  // com a Cobertura MRA carregada: refaz a lista e já abre no 1º dia pronto pra lançar
+  const {html:h2}=tlOpcoes();s1.innerHTML=h2;const p=s1.querySelector('optgroup option');if(p)s1.value=s1.querySelector('optgroup[label^="⬇"] option')?.value||s1.querySelector('optgroup[label^="⏳"] option')?.value||p.value;tlLista();
 }
 function tlLista(){const d=$('#tlIns').value,cs=db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)).sort((a,b)=>String(a.mat).localeCompare(String(b.mat),'pt-BR',{numeric:true}));
   const ms=cs.map(c=>mraDe(c)),ach=ms.filter(m=>m&&m.res);let pre=0,dif=0;
