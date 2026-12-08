@@ -3498,7 +3498,8 @@ function resumoHTML(q,semPrt){
   const cols=[['Prenha',q.p,'#216440',q.pctP],['Vazia',q.v,'#b8483a',q.pctV],...(semPrt?[]:[['PRT',q.prt,'#c08a2e',null]]),...(temAb?[['Aborto',q.ab,'#7b4a99',q.pctAb]]:[]),['Total',q.total,'#233129',null]];
   return `<div class="rq">${cols.map(([l,v,cor,pc])=>`<div><span>${l}</span><strong style="color:${cor}">${v}</strong><em style="color:${cor}">${pc===null?'':pctTxt(pc)}</em></div>`).join('')}</div>`;
 }
-function fivResumoHTML(){return resumoHTML(fivResumo(fivDaData()))}
+// FIV também sem coluna PRT no quadro (PRT soma na Vazia; a quantidade está no botão PRTs)
+function fivResumoHTML(){const q=fivResumo(fivDaData());return resumoHTML({...q,v:q.v+q.prt},true)}
 function iatfCicloRows(){return seasonRows().filter(r=>Number(r.cycle)===Number(iatfCycle))}
 // IATF: sem coluna PRT no quadro (PRT entra na Vazia; a quantidade já está no botão PRTs)
 function atualizarResumoIatf(){const el=$('#iatfResumo');if(el){const q=iatfResumo(iatfCicloRows());el.innerHTML=resumoHTML({...q,v:q.v+q.prt},true)}atualizarBtnPrev()}
