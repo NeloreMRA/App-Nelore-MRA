@@ -520,32 +520,25 @@ function mraDe(c){if(!MRA||!MRA.iatf)return null;const k=rgdK(c.mat),cd=MRA.cycl
   for(const r of MRA.iatf){if(rgdK(r.rgd)!==k)continue;const rs=[...(Array.isArray(r.retAnt)?r.retAnt:[]),{return:r.return,returnResult:r.returnResult,returnToque:r.returnToque}];
     const x=rs.find(y=>y.return===c.ins);if(x)return {res:mraRes(x.returnResult),toque:x.returnToque||'',de:'retorno da '+r.cycle+'ª IATF'}}
   return null}
-// lista dos dias separada: prontos pra lançar (a Cobertura MRA já tem o resultado) · falta toque · já tocados
-function tlOpcoes(sel){const datas=[...new Set(db.cob.filter(c=>!c.x&&(!est||c.est===est)&&c.ins).map(c=>c.ins))].sort().reverse();
-  const gr={pr:[],fa:[],ok:[]};
-  datas.forEach(d=>{const cs=db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)),sem=cs.filter(c=>!c.res),ms=cs.map(mraDe),pr=cs.filter((c,i)=>!c.res&&ms[i]&&ms[i].res).length,de=(ms.find(Boolean)||{}).de||'';
-    const nome=de?(de.startsWith('retorno')?'Retorno':de):'';
-    const txt=`${fd(d)}${nome?' · '+nome:''} · ${cs.length} matriz(es)`+(pr?` · ${pr} pronto(s)`:sem.length?` · falta ${sem.length}`:' · ✓');
-    (pr?gr.pr:sem.length?gr.fa:gr.ok).push(`<option value="${d}" ${d===sel?'selected':''}>${txt}</option>`)});
-  return {datas,html:[['pr','⬇ Prontos pra lançar (a Cobertura MRA já tem)'],['fa','⏳ Falta toque'],['ok','✅ Já tocados']].filter(([k])=>gr[k].length).map(([k,l])=>`<optgroup label="${l}">${gr[k].join('')}</optgroup>`).join('')}}
+// TOQUE EM LOTE simples: só o que FALTA toque. "Todos" = tudo que falta de uma vez; ou um dia só.
+// O resultado já vem preenchido da Cobertura MRA (verde) com a data do toque de lá; o resto você escolhe.
+const tlFaltam=()=>db.cob.filter(c=>!c.x&&!c.res&&c.ins&&(!est||c.est===est));
+function tlOpcoes(){const fs_=tlFaltam(),datas=[...new Set(fs_.map(c=>c.ins))].sort().reverse();
+  return {n:fs_.length,html:`<option value="*">Todos que faltam toque (${fs_.length})</option>`+datas.map(d=>{const cs=fs_.filter(c=>c.ins===d),de=(cs.map(mraDe).find(Boolean)||{}).de||'';return `<option value="${d}">${fd(d)}${de?' · '+(de.startsWith('retorno')?'Retorno':de):''} · ${cs.length}</option>`}).join('')}}
 async function toqueLote(){
-  const {datas,html}=tlOpcoes();
-  if(!datas.length)return toast('Nenhuma inseminação nesta estação.');
-  abrirModal('🩺 Toque em lote',`<div class="form"><div><label>Dia da inseminação</label><select id="tlIns" onchange="tlLista()">${html}</select></div><div><label>Data do toque</label><input type="date" id="tlData" value="${HOJE()}"></div></div><div id="tlMra" class="tl-mra"></div><div id="tlLista" style="margin-top:8px"></div>`,
+  if(!tlFaltam().length)return toast('Nenhuma cobertura esperando toque.');
+  abrirModal('🩺 Toque em lote',`<div class="form"><div><label>Inseminação</label><select id="tlIns" onchange="tlLista()">${tlOpcoes().html}</select></div><div><label>Data do toque</label><input type="date" id="tlData" value="${HOJE()}"></div></div><div id="tlMra" class="tl-mra"></div><div id="tlLista" style="margin-top:8px"></div>`,
    `<button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="tlSalvar()">Salvar toques</button>`);
-  {const s0=$('#tlIns');const f=s0.querySelector('optgroup:not([label^="✅"]) option');if(f)s0.value=f.value}
-  tlLista();await carregarMRA();const s1=$('#tlIns');if(!s1)return;
-  // com a Cobertura MRA carregada: refaz a lista e já abre no 1º dia pronto pra lançar
-  const {html:h2}=tlOpcoes();s1.innerHTML=h2;const p=s1.querySelector('optgroup option');if(p)s1.value=s1.querySelector('optgroup[label^="⬇"] option')?.value||s1.querySelector('optgroup[label^="⏳"] option')?.value||p.value;tlLista();
+  tlLista();await carregarMRA();const s1=$('#tlIns');if(!s1)return;const v=s1.value;s1.innerHTML=tlOpcoes().html;s1.value=v;tlLista();
 }
-function tlLista(){const d=$('#tlIns').value,cs=db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)).sort((a,b)=>String(a.mat).localeCompare(String(b.mat),'pt-BR',{numeric:true}));
-  const ms=cs.map(c=>mraDe(c)),ach=ms.filter(m=>m&&m.res);let pre=0,dif=0;
-  $('#tlLista').innerHTML=`<div class="tw" style="max-height:50vh"><table><thead><tr><th>Matriz</th><th>Reprodutor</th><th>Resultado</th><th>Cobertura MRA</th></tr></thead><tbody>${cs.map((c,i)=>{const m=ms[i],mv=m&&m.res||'',aqui=c.res||'',usa=!aqui&&mv;if(usa)pre++;const d2=aqui&&mv&&aqui!==mv;if(d2)dif++;const v=usa?mv:aqui;
-    return `<tr><td><b>${esc(c.mat)}</b></td><td>${esc(c.rep||'')}</td><td><select class="tl-res${usa?' tl-auto':''}" data-id="${c.id}" data-mra="${esc(mv)}" data-tq="${esc(m&&m.toque||'')}">${['','PRENHE','VAZIA','ABORTO','PRT'].map(o=>`<option value="${o}" ${o===v?'selected':''}>${o||'—'}</option>`).join('')}</select></td><td class="${d2?'tl-dif':''}">${mv||(MRA?'—':'')}</td></tr>`}).join('')}</tbody></table></div>`;
-  const tqs=[...new Set(ms.filter(m=>m&&m.res&&m.toque).map(m=>m.toque))];if(tqs.length===1)$('#tlData').value=tqs[0];
-  const de=[...new Set(ms.filter(Boolean).map(m=>m.de))];
-  $('#tlMra').innerHTML=MRAerro?`<span class="tl-x">${MRAerro}</span>`:!MRA?'Buscando na Cobertura MRA...':ach.length?`<b>⬇ Cobertura MRA:</b> ${esc(de.join(', '))}${tqs.length===1?' · toque '+fd(tqs[0]):''} · <b>${pre}</b> preenchida(s)${dif?` · <span class="tl-x">${dif} diferente(s)</span>`:''}`:'Cobertura MRA: nada lançado pra esse dia.'}
-function tlSalvar(){const dt=$('#tlData').value;let n=0;$$('.tl-res').forEach(s=>{const c=db.cob.find(x=>x.id===s.dataset.id);if(!c)return;const v=s.value;if((c.res||'')===v)return;if(v){c.res=v;c.toque=(s.dataset.tq&&v===s.dataset.mra&&dt===$('#tlData').defaultValue)?s.dataset.tq:(dt||c.toque)}else delete c.res;prever(c);salvarRec('cob',c);n++});fecharModal();desenhar();toast(n+' toque(s) salvo(s).')}
+function tlLista(){const d=$('#tlIns').value;let cs=tlFaltam().filter(c=>d==='*'||c.ins===d).sort((a,b)=>String(b.ins).localeCompare(String(a.ins))||String(a.mat).localeCompare(String(b.mat),'pt-BR',{numeric:true}));
+  {const ord=cs.map(c=>[c,mraDe(c)]).sort((x,y)=>(!(x[1]&&x[1].res))-(!(y[1]&&y[1].res)));cs.length=0;ord.forEach(o=>cs.push(o[0]))} // as que já vieram da Cobertura MRA primeiro
+  const ms=cs.map(mraDe);let pre=0;
+  $('#tlLista').innerHTML=`<div class="tw" style="max-height:52vh"><table><thead><tr><th>Matriz</th>${d==='*'?'<th>Inseminação</th>':''}<th>Reprodutor</th><th>Resultado</th></tr></thead><tbody>${cs.map((c,i)=>{const m=ms[i],mv=m&&m.res||'';if(mv)pre++;
+    return `<tr><td><b>${esc(c.mat)}</b></td>${d==='*'?`<td>${fd(c.ins)}</td>`:''}<td>${esc(c.rep||'')}</td><td><select class="tl-res${mv?' tl-auto':''}" data-id="${c.id}" data-mra="${esc(mv)}" data-tq="${esc(m&&m.toque||'')}">${['','PRENHE','VAZIA','ABORTO','PRT'].map(o=>`<option value="${o}" ${o===mv?'selected':''}>${o||'—'}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>`;
+  const tqs=[...new Set(ms.filter(m=>m&&m.res&&m.toque).map(m=>m.toque))];if(d!=='*'&&tqs.length===1)$('#tlData').value=tqs[0];
+  $('#tlMra').innerHTML=MRAerro?`<span class="tl-x">${MRAerro}</span>`:!MRA?'Buscando na Cobertura MRA...':pre?`⬇ <b>${pre}</b> preenchida(s) pela Cobertura MRA`:''}
+function tlSalvar(){const dt=$('#tlData').value;let n=0;$$('.tl-res').forEach(s=>{const c=db.cob.find(x=>x.id===s.dataset.id);if(!c)return;const v=s.value;if(!v)return;c.res=v;c.toque=(s.dataset.tq&&v===s.dataset.mra)?s.dataset.tq:(dt||HOJE());prever(c);salvarRec('cob',c);n++});fecharModal();desenhar();toast(n+' toque(s) salvo(s).')}
 
 /* ---------- NASCIMENTOS ---------- */
 function telaNas(){
