@@ -57,7 +57,7 @@ td{padding:8px 10px;border-bottom:1px solid #edf0ee;white-space:nowrap}tbody tr:
 .mini-actions{display:flex;gap:6px}.mini{border:1px solid #d9dfda;background:#fff;border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px}
 .side-season{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
 .side-season label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#cdd8c4;margin-bottom:5px}
-.side-season select{width:100%;background:#24583f;color:#fff;border:1px solid #3d7355;border-radius:7px;padding:7px;font-size:12.5px;min-height:auto}
+.side-season select{width:100%;background:#e7b549;color:#153e2c;border:0;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800;min-height:auto;cursor:pointer}.side-season select option{background:#fff;color:#233129}
 @media(max-width:900px){.side-season label{display:none}}
 @media(max-width:600px){.side-season{display:none}}
 .season-pill{display:flex;align-items:center;gap:7px;background:white;border:1px solid #d9dfda;border-radius:8px;padding:5px 8px}.season-pill select{border:0;padding:2px;min-height:auto}
@@ -387,14 +387,21 @@ button.btn-prev.falta{background:#fde7e5!important;border-color:#e9a59c!importan
 td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border-box}
 /* colunas de escolher (Resultado, Retorno, Monta, Tipo): sem setinha; clicar na célula já abre a lista */
 #pageSub{display:none!important}
+/* seletor da IATF/FIV/Monta do lado do título: ABAS (uma por IATF/FIV), a escolhida escura */
+header h1{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#pageSel{display:inline-flex;align-items:center;margin-left:10px;max-width:100%}#pageSel:empty{display:none}
+.abas-sel{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;max-width:100%}header>div:first-child{flex:1;min-width:0}header .header-actions{flex-wrap:nowrap;flex:none}
+.abas-sel button{flex:none;border:1px solid #dbe3dd;background:#fff;color:#33403a;border-radius:8px;padding:6px 12px;font:700 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap;line-height:1.15}
+.abas-sel button small{display:block;font-size:10px;font-weight:600;opacity:.75}.abas-sel button.on{background:#233129;color:#fff;border-color:#233129}
+.abas-sel button.mt{color:#2f7d6d}.abas-sel button.mt.on{background:#2f7d6d;color:#fff;border-color:#2f7d6d}.abas-sel .cr{border-style:dashed;color:#1f6a49}
+@media(max-width:760px){.abas-sel button{padding:5px 8px;font-size:12px;border-radius:7px}.abas-sel button small{font-size:9.5px}header{display:grid!important;grid-template-columns:auto auto 1fr auto;align-items:center}header>div:first-child,header h1{display:contents}#pageTitle{grid-column:1;grid-row:1}#helpBtn{grid-column:2;grid-row:1}header .header-actions{grid-column:4;grid-row:1}#pageSel{grid-column:1/-1;grid-row:2;margin:2px 0 0;min-width:0}}
 /* topo da IATF: coluna da esquerda = IATF + Criar / Data da IATF / Data do toque; botões 2x2 no meio; resumo à direita */
-.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.iatf-result,.nav-fiv-res{text-transform:none!important}.fiv-q-c span{white-space:nowrap}.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .it-esq{display:grid;gap:5px;width:290px}.it-esq .it-l{display:flex;gap:6px}.it-esq .it-l select{flex:1;min-width:0}
 .it-esq .date-box{justify-content:space-between;padding:2px 4px 2px 10px}.it-esq .date-box label{white-space:nowrap}.it-esq .date-box .input{width:150px;min-width:0}
 .it-btns{display:grid;grid-template-columns:auto auto;gap:6px}
 .it-btns button{border-radius:9px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
 .it-btns .it-mat{font-weight:800}
-.it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{filter:brightness(.97)}.it-btns .it-prt{background:#fff4e0;border-color:#efd8a6;color:#8a5a12}.it-btns .it-ret{background:#e9f1fb;border-color:#c8d8f1;color:#2c4a86}.it-btns .it-exc{color:#a33627}
+.it-btns .it-min{background:#f4f6f5;border:1px solid #e3e8e4;color:#33403a;font-weight:600}.it-btns .it-min:hover{filter:brightness(.97)}.it-btns .it-prt{background:#fff4e0;border-color:#efd8a6;color:#8a5a12}.it-btns .it-ret{background:#fff0e3;border-color:#f3d2b4;color:#a8501a}.it-btns .it-exc{color:#a33627}
 .it-topo .fiv-resumo.inline{margin:0}.it-btns button.btn-prev{font-size:13px!important;padding:8px 14px!important;align-self:auto}
 @media(max-width:760px){.it-esq{width:100%}.it-btns{width:100%;grid-template-columns:1fr 1fr}}input[type=date].dt-vazia:not(:focus){color:transparent}
 td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList],[list=montaResList],[list=fivTipoList])::-webkit-calendar-picker-indicator{opacity:0!important}
@@ -440,7 +447,7 @@ td > input.cell-input:is([list=fivResultList],[list=resultList],[list=retResList
 </aside>
 <main>
 <header>
-  <div><h1><span id="pageTitle">Dashboard</span><button id="helpBtn" class="help-btn" type="button" hidden onclick="openPageHelp()" title="Como funciona esta tela">?</button></h1><p id="pageSub"></p></div>
+  <div><h1><span id="pageTitle">Dashboard</span><button id="helpBtn" class="help-btn" type="button" hidden onclick="openPageHelp()" title="Como funciona esta tela">?</button><span id="pageSel"></span></h1><p id="pageSub"></p></div>
   <div class="header-actions"><button id="undoBtn" class="ghost" type="button" onclick="undoLastChange()" title="Desfazer última alteração (Ctrl+Z)" disabled>↶ Desfazer</button><div id="pageActions"></div></div>
 </header>
 <section id="content"></section>
@@ -521,6 +528,7 @@ function migrate(x){
   x.embrioes=x.embrioes||[];
   x.fiv=x.fiv||[];
   x.iatfExcluded=x.iatfExcluded||[];
+  (x.fiv||[]).forEach(f=>{if(f.resultado==='AB')f.resultado='Aborto'});
   x.toquesRet=Array.isArray(x.toquesRet)?x.toquesRet:[]; // toques do retorno: {id,seasonId,data}
   // pedido do dono (07/12/2026): retornos com resultado e sem data de toque -> toque 07/12/2026; o de setembro -> 11/10/2026
   if(!x.meta.toqueRetMig1&&new Date()<new Date('2026-12-11')){(x.iatf||[]).forEach(r=>{const f=o=>{if(normResult(o.returnResult)&&!o.returnToque&&String(o.return||'')>='2026-08-01')o.returnToque=String(o.return)<'2026-10-01'?'2026-10-11':'2026-12-07'};f(r);(Array.isArray(r.retAnt)?r.retAnt:[]).forEach(f)});x.meta.toqueRetMig1=true}
@@ -832,9 +840,9 @@ const touroVermelho=r=>!(Number(r.qty)>0)&&semSaldo(r.firstSire);
 function pintarTouroIatf(r,el){el=el||document.querySelector(`.iatf-sire[data-id="${r.id}"]`);if(!el)return;const v=touroVermelho(r);el.style.cssText=v?corSemSaldo(r.firstSire):'';el.title=v?'Sem sêmen no estoque':''}
 function normalizedResult(r){return normResult(r)}
 function isDiagnosed(r){return ['P','V','PRT'].includes(normResult(r))}
-// FIV tem também AB = ABORTO (estava prenha e perdeu). Na % de prenhez conta como diagnóstico que NÃO é prenha.
-function fivRes(v){const n=norm(v);return n==='A'||n==='AB'||n==='ABORTO'?'AB':normResult(v)}
-const fivResPct=r=>fivRes(r.resultado)==='AB'?'V':r.resultado;
+// FIV tem também "Aborto" (estava prenha e perdeu; aceita A/AB/ABORTO). Na % de prenhez conta como diagnóstico que NÃO é prenha.
+function fivRes(v){const n=norm(v);return n==='A'||n==='AB'||n==='ABORTO'?'Aborto':normResult(v)}
+const fivResPct=r=>fivRes(r.resultado)==='Aborto'?'V':r.resultado;
 // situação só pelas IATFs (última IATF com resultado; retorno vale por cima)
 function iatfStatus(rgd){
   const rows=seasonRows().filter(r=>r.rgd===rgd&&effectiveResult(r)).sort((a,b)=>Number(b.cycle)-Number(a.cycle));
@@ -1111,7 +1119,7 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.
 window.addEventListener('scroll',fecharMenusOp,true);
 window.toggleMenuOp=toggleMenuOp;window.fecharMenusOp=fecharMenusOp;
 // bloquinho de cima (Data, Data do Toque, Local): cor própria e fica amarelo enquanto estiver vazio
-function caixaTopo(tipo,rotulo,val,input){return `<div class="date-box db-${tipo}${val?'':' falta'}"><label>${rotulo}</label>${input}</div>`}
+function caixaTopo(tipo,rotulo,val,input){return `<div class="date-box db-${tipo}${val||tipo==='toque'?'':' falta'}"><label>${rotulo}</label>${input}</div>`} // toque: sempre azul (IATF e FIV iguais)
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.date-box');if(b&&e.target.matches('input'))b.classList.toggle('falta',!e.target.value)});
 function zoomControlsHTML(){
   return `<div class="zoom-box"><button class="mini" type="button" onclick="zoomTable(-10)" title="Diminuir">−</button><span class="zoom-label">${tableZoomPct}%</span><button class="mini" type="button" onclick="zoomTable(10)" title="Aumentar">+</button></div>`;
@@ -1203,6 +1211,7 @@ function restoreViewPosition(pos){
 function manterTela(fn){const v=captureViewPosition();fn();restoreViewPosition(v)}
 function render(){
   const __view=captureViewPosition();
+  {const ps=$('#pageSel');if(ps)ps.innerHTML=''} // seletor do lado do título (IATF/FIV põem o deles)
   renderSeasonSelector();
   if(page==='dashboard')dashboard();
   else if(page==='animals')animals();
@@ -1657,13 +1666,13 @@ function rawRowsForExcel(kind){
   if(kind==='monta')return montaRowsDe(montaAtual).map(r=>({...r,iatfRes:iatfStatus(r.rgd)}));
   return []
 }
-function excelValue(row,key){const v=row?.[key];return v===null||v===undefined?'':String(v)}
+function excelValue(row,key){if(key==='result'&&row&&row.aborto&&row.result==='V')return 'Aborto';const v=row?.[key];return v===null||v===undefined?'':String(v)}
 function excelDisplay(kind,key,v){
   if(kind==='animals'&&key==='status')return v==='P'?'Prenha':v==='V'?'Vazia':v===''?'Sem resultado':v;
   if(kind==='animals'&&key==='createdAt')return v===''?'(Vazios)':fmtDate(v);
   if(kind==='animals'&&key==='curCycle')return v===''?'(Sem IATF)':v+'ª IATF';
   if(kind==='acasal'&&key==='createdAt')return v===''?'(Vazios)':fmtDate(v);
-  if(kind==='fiv'&&(key==='resultado'||key==='sexagem'))return v===''?'(Vazio)':v==='AB'?'AB (aborto)':v;
+  if(kind==='fiv'&&(key==='resultado'||key==='sexagem'))return v===''?'(Vazio)':v;
   if(kind==='fiv'&&key==='data')return v===''?'(Vazios)':fmtDate(v);
   if(kind==='iatf'&&key==='result')return v===''?'(Vazio)':v;
   if(kind==='iatf'&&key==='return')return v===''?'(Sem retorno)':fmtDate(v);
@@ -1850,14 +1859,14 @@ function stockSection(){
 function fivSection(){
   const rows=seasonFiv().filter(r=>String(r.rgdDoadora||'').trim());
   const g=rateOf(rows,fivResPct);
-  const aguard=rows.filter(r=>!fivRes(r.resultado)).length,abortos=rows.filter(r=>fivRes(r.resultado)==='AB').length;
+  const aguard=rows.filter(r=>!fivRes(r.resultado)).length,abortos=rows.filter(r=>fivRes(r.resultado)==='Aborto').length;
   const doadoras=new Set(rows.map(r=>norm(r.rgdDoadora))).size;
   const tipos=['Fresco','VIT','DT'];
   // tudo aqui vem só das linhas da FIV (Embriões está em espera e não entra no dashboard)
   const datas=fivDatasLista().filter(Boolean);
   const abasFiv=[{k:'g',l:'Geral'},...datas.map((d,i)=>({k:d,l:`${i+1}ª FIV`,d:fmtDate(d).slice(0,5)})),...(rows.some(r=>!r.data)?[{k:'',l:'Sem data'}]:[])];
   // um quadrinho por FIV (igual IATF): % geral grande + barra por tipo
-  const fivCard=(titulo,data,rs,total)=>{const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='AB').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
+  const fivCard=(titulo,data,rs,total)=>{const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='Aborto').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
     return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} prenhas${ab?` · ${ab} aborto(s)`:''}</small></div></div>
     ${ts.map(([t,st])=>barRow(t,DASH_GOLD,st)).join('')||'<div class="dempty">Sem resultado ainda</div>'}</div>`};
   const cards=`<div class="dash-grid">${fivCard('Todas as FIVs','',rows,true)}${datas.map((d,i)=>{const l=fivLocal(d);return fivCard(`${i+1}ª FIV`,fmtDate(d)+(l?' · '+l:''),rows.filter(r=>r.data===d),false)}).join('')}</div>`;
@@ -1893,7 +1902,7 @@ function dashboard(){
   $('#content').innerHTML=`
   <div class="dash-hero"><img src="${MRA_LOGO}" alt="Nelore MRA"><div><div class="bt">Nelore MRA</div><div class="bs">Fazenda Paraíso · ${esc(activeSeason().name)}</div></div>
     <div class="hn">${tudo.n?`<div class="hx">${tudo.p} de ${tudo.n}</div>`:''}<div class="v">${pctTxt(tudo.rate)}</div><div class="hq">${[['IATF',g],['FIV',gf],['Monta',gm]].filter(([,x])=>x.n).map(([l,x])=>`<span><b>${pctTxt(x.rate)}</b> ${l}</span>`).join('')}</div></div></div>
-  <div class="dash-kpis">${kpi('Matrizes',seasonAnimals().length,'#5d6a62')}${kpi('Prenhas',oc.P,'#216440')}${kpi('Vazias',oc.V,'#b8483a')}${kpi('PRT',oc.PRT,'#c08a2e')}${kpi('Sem resultado',oc.none,'#9aa49d')}${kpi('Doses em saldo',db.semen.reduce((a,s)=>a+stockBalance(s),0),'#1f6a49')}</div>
+  <div class="dash-kpis">${kpi('Matrizes',seasonAnimals().length,'#5d6a62')}${kpi('Prenhas',oc.P,'#216440')}${kpi('Vazias',oc.V,'#b8483a')}${kpi('PRT',oc.PRT,'#c08a2e')}${kpi('Abortos',seasonRows().filter(r=>r.aborto&&r.result==='V').length,'#7b4a99')}${kpi('Sem resultado',oc.none,'#9aa49d')}${kpi('Doses em saldo',db.semen.reduce((a,s)=>a+stockBalance(s),0),'#1f6a49')}</div>
   <div class="dash-h">% de prenhez por IATF</div>
   <div class="dash-lado"><div class="dcard"><div class="hd"><div class="t">% de prenhez por touro</div></div>${bullSection()}</div><div class="lado-cards">${iatfSection()}</div></div>
   <hr class="dash-split">
@@ -2186,7 +2195,8 @@ function selectIatfCycle(v){v=String(v);if(v.startsWith('m:')){montaAtual=v.slic
 // seletor único: IATFs numeradas + Montas naturais
 function seletorIatfHTML(){
   const ms=seasonMontas();
-  return `<select id="cycleSel" onchange="selectIatfCycle(this.value)">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<option value="${c}" ${!montaAtual&&c===iatfCycle?'selected':''}>${c}ª IATF</option>`).join('')}${ms.length?`<optgroup label="Monta natural">${ms.map(m=>`<option value="m:${esc(m.id)}" ${montaAtual===m.id?'selected':''}>${esc(montaNome(m))}</option>`).join('')}</optgroup>`:''}</select><button class="ghost" onclick="abrirCriar()">+ Criar</button>`;
+  // abas: um botão por IATF (e por monta); a escolhida fica escura
+  return `<div class="abas-sel">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<button class="${!montaAtual&&c===iatfCycle?'on':''}" onclick="selectIatfCycle('${c}')">${c}ª IATF</button>`).join('')}${ms.map(m=>`<button class="mt ${montaAtual===m.id?'on':''}" onclick="selectIatfCycle('m:${esc(m.id)}')">${esc(montaNome(m))}</button>`).join('')}<button class="cr" onclick="abrirCriar()">+ Criar</button></div>`;
 }
 function abrirCriar(){
   openModal(`<h2>Criar</h2><div class="criar-op"><button class="primary" onclick="closeModal();perguntarIatfNova()">💉 IATF<small>${maxIatfCycle()+1}ª IATF</small></button><button class="primary monta" onclick="closeModal();criarMonta()">🐂 Monta natural<small>${seasonMontas().length+1}ª Monta natural</small></button></div><div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button></div>`);
@@ -2200,12 +2210,12 @@ function iatfPage(){
   if(montaAtual&&!montaById(montaAtual))montaAtual='';
   if(montaAtual)return montaPage();
   title('IATF','Lançamentos da '+activeSeason().name);setActions(menuOpcoes([['⬇ Baixar Excel',"openIatfOutput('export')"],['🖨 Imprimir',"openIatfOutput('print')"],[`↩ Excluídas desta IATF (${iatfExcludedCurrent().length})`,'openIatfExcluded()'],['🗑 Excluir esta IATF','excluirIatfAtual()']]));
+  $('#pageSel').innerHTML=seletorIatfHTML();
   $('#content').innerHTML=`
-  ${bullDatalist()}${animalDatalist()}<datalist id="resultList"><option value="P"></option><option value="V"></option><option value="PRT"></option></datalist>
+  ${bullDatalist()}${animalDatalist()}<datalist id="resultList"><option value="P"></option><option value="V"></option><option value="PRT"></option><option value="Aborto"></option></datalist>
   <div class="iatf-page">
   <div class="it-topo">
     <div class="it-esq">
-      <div class="it-l">${seletorIatfHTML()}</div>
       ${caixaTopo('data',`Data da ${iatfCycle}ª IATF`,cycleDate(iatfCycle),`<input type="date" class="input" value="${esc(cycleDate(iatfCycle))}" onchange="setCycleDate(${iatfCycle},this.value)">`)}${caixaTopo('toque','Data do toque',toqueDate(iatfCycle),`<input type="date" class="input" value="${esc(toqueDate(iatfCycle))}" onchange="setToqueDate(${iatfCycle},this.value)">`)}
     </div>
     <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="it-min it-prt" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="it-min it-ret" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="it-min btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button></div>
@@ -2219,13 +2229,13 @@ let montaSort={key:'',dir:1};
 function montaPage(){
   const m=montaById(montaAtual);
   title('Monta natural','Lançamentos da '+activeSeason().name);
+  $('#pageSel').innerHTML=seletorIatfHTML();
   setActions(menuOpcoes([['⬇ Baixar Excel','exportMonta()'],['🖨 Imprimir','printMonta()'],['🗑 Excluir esta monta','excluirMontaAtual()']]));
   $('#content').innerHTML=`
   ${bullDatalist()}<datalist id="montaResList"><option value="P"></option><option value="V"></option></datalist>
   <div class="iatf-page monta-page">
   <div class="toolbar" style="margin-bottom:9px">
     <div class="filters">
-      ${seletorIatfHTML()}
       ${caixaTopo('data','Data da monta',m.data,`<input type="date" class="input" style="min-width:145px" value="${esc(m.data||'')}" onchange="setMontaCampo('data',this.value)">`)}${caixaTopo('local','Touro',m.touro,`<input class="input" list="bullsList" style="min-width:170px" value="${esc(m.touro||'')}" placeholder="Touro de pasto" onchange="setMontaCampo('touro',this.value)">`)}${caixaTopo('toque','Data do Toque',m.toque,`<input type="date" class="input" style="min-width:145px" value="${esc(m.toque||'')}" onchange="setMontaCampo('toque',this.value)">`)}
     </div>
   </div>
@@ -2343,7 +2353,7 @@ function renderIatfRows(){
 <td><input class="cell-input iatf-sire2" data-id="${r.id}" value="${esc(r.secondSire||'')}" placeholder="—" autocomplete="off" onchange="updateIatfCell('${r.id}','secondSire',this.value)"></td>
 <td><input class="cell-input iatf-caneca nav-caneca" type="text" value="${esc(iatfCaneca(r))}" style="${r.caneca?'':'color:#7a857d'}" title="${r.caneca?'Digitado':'Puxado do Estoque (pode digitar por cima)'}" onkeydown="iatfEnter(event,'nav-caneca')" onchange="updateIatfCaneca('${r.id}',this.value,this)"></td>
 <td><input class="cell-input nav-qtd iatf-qty" inputmode="decimal" data-id="${r.id}" value="${r.qty||''}" onkeydown="iatfEnter(event,'nav-qtd')" onchange="updateIatfCell('${r.id}','qty',this.value)"></td>
-  <td><input class="cell-input nav-result iatf-result" list="resultList" maxlength="3" data-id="${r.id}" value="${esc(r.result||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-result')" onchange="updateIatfResult('${r.id}',this.value,this)"></td>
+  <td><input class="cell-input nav-result iatf-result" list="resultList" maxlength="6" data-id="${r.id}" value="${esc(r.aborto&&r.result==='V'?'Aborto':r.result||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-result')" onchange="updateIatfResult('${r.id}',this.value,this)"></td>
   <td><input class="cell-input iatf-retorno nav-ret" type="date" value="${esc(r.return||'')}" onkeydown="iatfEnter(event,'nav-ret')" onchange="updateIatfReturn('${r.id}','return',this.value,this)"></td>
   <td><input class="cell-input iatf-rsire nav-rsire" list="bullsList" value="${esc(r.returnSire||'')}" data-prev="${esc(r.returnSire||'')}" placeholder="—" onfocus="this.select()" onkeydown="iatfEnter(event,'nav-rsire')" onchange="updateIatfReturn('${r.id}','returnSire',this.value,this)"></td>
   <td><span class="badge ${catClass(r.category)}">${esc(r.category)}</span></td>
@@ -2394,7 +2404,7 @@ function abrirOpcoesTouro(ev,id){
 function histMatriz(rgd){
   const it=[],n=norm(rgd),res=v=>v?`<span class="badge ${resClass(v)}">${v}</span>`:'<span class="hm-sem">sem resultado</span>',d=v=>v?fmtDate(v).slice(0,5):'';
   seasonRows().filter(r=>norm(r.rgd)===n).sort((a,b)=>Number(a.cycle)-Number(b.cycle)).forEach(r=>{
-    it.push({o:Number(r.cycle)*10,h:`<b>${r.cycle}ª IATF</b><span>${[d(cycleDate(r.cycle)),esc(r.firstSire||'—'),Number(r.qty)?r.qty+' dose(s)':''].filter(Boolean).join(' · ')}</span>${res(normResult(r.result))}`});
+    it.push({o:Number(r.cycle)*10,h:`<b>${r.cycle}ª IATF</b><span>${[d(cycleDate(r.cycle)),esc(r.firstSire||'—'),Number(r.qty)?r.qty+' dose(s)':''].filter(Boolean).join(' · ')}</span>${r.aborto&&r.result==='V'?'<span class="badge res-v">Aborto</span>':res(normResult(r.result))}`});
     todosRetornos(r).forEach((x,i,arr)=>it.push({o:Number(r.cycle)*10+5+i/10,h:`<b>↩ Retorno${arr.length>1?' '+(i+1):''}</b><span>${[d(x.return),esc(x.returnSire||'—')].filter(Boolean).join(' · ')}</span>${res(normResult(x.returnResult))}`}));
   });
   (db.iatfExcluded||[]).filter(e=>e.seasonId===db.meta.activeSeasonId&&norm(e.rgd)===n).forEach(e=>it.push({o:Number(e.cycle)*10+1,h:`<b>${e.cycle}ª IATF</b><span>tirada dessa IATF</span><span class="hm-sem">excluída</span>`}));
@@ -2462,10 +2472,11 @@ function removeEmptyFollowUps(r){
   db.iatf=db.iatf.filter(x=>!(x.seasonId===r.seasonId&&x.rgd===r.rgd&&Number(x.cycle)>Number(r.cycle)&&iatfRowIsEmpty(x)))
 }
 function updateIatfResult(id,val,el){
-  val=normResult(val);
-  if(el.value.trim() && !val){alert('Resultado deve ser P, V ou PRT.');el.value='';return}
+  const ab=fivRes(val)==='Aborto';
+  val=ab?'V':normResult(val);
+  if(el.value.trim() && !val){alert('Resultado deve ser P, V, PRT ou Aborto.');el.value='';return}
   const r=db.iatf.find(x=>x.id===id);if(!r)return;
-  r.result=val; el.value=val;if(val!=='V')delete r.prtV;
+  r.result=val; if(ab)r.aborto=true;else delete r.aborto; el.value=ab?'Aborto':val;if(val!=='V')delete r.prtV;
   atualizarResumoIatf();
   // Na nova lógica, nenhuma matriz é lançada automaticamente na próxima IATF.
   const before=db.iatf.length;
@@ -2752,6 +2763,7 @@ function sitAtual(rgd){
   if(hasReturn(r))return {c,sit:'AGR',txt:`${ri?statusLabel(ri)+' na '+c+'ª':'Na '+c+'ª IATF'}, esperando toque do retorno${r.return?' ('+fmtDate(r.return)+')':''}`};
   if(!ri)return {c,sit:'NA',txt:`Já na ${c}ª IATF (sem toque)`};
   if(ri==='V'&&r.prtV)return {c,sit:'PRTV',txt:`PRT → Vazia · ${c}ª IATF`};
+  if(ri==='V'&&r.aborto)return {c,sit:'V',txt:`Aborto · ${c}ª IATF`};
   return {c,sit:ri,txt:`${statusLabel(ri)} · ${c}ª IATF`};
 }
 const QA_SIT=[['V','Vazia na IATF','#fde7e5','#9b3127',1],['PRTV','PRT → Vazia','#fde7e5','#9b3127',1],['RETV','Vazia no retorno','#fde7e5','#9b3127',1],['NOVA','Nova (nunca entrou)','#e3effd','#235fa8',1],['NA','IATF sem resultado','#eff2f0','#667068',0]];
@@ -3449,15 +3461,15 @@ function fivPage(){
   setActions(menuOpcoes([['⬇ Baixar Excel',"openFivOutput('export')"],['🖨 Imprimir',"openFivOutput('print')"]]));
   if(excelFilters.fiv)delete excelFilters.fiv.data; // a data agora é escolhida em cima
   const lista=fivDatasLista(),atual=fivAtual();
+  $('#pageSel').innerHTML=`<div class="abas-sel">${lista.map((d,i)=>`<button class="${d===atual?'on':''}" onclick="selectFiv('${esc(d)}')">${esc(fivNome(d).split(' — ')[0])}${d?`<small>${fmtDate(d).slice(0,5)}</small>`:''}</button>`).join('')}<button class="cr" onclick="openCriarFiv()">+ Criar</button></div>`;
   $('#content').innerHTML=`
-  ${bullDatalist()}${animalDatalist()}<datalist id="fivResultList"><option value="P"></option><option value="V"></option><option value="PRT"></option><option value="AB"></option></datalist><datalist id="fivTipoList"><option value="Fresco"></option><option value="VIT"></option><option value="DT"></option></datalist>
+  ${bullDatalist()}${animalDatalist()}<datalist id="fivResultList"><option value="P"></option><option value="V"></option><option value="PRT"></option><option value="Aborto"></option></datalist><datalist id="fivTipoList"><option value="Fresco"></option><option value="VIT"></option><option value="DT"></option></datalist>
   <div class="fiv-page">
   <div class="it-topo">
     <div class="it-esq">
-      <div class="it-l">${lista.length?`<select id="fivSel" onchange="selectFiv(this.value)">${lista.map(d=>`<option value="${esc(d)}" ${d===atual?'selected':''}>${esc(fivNome(d))}</option>`).join('')}</select>`:''}<button class="ghost" onclick="openCriarFiv()">+ Criar</button></div>
       ${atual!==null?`${caixaTopo('data','Data da FIV',atual,`<input type="date" class="input" value="${esc(atual)}" onchange="mudarDataFiv(this.value,this)">`)}${caixaTopo('toque','Data do toque',fivToque(atual),`<input type="date" class="input" value="${esc(fivToque(atual))}" onchange="setFivToque(this.value)">`)}${caixaTopo('local','Local',fivLocal(atual),`<input class="input" id="fivLocal" value="${esc(fivLocal(atual))}" onchange="setFivLocal(this.value)" onkeydown="if(event.key==='Enter')this.blur()">`)}`:''}
     </div>
-    ${atual!==null?`<div class="it-btns"><button class="primary it-mat" onclick="addBlankFiv()">+ Linha em branco</button><button class="it-min" onclick="openFivEntryModal()">+ Cadastrar em tela</button><button class="it-min it-prt" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button><button class="it-min it-exc" onclick="excluirFivVazia()">Excluir esta FIV</button></div>
+    ${atual!==null?`<div class="it-btns"><button class="primary it-mat" onclick="addBlankFiv()">+ Linha em branco</button><button class="it-min it-prt" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button><button class="it-min it-exc" onclick="excluirFivVazia()">Excluir esta FIV</button></div>
     <div id="fivResumo" class="fiv-resumo inline"></div>`:''}
   </div>
   ${atual===null?`<div class="notice">Nenhuma FIV nesta estação. Clique em <strong>+ Criar</strong> e escolha a data.</div>`:`
@@ -3479,11 +3491,11 @@ function resumoRes(rows,get){
   const p=c('P'),v=c('V'),prt=c('PRT'),diag=p+v+prt;
   return {p,v,prt,total:rows.length,sem:rows.length-diag,diag,pctP:diag?p/diag*100:null,pctV:diag?(v+prt)/diag*100:null};
 }
-function fivResumo(rows){rows=rows.filter(r=>String(r.rgdDoadora||'').trim());const q=resumoRes(rows,r=>r.resultado),ab=rows.filter(r=>fivRes(r.resultado)==='AB').length,diag=q.diag+ab;
+function fivResumo(rows){rows=rows.filter(r=>String(r.rgdDoadora||'').trim());const q=resumoRes(rows,r=>r.resultado),ab=rows.filter(r=>fivRes(r.resultado)==='Aborto').length,diag=q.diag+ab;
   return {...q,ab,diag,sem:q.total-diag,pctP:diag?q.p/diag*100:null,pctV:diag?(q.v+q.prt)/diag*100:null,pctAb:diag?ab/diag*100:null}}
-function iatfResumo(rows){return resumoRes(rows,r=>r.result)}
+function iatfResumo(rows){const q=resumoRes(rows,r=>r.result),ab=rows.filter(r=>r.aborto&&normResult(r.result)==='V').length;return {...q,v:q.v-ab,ab,pctV:q.diag?(q.v-ab+q.prt)/q.diag*100:null,pctAb:q.diag?ab/q.diag*100:null}}
 // linhas do quadro pro Excel (planilha comum) e tabela pra impressão
-const resumoLinhasXlsx=(q,titulo)=>[[titulo],[],['PRENHA','VAZIA','PRT','TOTAL'],[q.p,q.v,q.prt,q.total],[],['% PRENHA','% VAZIA'],[pctTxt(q.pctP),pctTxt(q.pctV)],[]];
+const resumoLinhasXlsx=(q,titulo)=>q.ab!==undefined?[[titulo],[],['PRENHA','VAZIA','PRT','ABORTO','TOTAL'],[q.p,q.v,q.prt,q.ab,q.total],[],['% PRENHA','% VAZIA','% ABORTO'],[pctTxt(q.pctP),pctTxt(q.pctV),pctTxt(q.pctAb)],[]]:[[titulo],[],['PRENHA','VAZIA','PRT','TOTAL'],[q.p,q.v,q.prt,q.total],[],['% PRENHA','% VAZIA'],[pctTxt(q.pctP),pctTxt(q.pctV)],[]];
 const resumoPrintHTML=q=>{const ab=q.ab!==undefined;return `<div style="display:flex;gap:14px;margin:0 0 14px"><table style="width:auto"><thead><tr><th>Prenha</th><th>Vazia</th><th>PRT</th>${ab?'<th>Aborto</th>':''}<th>Total</th></tr></thead><tbody><tr><td>${q.p}</td><td>${q.v}</td><td>${q.prt}</td>${ab?`<td>${q.ab}</td>`:''}<td><b>${q.total}</b></td></tr></tbody></table><table style="width:auto"><thead><tr><th>% Prenha</th><th>% Vazia</th>${ab?'<th>% Aborto</th>':''}</tr></thead><tbody><tr><td><b>${pctTxt(q.pctP)}</b></td><td><b>${pctTxt(q.pctV)}</b></td>${ab?`<td><b>${pctTxt(q.pctAb)}</b></td>`:''}</tr></tbody></table></div>`};
 function resumoHTML(q,semPrt){
   const box=(t,cells)=>`<div class="fiv-q"><div class="fiv-q-t">${t}</div><div class="fiv-q-c">${cells.map(([l,v,cor])=>`<div><span>${l}</span><strong style="color:${cor||'#233129'}">${v}</strong></div>`).join('')}</div></div>`;
@@ -3533,7 +3545,7 @@ function renderFivTable(){
   <td><input class="cell-input nav-fiv-recept" style="min-width:110px" value="${esc(r.receptora||'')}" onkeydown="iatfEnter(event,'nav-fiv-recept')" onchange="editFiv('${r.id}','receptora',this.value,this)"></td>
   <td><input class="cell-input nav-fiv-abcz" style="min-width:110px" value="${esc(r.abcz||'')}" onkeydown="iatfEnter(event,'nav-fiv-abcz')" onchange="editFiv('${r.id}','abcz',this.value,this)"></td>
   <td><input class="cell-input nav-fiv-tipo" list="fivTipoList" style="min-width:80px" value="${esc(r.tipo||'')}" onchange="editFiv('${r.id}','tipo',this.value,this)"></td>
-  <td><input class="cell-input nav-fiv-res" list="fivResultList" maxlength="3" style="min-width:70px;text-align:center" value="${esc(r.resultado||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-fiv-res')" onchange="editFiv('${r.id}','resultado',this.value,this)"></td>
+  <td><input class="cell-input nav-fiv-res" list="fivResultList" maxlength="6" style="min-width:70px;text-align:center" value="${esc(r.resultado||'')}" oninput="this.value=this.value.toUpperCase()" onkeydown="iatfEnter(event,'nav-fiv-res')" onchange="editFiv('${r.id}','resultado',this.value,this)"></td>
   <td><select class="cell-input nav-fiv-sex" style="min-width:92px;min-width:92px;text-align:center" onchange="editFiv('${r.id}','sexagem',this.value,this)"><option value=""></option>${['M','F'].map(x=>`<option ${r.sexagem===x?'selected':''}>${x}</option>`).join('')}</select></td>
   <td><button class="mini" onclick="deleteFiv('${r.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
   restoreViewPosition(__view);
@@ -3556,7 +3568,7 @@ function editFiv(id,key,val,el){
   }
   if(key==='resultado'){
     const v=fivRes(val);
-    if(val && !v){alert('Resultado deve ser P, V, PRT ou AB (aborto).');el.value=r.resultado||'';return}
+    if(val && !v){alert('Resultado deve ser P, V, PRT ou Aborto.');el.value=r.resultado||'';return}
     val=v;if(el)el.value=v;
   }
   r[key]=val;
@@ -3621,7 +3633,7 @@ function openFivEntryModal(){
     <div class="field"><label>Nº Receptora</label><input id="fmRecept" class="input"></div>
     <div class="field"><label>Nº ABCZ</label><input id="fmAbcz" class="input"></div>
     <div class="field"><label>Tipo</label><select id="fmTipo"><option value="">—</option><option>Fresco</option><option>VIT</option><option>DT</option></select></div>
-    <div class="field full"><label>Resultado (opcional)</label><select id="fmResultado"><option value="">—</option><option>P</option><option>V</option><option>PRT</option><option value="AB">AB (aborto)</option></select></div>
+    <div class="field full"><label>Resultado (opcional)</label><select id="fmResultado"><option value="">—</option><option>P</option><option>V</option><option>PRT</option><option>Aborto</option></select></div>
     <div class="field full"><label>Sexagem (opcional)</label><select id="fmSexagem"><option value="">—</option><option>M</option><option>F</option></select></div>
   </div>
   <div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button><button class="primary" onclick="saveFivEntryModal()">Salvar</button></div>`);
@@ -3637,7 +3649,7 @@ function saveFivEntryModal(){
   if(sire && !sireExists(sire))return alert(`O touro "${sire}" não existe no Estoque. Cadastre em Estoque primeiro.`);
   const resultadoRaw=$('#fmResultado').value;
   const resultado=fivRes(resultadoRaw);
-  if(resultadoRaw && !resultado)return alert('Resultado deve ser P, V, PRT ou AB (aborto).');
+  if(resultadoRaw && !resultado)return alert('Resultado deve ser P, V, PRT ou Aborto.');
   db.fiv=db.fiv||[];
   db.fiv.push({
     id:uid('fiv'),seasonId:db.meta.activeSeasonId,n:fivProxN(fivAtual()||''),
@@ -4054,7 +4066,7 @@ async function deleteSeason(id){
 } window.deleteSeason=deleteSeason;
 
 /* Linhas de exportação, usadas no Excel da IATF e no Excel geral da estação */
-function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',TOQUE_RETORNO:fmtDate(r.returnToque)||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
+function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.aborto&&r.result==='V'?'Aborto':r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',TOQUE_RETORNO:fmtDate(r.returnToque)||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
 // Uma aba por IATF ("1ª IATF", "2ª IATF"...), só das IATFs que têm lançamento
 function iatfSheets(rows){
   const cycles=[...new Set(rows.map(r=>Number(r.cycle)))].sort((a,b)=>a-b);
@@ -4378,7 +4390,7 @@ function printIatfRows(rows,comResumo){
   const ciclo=ciclos[0]||iatfCycle;
   const titulo=varias?`IATFs ${ciclos.sort((a,b)=>a-b).map(c=>c+'ª').join(', ')} - ${activeSeason().name}`:`${ciclo}ª IATF - ${fmtDate(cycleDate(ciclo))}${toqueDate(ciclo)?' - Toque '+fmtDate(toqueDate(ciclo)):''} - ${activeSeason().name}`;
   const colIatf=varias?'<th style="width:70px">IATF</th>':'';
-  const trs=rows.map(r=>`<tr>${varias?`<td>${Number(r.cycle)}ª <span style="color:#666">${fmtDate(cycleDate(r.cycle))}</span></td>`:''}<td>${esc(r.rgd)}</td><td style="min-width:170px">${esc(r.firstSire)}</td><td style="width:90px">${esc(r.secondSire||'')}</td><td style="width:45px">${esc(iatfCaneca(r))}</td><td style="width:60px">${r.qty||''}</td><td style="width:60px">${esc(r.result)}</td><td>${fmtDate(r.return)}${retAnt(r).length?` (${retAnt(r).length+1}º)`:''}</td><td>${esc(r.returnSire||'')}</td><td>${esc(r.category)}</td></tr>`).join('');
+  const trs=rows.map(r=>`<tr>${varias?`<td>${Number(r.cycle)}ª <span style="color:#666">${fmtDate(cycleDate(r.cycle))}</span></td>`:''}<td>${esc(r.rgd)}</td><td style="min-width:170px">${esc(r.firstSire)}</td><td style="width:90px">${esc(r.secondSire||'')}</td><td style="width:45px">${esc(iatfCaneca(r))}</td><td style="width:60px">${r.qty||''}</td><td style="width:60px">${esc(r.aborto&&r.result==='V'?'Aborto':r.result)}</td><td>${fmtDate(r.return)}${retAnt(r).length?` (${retAnt(r).length+1}º)`:''}</td><td>${esc(r.returnSire||'')}</td><td>${esc(r.category)}</td></tr>`).join('');
   const resumo=comResumo?(varias?ciclos.map(c=>`<div style="font-weight:bold;margin:4px 0">${c}ª IATF</div>${resumoPrintHTML(iatfResumo(rows.filter(r=>Number(r.cycle)===c)))}`).join(''):resumoPrintHTML(iatfResumo(rows))):'';
   printHTML(titulo,`${resumo}<table><thead><tr>${colIatf}<th>RGD</th><th style="min-width:170px">1º Acasalamento</th><th style="width:90px">2º Acasal. (curral)</th><th style="width:45px">Nº Caneca</th><th style="width:60px">Qtd</th><th style="width:60px">Result.</th><th>Retorno</th><th>Touro Retorno</th><th>Categoria</th></tr></thead><tbody>${trs}</tbody></table>`)
 }
