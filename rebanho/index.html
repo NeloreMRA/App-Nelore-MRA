@@ -122,6 +122,7 @@ td input:hover,td select:hover{border-color:var(--borda)}td input:focus,td selec
   header.pg .acoes{margin-left:0}
 }
 @media print{.side,.topo-cel,.acoes,.filtros,.mais{display:none!important}.app{display:block}.tw{max-height:none;overflow:visible}}
+.tl-mra{margin-top:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:#eef6f1;color:#1f4d36}.tl-mra:empty{display:none}.tl-auto{background:#e3f3e9!important;border-color:#7fbf98!important}.tl-dif{color:#b8483a;font-weight:800}.tl-x{color:#b8483a;font-weight:700}
 </style>
 </head>
 <body>
@@ -504,15 +505,36 @@ function telaCob(){
 const prevFim=c=>addD(c.ins,c.tipo==='NATURAL'?680:315);
 function prever(c){if(c.res==='PRENHE'&&c.ins){c.ppi=addD(c.ins,275);c.ppf=prevFim(c)}else if(c.res&&c.res!=='PRENHE'){delete c.ppi;delete c.ppf}}
 function setCob(id,k,v){const c=db.cob.find(x=>x.id===id);if(!c)return;if(v)c[k]=v;else delete c[k];if(k==='res'&&v&&!c.toque)c.toque=HOJE();prever(c);salvarRec('cob',c);desenhar()}
-function toqueLote(){
+/* TOQUE EM LOTE puxando da COBERTURA MRA (app iatf, só leitura): escolhido o dia da inseminação, acha a IATF
+   daquele dia (ou o retorno daquela data) e preenche o resultado (P→PRENHE, V→VAZIA, PRT, Aborto) e a data do toque.
+   Só preenche o que está vazio aqui; o que estiver diferente aparece em vermelho pra você conferir. */
+let MRA=null,MRAerro='';
+async function carregarMRA(){if(MRA||MRAerro)return;try{const sn=await fs.collection('apps').doc('iatf').get();MRA=(sn.exists&&sn.data().db)||{};}catch(e){MRAerro='Sem acesso à Cobertura MRA'}}
+const rgdK=s=>{s=String(s||'').toUpperCase().replace(/\s+/g,'');const m=s.match(/^([A-Z]+)0*(\d+)$/);return m?m[1]+m[2]:s};
+function mraRes(v,aborto){v=String(v||'').toUpperCase();return aborto&&v==='V'?'ABORTO':v==='P'?'PRENHE':v==='V'?'VAZIA':v==='PRT'||v==='M'?'PRT':''}
+// o que a Cobertura MRA tem pra essa cobertura (mesma matriz e mesmo dia de inseminação)
+function mraDe(c){if(!MRA||!MRA.iatf)return null;const k=rgdK(c.mat),cd=MRA.cycleDates||{},td=MRA.toqueDates||{};
+  for(const sid of Object.keys(cd)){const cy=Object.keys(cd[sid]).find(n=>cd[sid][n]===c.ins);if(!cy)continue;
+    const r=MRA.iatf.find(x=>x.seasonId===sid&&String(x.cycle)===String(cy)&&rgdK(x.rgd)===k);
+    if(r)return {res:mraRes(r.result,r.aborto),toque:(td[sid]||{})[cy]||'',de:cy+'ª IATF'}}
+  for(const r of MRA.iatf){if(rgdK(r.rgd)!==k)continue;const rs=[...(Array.isArray(r.retAnt)?r.retAnt:[]),{return:r.return,returnResult:r.returnResult,returnToque:r.returnToque}];
+    const x=rs.find(y=>y.return===c.ins);if(x)return {res:mraRes(x.returnResult),toque:x.returnToque||'',de:'retorno da '+r.cycle+'ª IATF'}}
+  return null}
+async function toqueLote(){
   const datas=[...new Set(db.cob.filter(c=>!c.x&&(!est||c.est===est)&&c.ins).map(c=>c.ins))].sort().reverse();
   if(!datas.length)return toast('Nenhuma inseminação nesta estação.');
-  abrirModal('🩺 Toque em lote',`<div class="form"><div><label>Dia da inseminação</label><select id="tlIns" onchange="tlLista()">${datas.map(d=>`<option value="${d}">${fd(d)} · ${db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)).length} matriz(es)</option>`).join('')}</select></div><div><label>Data do toque</label><input type="date" id="tlData" value="${HOJE()}"></div></div><div id="tlLista" style="margin-top:12px"></div>`,
-   `<button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="tlSalvar()">Salvar toques</button>`);tlLista();
+  abrirModal('🩺 Toque em lote',`<div class="form"><div><label>Dia da inseminação</label><select id="tlIns" onchange="tlLista()">${datas.map(d=>`<option value="${d}">${fd(d)} · ${db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)).length} matriz(es)</option>`).join('')}</select></div><div><label>Data do toque</label><input type="date" id="tlData" value="${HOJE()}"></div></div><div id="tlMra" class="tl-mra"></div><div id="tlLista" style="margin-top:8px"></div>`,
+   `<button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn pri" onclick="tlSalvar()">Salvar toques</button>`);
+  tlLista();await carregarMRA();if($('#tlIns'))tlLista();
 }
 function tlLista(){const d=$('#tlIns').value,cs=db.cob.filter(c=>!c.x&&c.ins===d&&(!est||c.est===est)).sort((a,b)=>String(a.mat).localeCompare(String(b.mat),'pt-BR',{numeric:true}));
-  $('#tlLista').innerHTML=`<div class="tw" style="max-height:50vh"><table><thead><tr><th>Matriz</th><th>Reprodutor</th><th>Resultado</th></tr></thead><tbody>${cs.map(c=>`<tr><td><b>${esc(c.mat)}</b></td><td>${esc(c.rep||'')}</td><td><select class="tl-res" data-id="${c.id}">${['','PRENHE','VAZIA','ABORTO','PRT'].map(o=>`<option value="${o}" ${o===(c.res||'')?'selected':''}>${o||'—'}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`}
-function tlSalvar(){const dt=$('#tlData').value;let n=0;$$('.tl-res').forEach(s=>{const c=db.cob.find(x=>x.id===s.dataset.id);if(!c)return;const v=s.value;if((c.res||'')===v)return;if(v){c.res=v;c.toque=dt||c.toque}else delete c.res;prever(c);salvarRec('cob',c);n++});fecharModal();desenhar();toast(n+' toque(s) salvo(s).')}
+  const ms=cs.map(c=>mraDe(c)),ach=ms.filter(m=>m&&m.res);let pre=0,dif=0;
+  $('#tlLista').innerHTML=`<div class="tw" style="max-height:50vh"><table><thead><tr><th>Matriz</th><th>Reprodutor</th><th>Resultado</th><th>Cobertura MRA</th></tr></thead><tbody>${cs.map((c,i)=>{const m=ms[i],mv=m&&m.res||'',aqui=c.res||'',usa=!aqui&&mv;if(usa)pre++;const d2=aqui&&mv&&aqui!==mv;if(d2)dif++;const v=usa?mv:aqui;
+    return `<tr><td><b>${esc(c.mat)}</b></td><td>${esc(c.rep||'')}</td><td><select class="tl-res${usa?' tl-auto':''}" data-id="${c.id}" data-mra="${esc(mv)}" data-tq="${esc(m&&m.toque||'')}">${['','PRENHE','VAZIA','ABORTO','PRT'].map(o=>`<option value="${o}" ${o===v?'selected':''}>${o||'—'}</option>`).join('')}</select></td><td class="${d2?'tl-dif':''}">${mv||(MRA?'—':'')}</td></tr>`}).join('')}</tbody></table></div>`;
+  const tqs=[...new Set(ms.filter(m=>m&&m.res&&m.toque).map(m=>m.toque))];if(tqs.length===1)$('#tlData').value=tqs[0];
+  const de=[...new Set(ms.filter(Boolean).map(m=>m.de))];
+  $('#tlMra').innerHTML=MRAerro?`<span class="tl-x">${MRAerro}</span>`:!MRA?'Buscando na Cobertura MRA...':ach.length?`<b>⬇ Cobertura MRA:</b> ${esc(de.join(', '))}${tqs.length===1?' · toque '+fd(tqs[0]):''} · <b>${pre}</b> preenchida(s)${dif?` · <span class="tl-x">${dif} diferente(s)</span>`:''}`:'Cobertura MRA: nada lançado pra esse dia.'}
+function tlSalvar(){const dt=$('#tlData').value;let n=0;$$('.tl-res').forEach(s=>{const c=db.cob.find(x=>x.id===s.dataset.id);if(!c)return;const v=s.value;if((c.res||'')===v)return;if(v){c.res=v;c.toque=(s.dataset.tq&&v===s.dataset.mra&&dt===$('#tlData').defaultValue)?s.dataset.tq:(dt||c.toque)}else delete c.res;prever(c);salvarRec('cob',c);n++});fecharModal();desenhar();toast(n+' toque(s) salvo(s).')}
 
 /* ---------- NASCIMENTOS ---------- */
 function telaNas(){
