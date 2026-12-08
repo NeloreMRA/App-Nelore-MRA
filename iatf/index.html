@@ -24,7 +24,7 @@
 .dot{width:8px;height:8px;border-radius:50%;background:#e0b84f;box-shadow:0 0 0 2px #ffffff18;transition:background .2s}main{padding:0 32px 20px;min-width:0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
 header{min-height:62px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e1e6e2;margin-bottom:12px;gap:14px}
 #content{flex:1 1 auto;min-height:0;overflow-y:auto}
-h1{font-size:22px;margin:0 0 2px}#pageTitle{font-size:27px;font-weight:800}header p{margin:0;color:#768078;font-size:12px}.header-actions,.filters,.quick-add,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;margin:0 0 2px}header p{margin:0;color:#768078;font-size:12px}.header-actions,.filters,.quick-add,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 button{font:inherit}.primary,.ghost,.danger-btn{padding:9px 13px;border-radius:8px;cursor:pointer}.primary{border:0;background:#1f6a49;color:white}.primary:hover{background:#185b3e}
 .ghost{background:white;border:1px solid #d9dfda;color:#334139}.ghost:disabled{opacity:.45;cursor:not-allowed}.danger-btn{background:#fff;border:1px solid #e7bbb5;color:#a33627}
 .input,select{border:1px solid #d7ded9;background:#fff;border-radius:8px;padding:8px 9px;color:#233129;min-height:36px}.input{min-width:180px}
@@ -388,14 +388,16 @@ td > .cell-input{width:100%!important;max-width:none!important;box-sizing:border
 /* colunas de escolher (Resultado, Retorno, Monta, Tipo): sem setinha; clicar na célula já abre a lista */
 #pageSub{display:none!important}
 /* seletor da IATF/FIV/Monta do lado do título: ABAS (uma por IATF/FIV), a escolhida escura */
-header h1{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#pageSel{display:inline-flex;align-items:center;margin-left:10px;max-width:100%}#pageSel:empty{display:none}
+header h1{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#pageSel{display:inline-flex;align-items:center;margin-left:10px;max-width:100%}#pageSel:empty{display:none}#pageSel{gap:6px}
+.it-l .sel-topo{flex:1;min-width:0}.sel-topo{background-color:#1f6a49;color:#fff;border:1px solid #1f6a49;border-radius:10px;font:800 16px system-ui,sans-serif;height:40px;padding:0 36px 0 14px;appearance:none;-webkit-appearance:none;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}.sel-topo option,.sel-topo optgroup{background:#fff;color:#233129}
+.sel-cr{height:40px;border:1px dashed #a9c7b4;background:#fff;color:#1f6a49;border-radius:10px;padding:0 14px;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .abas-sel{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;max-width:100%}header>div:first-child{flex:1;min-width:0}header .header-actions{flex-wrap:nowrap;flex:none}
 .abas-sel button{flex:none;border:1px solid #dbe3dd;background:#fff;color:#33403a;border-radius:10px;padding:8px 16px;font:800 16px system-ui,sans-serif;cursor:pointer;white-space:nowrap;line-height:1.15}
 .abas-sel button small{display:block;font-size:12px;font-weight:600;opacity:.75}.abas-sel button.on{background:#1f6a49;color:#fff;border-color:#1f6a49}.abas-sel .cr{border-style:dashed;color:#1f6a49}
 @media(max-width:760px){.abas-sel button{padding:6px 10px;font-size:14px;border-radius:8px}.abas-sel button small{font-size:11px}header{display:grid!important;grid-template-columns:auto auto 1fr auto;align-items:center}header>div:first-child,header h1{display:contents}#pageTitle{grid-column:1;grid-row:1}#helpBtn{grid-column:2;grid-row:1}header .header-actions{grid-column:4;grid-row:1}#pageSel{grid-column:1/-1;grid-row:2;margin:2px 0 0;min-width:0}}
 /* topo da IATF: coluna da esquerda = IATF + Criar / Data da IATF / Data do toque; botões 2x2 no meio; resumo à direita */
 .iatf-result,.nav-fiv-res{text-transform:none!important}.fiv-q-c span{white-space:nowrap}.rq{display:flex;gap:2px;background:#fff;border:1px solid #e1e6e2;border-radius:10px;padding:6px 6px}.rq>div{display:flex;flex-direction:column;align-items:center;min-width:62px;padding:0 6px}.rq span{font-size:11.5px;color:#5d6a62;white-space:nowrap}.rq strong{font-size:20px;line-height:1.15}.rq em{font-style:normal;font-size:12.5px;font-weight:800;min-height:16px}@media(max-width:760px){.rq{width:100%;justify-content:space-between}.rq>div{min-width:0;padding:0 2px}}.it-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.it-esq{display:grid;gap:5px;width:290px}.it-esq .it-l{display:flex;gap:6px}.it-esq .it-l select{flex:1;min-width:0}
+.it-esq{display:grid;gap:5px;width:320px}.it-esq>*{min-width:0}.it-l .sel-topo{font-size:15px;height:38px}.it-l .sel-cr{height:38px}.it-esq .it-l{display:flex;gap:6px}.it-esq .it-l select{flex:1;min-width:0}
 .it-esq .date-box{justify-content:space-between;padding:2px 4px 2px 10px}.it-esq .date-box label{white-space:nowrap}.it-esq .date-box .input{width:150px;min-width:0}
 .it-btns{display:grid;grid-template-columns:auto auto;gap:6px}.it-btns.it-1col{grid-template-columns:auto}
 .it-btns button{border-radius:9px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer}
@@ -2194,8 +2196,8 @@ function selectIatfCycle(v){v=String(v);if(v.startsWith('m:')){montaAtual=v.slic
 // seletor único: IATFs numeradas + Montas naturais
 function seletorIatfHTML(){
   const ms=seasonMontas();
-  // abas: um botão por IATF (e por monta); a escolhida fica escura
-  return `<div class="abas-sel">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<button class="${!montaAtual&&c===iatfCycle?'on':''}" onclick="selectIatfCycle('${c}')">${c}ª IATF${cycleDate(c)?`<small>${fmtDate(cycleDate(c)).slice(0,5)}</small>`:''}</button>`).join('')}${ms.map(m=>`<button class="mt ${montaAtual===m.id?'on':''}" onclick="selectIatfCycle('m:${esc(m.id)}')">${esc(montaNome(m))}${m.data?`<small>${fmtDate(m.data).slice(0,5)}</small>`:''}</button>`).join('')}<button class="cr" onclick="abrirCriar()">+ Criar</button></div>`;
+  // lista (verde) com a data junto: "5ª IATF — 04/11/2026"
+  return `<select class="sel-topo" onchange="selectIatfCycle(this.value)">${Array.from({length:maxIatfCycle()},(_,i)=>i+1).map(c=>`<option value="${c}" ${!montaAtual&&c===iatfCycle?'selected':''}>${c}ª IATF${cycleDate(c)?' — '+fmtDate(cycleDate(c)):''}</option>`).join('')}${ms.length?`<optgroup label="Monta natural">${ms.map(m=>`<option value="m:${esc(m.id)}" ${montaAtual===m.id?'selected':''}>${esc(montaNome(m))}${m.data?' — '+fmtDate(m.data):''}</option>`).join('')}</optgroup>`:''}</select><button class="sel-cr" onclick="abrirCriar()">+ Criar</button>`;
 }
 function abrirCriar(){
   openModal(`<h2>Criar</h2><div class="criar-op"><button class="primary" onclick="closeModal();perguntarIatfNova()">💉 IATF<small>${maxIatfCycle()+1}ª IATF</small></button><button class="primary monta" onclick="closeModal();criarMonta()">🐂 Monta natural<small>${seasonMontas().length+1}ª Monta natural</small></button></div><div class="actions"><button class="ghost" onclick="closeModal()">Cancelar</button></div>`);
@@ -2209,12 +2211,12 @@ function iatfPage(){
   if(montaAtual&&!montaById(montaAtual))montaAtual='';
   if(montaAtual)return montaPage();
   title('IATF','Lançamentos da '+activeSeason().name);setActions(menuOpcoes([['⬇ Baixar Excel',"openIatfOutput('export')"],['🖨 Imprimir',"openIatfOutput('print')"],[`↩ Excluídas desta IATF (${iatfExcludedCurrent().length})`,'openIatfExcluded()'],['🗑 Excluir esta IATF','excluirIatfAtual()']]));
-  $('#pageSel').innerHTML=seletorIatfHTML();
   $('#content').innerHTML=`
   ${bullDatalist()}${animalDatalist()}<datalist id="resultList"><option value="P"></option><option value="V"></option><option value="PRT"></option><option value="Aborto"></option></datalist>
   <div class="iatf-page">
   <div class="it-topo">
     <div class="it-esq">
+      <div class="it-l">${seletorIatfHTML()}</div>
       ${caixaTopo('data',`Data da ${iatfCycle}ª IATF`,cycleDate(iatfCycle),`<input type="date" class="input" value="${esc(cycleDate(iatfCycle))}" onchange="setCycleDate(${iatfCycle},this.value)">`)}${caixaTopo('toque','Data do toque',toqueDate(iatfCycle),`<input type="date" class="input" value="${esc(toqueDate(iatfCycle))}" onchange="setToqueDate(${iatfCycle},this.value)">`)}
     </div>
     <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button><button class="it-min it-prt" onclick="openPrtPanel()">⟳ PRTs (${prtAnimals().length})</button><button class="it-min it-ret" onclick="openReturnsPanel()">↩ Retornos (${retPendentes().length})</button><button class="it-min btn-prev" onclick="abrirPrevisaoDoses()" title="Previsão Doses x Tem no Estoque">🧪 Previsão doses</button></div>
@@ -2228,13 +2230,13 @@ let montaSort={key:'',dir:1};
 function montaPage(){
   const m=montaById(montaAtual);
   title('Monta natural','Lançamentos da '+activeSeason().name);
-  $('#pageSel').innerHTML=seletorIatfHTML();
   setActions(menuOpcoes([['⬇ Baixar Excel','exportMonta()'],['🖨 Imprimir','printMonta()'],['🗑 Excluir esta monta','excluirMontaAtual()']]));
   $('#content').innerHTML=`
   ${bullDatalist()}<datalist id="montaResList"><option value="P"></option><option value="V"></option></datalist>
   <div class="iatf-page monta-page">
   <div class="it-topo">
     <div class="it-esq">
+      <div class="it-l">${seletorIatfHTML()}</div>
       ${caixaTopo('data','Data da monta',m.data,`<input type="date" class="input" value="${esc(m.data||'')}" onchange="setMontaCampo('data',this.value)">`)}${caixaTopo('local','Touro',m.touro,`<input class="input" list="bullsList" value="${esc(m.touro||'')}" placeholder="Touro de pasto" onchange="setMontaCampo('touro',this.value)">`)}${caixaTopo('toque','Data do toque',m.toque,`<input type="date" class="input" value="${esc(m.toque||'')}" onchange="setMontaCampo('toque',this.value)">`)}
     </div>
     <div class="it-btns"><button class="primary it-mat" onclick="quickAddAnimalToCycle()">+ Matriz</button></div>
@@ -3456,12 +3458,12 @@ function fivPage(){
   setActions(menuOpcoes([['⬇ Baixar Excel',"openFivOutput('export')"],['🖨 Imprimir',"openFivOutput('print')"],['🗑 Excluir esta FIV','excluirFivVazia()']]));
   if(excelFilters.fiv)delete excelFilters.fiv.data; // a data agora é escolhida em cima
   const lista=fivDatasLista(),atual=fivAtual();
-  $('#pageSel').innerHTML=`<div class="abas-sel">${lista.map((d,i)=>`<button class="${d===atual?'on':''}" onclick="selectFiv('${esc(d)}')">${esc(fivNome(d).split(' — ')[0])}${d?`<small>${fmtDate(d).slice(0,5)}</small>`:''}</button>`).join('')}<button class="cr" onclick="openCriarFiv()">+ Criar</button></div>`;
   $('#content').innerHTML=`
   ${bullDatalist()}${animalDatalist()}<datalist id="fivResultList"><option value="P"></option><option value="V"></option><option value="PRT"></option><option value="Aborto"></option></datalist><datalist id="fivTipoList"><option value="Fresco"></option><option value="VIT"></option><option value="DT"></option></datalist>
   <div class="fiv-page">
   <div class="it-topo">
     <div class="it-esq">
+      <div class="it-l">${lista.length?`<select class="sel-topo" onchange="selectFiv(this.value)">${lista.map(d=>`<option value="${esc(d)}" ${d===atual?'selected':''}>${esc(fivNome(d))}</option>`).join('')}</select>`:''}<button class="sel-cr" onclick="openCriarFiv()">+ Criar</button></div>
       ${atual!==null?`${caixaTopo('data','Data da FIV',atual,`<input type="date" class="input" value="${esc(atual)}" onchange="mudarDataFiv(this.value,this)">`)}${caixaTopo('toque','Data do toque',fivToque(atual),`<input type="date" class="input" value="${esc(fivToque(atual))}" onchange="setFivToque(this.value)">`)}${caixaTopo('local','Local',fivLocal(atual),`<input class="input" id="fivLocal" value="${esc(fivLocal(atual))}" onchange="setFivLocal(this.value)" onkeydown="if(event.key==='Enter')this.blur()">`)}`:''}
     </div>
     ${atual!==null?`<div class="it-btns it-1col"><button class="primary it-mat" onclick="addBlankFiv()">+ Linha em branco</button><button class="it-min it-prt" id="fivPrtBtn" onclick="openFivPrt()">⟳ PRTs</button></div>

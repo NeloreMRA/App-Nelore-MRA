@@ -252,3 +252,5 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Abas da IATF/Monta com a data embaixo (igual FIV); aba escolhida verde #1f6a49 (monta igual). + Matriz / + Linha em branco verde clarinho (.it-mat). Caixa Data da IATF/FIV/monta cor areia (.db-data). Monta com o mesmo topo da IATF.
 - Quadro de resultados único (resumoHTML `.rq`): nome em cima, quantidade e % embaixo. IATF e FIV sem coluna PRT (PRT soma na Vazia). FIV: Excluir esta FIV foi pro menu Opções; PRTs embaixo de + Linha (.it-1col). Título da página maior (27px).
 - Abas do seletor maiores (16px, padding 8x16; celular 14px).
+- Seletor do topo voltou a ser LISTA (`.sel-topo`, verde #1f6a49 com letra branca, com a data: "5ª IATF — 04/11/2026"; montas num grupo) + botão "+ Criar" tracejado. As abas (.abas-sel) ficaram sem uso.
+- Seletor (lista verde .sel-topo + Criar) voltou pro lugar de antes: 1ª linha da coluna da esquerda (.it-l) na IATF, Monta e FIV; #pageSel fica vazio. Título voltou ao tamanho normal.
