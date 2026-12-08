@@ -249,3 +249,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Estação no menu do computador: pílula amarela com letra verde (igual o celular). Data do toque sempre azul (sem o amarelo de falta) na IATF e FIV. FIV sem o botão "+ Cadastrar em tela".
 - IATF também tem Aborto: grava `result='V'` + `r.aborto=true` (toda a lógica trata como vazia) e mostra "Aborto" na célula, filtro, quadro (Aborto e % Aborto), Excel/Imprimir, histórico, + Matriz ("Aborto · Xª IATF" em Vazia na IATF) e KPI Abortos no Dashboard. Escolher P/V/PRT apaga o r.aborto.
 - Abas do seletor quebram linha (cabem 8+ IATFs/FIVs; no celular ficam menores). Retornos laranja bem claro (.it-ret). Estação do menu com letra 12px.
+- Abas da IATF/Monta com a data embaixo (igual FIV); aba escolhida verde #1f6a49 (monta igual). + Matriz / + Linha em branco verde clarinho (.it-mat). Caixa Data da IATF/FIV/monta cor areia (.db-data). Monta com o mesmo topo da IATF.
