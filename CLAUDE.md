@@ -251,3 +251,4 @@ Site estático (GitHub Pages) + Firebase próprio (`app-nelore-mra`: Authenticat
 - Abas do seletor quebram linha (cabem 8+ IATFs/FIVs; no celular ficam menores). Retornos laranja bem claro (.it-ret). Estação do menu com letra 12px.
 - Abas da IATF/Monta com a data embaixo (igual FIV); aba escolhida verde #1f6a49 (monta igual). + Matriz / + Linha em branco verde clarinho (.it-mat). Caixa Data da IATF/FIV/monta cor areia (.db-data). Monta com o mesmo topo da IATF.
 - Quadro de resultados único (resumoHTML `.rq`): nome em cima, quantidade e % embaixo. IATF e FIV sem coluna PRT (PRT soma na Vazia). FIV: Excluir esta FIV foi pro menu Opções; PRTs embaixo de + Linha (.it-1col). Título da página maior (27px).
+- Abas do seletor maiores (16px, padding 8x16; celular 14px).
