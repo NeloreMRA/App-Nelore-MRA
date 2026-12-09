@@ -1795,10 +1795,19 @@ function barRow(name,color,st){
   return `<div class="crow" title="${esc(name)}: ${st.p} prenha(s) em ${st.n} resultado(s)"><div class="nm"><span class="sw" style="background:${color}"></span>${esc(name)}</div><div class="tr"><div class="fl" style="width:${w}%;background:${color}"></div></div><div class="vl">${pctTxt(st.rate)} <small>${st.p}/${st.n}</small></div></div>`;
 }
 // % de prenhez de UMA IATF (ou da estação toda), com o geral grande e uma barra por categoria
+/* ESTAÇÃO TODA: cada matriz conta UMA vez, pelo último resultado dela (a última IATF com resultado; o retorno vale
+   por cima). Quem deu V e está esperando outra IATF conta como vazia até sair o resultado novo. Antes somava as IATFs
+   (a vazia da 3ª que foi pra 5ª contava 2 vezes). */
+function iatfFinais(){const ult={};seasonRows().filter(r=>effectiveResult(r)).forEach(r=>{const k=norm(r.rgd);if(!ult[k]||Number(r.cycle)>Number(ult[k].cycle))ult[k]=r});
+  return Object.values(ult).map(r=>({category:r.category,result:effectiveResult(r)}))}
+// FIV "todas": cada receptora conta uma vez (o último resultado dela); sem nº de receptora, cada linha conta
+function fivFinais(rows){const g={},soltas=[];rows.forEach(r=>{const k=norm(r.receptora);if(!k)return soltas.push(r);(g[k]=g[k]||[]).push(r)});
+  return [...soltas,...Object.values(g).map(a=>a.filter(r=>fivRes(r.resultado)).sort((x,y)=>String(y.data||'').localeCompare(String(x.data||'')))[0]||a[0])]}
 function iatfCard(titulo,data,rows,total){
+  if(total)rows=iatfFinais();
   const g=rateOf(rows,r=>r.result);
   const cats=categories().map(c=>[c,rateOf(rows.filter(r=>r.category===c),r=>r.result)]).filter(([,st])=>st.n);
-  return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} prenhas</small></div></div>
+  return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} ${total?'matrizes':'prenhas'}</small></div></div>
   ${cats.map(([c,st])=>barRow(c,catBarColor(c),st)).join('')||'<div class="dempty">Sem resultado ainda</div>'}</div>`;
 }
 function iatfSection(){
@@ -1859,7 +1868,7 @@ function stockSection(){
 /* ----- FIV ----- */
 function fivSection(){
   const rows=seasonFiv().filter(r=>String(r.rgdDoadora||'').trim());
-  const g=rateOf(rows,fivResPct);
+  const g=rateOf(fivFinais(rows),fivResPct);
   const aguard=rows.filter(r=>!fivRes(r.resultado)).length,abortos=rows.filter(r=>fivRes(r.resultado)==='Aborto').length;
   const doadoras=new Set(rows.map(r=>norm(r.rgdDoadora))).size;
   const tipos=['Fresco','VIT','DT'];
@@ -1867,7 +1876,7 @@ function fivSection(){
   const datas=fivDatasLista().filter(Boolean);
   const abasFiv=[{k:'g',l:'Geral'},...datas.map((d,i)=>({k:d,l:`${i+1}ª FIV`,d:fmtDate(d).slice(0,5)})),...(rows.some(r=>!r.data)?[{k:'',l:'Sem data'}]:[])];
   // um quadrinho por FIV (igual IATF): % geral grande + barra por tipo
-  const fivCard=(titulo,data,rs,total)=>{const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='Aborto').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
+  const fivCard=(titulo,data,rs,total)=>{if(total)rs=fivFinais(rs);const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='Aborto').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
     return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} prenhas${ab?` · ${ab} aborto(s)`:''}</small></div></div>
     ${ts.map(([t,st])=>barRow(t,DASH_GOLD,st)).join('')||'<div class="dempty">Sem resultado ainda</div>'}</div>`};
   const cards=`<div class="dash-grid">${fivCard('Todas as FIVs','',rows,true)}${datas.map((d,i)=>{const l=fivLocal(d);return fivCard(`${i+1}ª FIV`,fmtDate(d)+(l?' · '+l:''),rows.filter(r=>r.data===d),false)}).join('')}</div>`;
@@ -1893,9 +1902,9 @@ function montaSection(){
 function dashboard(){
   title('Dashboard','Resumo da '+activeSeason().name);
   setActions(`<button class="ghost" onclick="pdfModo(false);printDashboard()">🖨 Imprimir página</button><button class="ghost" onclick="pdfModo(true);printDashboard()">📄 Enviar PDF</button>`);
-  const g=rateOf(seasonRows(),r=>r.result);
-  // geral do topo = IATF + FIV somadas (prenhas / IATFs e transferências com resultado)
-  const gf=rateOf(seasonFiv().filter(r=>String(r.rgdDoadora||'').trim()),fivResPct);
+  const g=rateOf(iatfFinais(),r=>r.result);
+  // geral do topo = IATF (cada matriz uma vez) + FIV (cada receptora uma vez) + monta
+  const gf=rateOf(fivFinais(seasonFiv().filter(r=>String(r.rgdDoadora||'').trim())),fivResPct);
   const gm=rateOf(seasonMontaRows(),r=>montaRes(r.result));
   const tudo={p:g.p+gf.p+gm.p,n:g.n+gf.n+gm.n};tudo.rate=tudo.n?tudo.p/tudo.n*100:null;
   const oc=finalOutcomeCounts();
@@ -2448,6 +2457,8 @@ function updateIatfReturn(id,key,val,el){
     if(val&&!v){alert('Resultado do retorno deve ser P, V ou PRT.');el.value=r.returnResult||'';return}
     r.returnResult=v;el.value=v;
   }else r.return=val;
+  // tem retorno = veio no cio antes do toque, então a IATF dela deu Vazia
+  if((key==='return'||key==='returnSire')&&val&&!normResult(r.result)){r.result='V';const ri=document.querySelector(`.nav-result[data-id="${r.id}"]`);if(ri)ri.value='V';atualizarResumoIatf()}
   syncAnimalSire(r.seasonId,r.rgd);
   const before=db.iatf.length;
   const res=effectiveResult(r);
@@ -4065,7 +4076,7 @@ async function deleteSeason(id){
 } window.deleteSeason=deleteSeason;
 
 /* Linhas de exportação, usadas no Excel da IATF e no Excel geral da estação */
-function iatfExportRow(r){return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.aborto&&r.result==='V'?'Aborto':r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',TOQUE_RETORNO:fmtDate(r.returnToque)||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
+function iatfExportRow(r){const r1=todosRetornos(r)[0];return {DATA_IATF:fmtDate(cycleDate(r.cycle)),DATA_DO_TOQUE:fmtDate(r1&&r1.return?r1.return:toqueDate(r.cycle)),RGD:r.rgd,'1_ACASALAMENTO':r.firstSire,'2_ACASALAMENTO_CURRAL':r.secondSire||'',QTD:r.qty,RESULTADO:r.aborto&&r.result==='V'?'Aborto':r.result,RETORNO:fmtDate(r.return),TOURO_RETORNO:r.returnSire||'',RESULTADO_RETORNO:r.returnResult||'',TOQUE_RETORNO:fmtDate(r.returnToque)||'',RETORNOS_ANTERIORES:retAntTxt(r),CATEGORIA:r.category}}
 // Uma aba por IATF ("1ª IATF", "2ª IATF"...), só das IATFs que têm lançamento
 function iatfSheets(rows){
   const cycles=[...new Set(rows.map(r=>Number(r.cycle)))].sort((a,b)=>a-b);

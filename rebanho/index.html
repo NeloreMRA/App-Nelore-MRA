@@ -516,6 +516,9 @@ function mraRes(v,aborto){v=String(v||'').toUpperCase();return aborto&&v==='V'?'
 function mraDe(c){if(!MRA||!MRA.iatf)return null;const k=rgdK(c.mat),cd=MRA.cycleDates||{},td=MRA.toqueDates||{};
   for(const sid of Object.keys(cd)){const cy=Object.keys(cd[sid]).find(n=>cd[sid][n]===c.ins);if(!cy)continue;
     const r=MRA.iatf.find(x=>x.seasonId===sid&&String(x.cycle)===String(cy)&&rgdK(x.rgd)===k);
+    // teve retorno: veio no cio antes do toque → VAZIA, com toque no dia do retorno (cio)
+    const r1=r&&[...(Array.isArray(r.retAnt)?r.retAnt:[]),{return:r.return}].find(x=>x&&x.return);
+    if(r&&r1)return {res:'VAZIA',toque:r1.return,de:cy+'ª IATF'};
     if(r)return {res:mraRes(r.result,r.aborto),toque:(td[sid]||{})[cy]||'',de:cy+'ª IATF'}}
   for(const r of MRA.iatf){if(rgdK(r.rgd)!==k)continue;const rs=[...(Array.isArray(r.retAnt)?r.retAnt:[]),{return:r.return,returnResult:r.returnResult,returnToque:r.returnToque}];
     const x=rs.find(y=>y.return===c.ins);if(x)return {res:mraRes(x.returnResult),toque:x.returnToque||'',de:'retorno da '+r.cycle+'ª IATF'}}
@@ -814,7 +817,8 @@ function mraPendentes(){if(!MRA||!MRA.iatf)return [];const cd=MRA.cycleDates||{}
 function mraLancar(k){const gr=mraPendentes().find(x=>x.k===k);if(!gr)return;let n=0;
   gr.itens.forEach(({m,c,iatfDt})=>{const r={id:novoId(),mat:m.reg,...c};Object.keys(r).forEach(x=>{if(r[x]===''||r[x]==null)delete r[x]});if(!r.res)delete r.toque;prever(r);salvarRec('cob',r);n++;
     // retorno: anota a data do cio na cobertura da IATF (igual o S-Gado)
-    if(iatfDt){const ia=(IX.cobMat[norm(m.reg)]||[]).find(x=>x.ins===iatfDt);if(ia&&!ia.cio){ia.cio=c.ins;salvarRec('cob',ia)}}});
+    // retorno: a cobertura da IATF fica VAZIA com toque no dia do retorno (cio), igual o S-Gado
+    if(iatfDt){const ia=(IX.cobMat[norm(m.reg)]||[]).find(x=>x.ins===iatfDt);if(ia){let mud=false;if(!ia.cio){ia.cio=c.ins;mud=true}if(!ia.res){ia.res='VAZIA';ia.toque=c.ins;prever(ia);mud=true}if(mud)salvarRec('cob',ia)}}});
   fecharModal();desenhar();toast(n+' cobertura(s) lançada(s) da Cobertura MRA.')} window.mraLancar=mraLancar;
 async function mraBox(){const el=$('#mraBox');if(!el)return;el.innerHTML='Buscando na Cobertura MRA...';await carregarMRA();if(!$('#mraBox'))return;
   if(MRAerro)return el.innerHTML=`<span class="tl-x">${MRAerro}</span>`;const gs=mraPendentes();
