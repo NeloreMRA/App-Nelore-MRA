@@ -1868,7 +1868,7 @@ function stockSection(){
 /* ----- FIV ----- */
 function fivSection(){
   const rows=seasonFiv().filter(r=>String(r.rgdDoadora||'').trim());
-  const g=rateOf(fivFinais(rows),fivResPct);
+  const g=rateOf(rows,fivResPct);
   const aguard=rows.filter(r=>!fivRes(r.resultado)).length,abortos=rows.filter(r=>fivRes(r.resultado)==='Aborto').length;
   const doadoras=new Set(rows.map(r=>norm(r.rgdDoadora))).size;
   const tipos=['Fresco','VIT','DT'];
@@ -1876,7 +1876,7 @@ function fivSection(){
   const datas=fivDatasLista().filter(Boolean);
   const abasFiv=[{k:'g',l:'Geral'},...datas.map((d,i)=>({k:d,l:`${i+1}ª FIV`,d:fmtDate(d).slice(0,5)})),...(rows.some(r=>!r.data)?[{k:'',l:'Sem data'}]:[])];
   // um quadrinho por FIV (igual IATF): % geral grande + barra por tipo
-  const fivCard=(titulo,data,rs,total)=>{if(total)rs=fivFinais(rs);const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='Aborto').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
+  const fivCard=(titulo,data,rs,total)=>{const g=rateOf(rs,fivResPct),ab=rs.filter(r=>fivRes(r.resultado)==='Aborto').length;const ts=tipos.map(t=>[t,rateOf(rs.filter(r=>r.tipo===t),fivResPct)]).filter(([,st])=>st.n);
     return `<div class="dcard${total?' total':''}"><div class="hd"><div><div class="t">${esc(titulo)}</div>${data?`<div class="d">${esc(data)}</div>`:''}</div><div class="big">${pctTxt(g.rate)}<small>${g.p} de ${g.n} prenhas${ab?` · ${ab} aborto(s)`:''}</small></div></div>
     ${ts.map(([t,st])=>barRow(t,DASH_GOLD,st)).join('')||'<div class="dempty">Sem resultado ainda</div>'}</div>`};
   const cards=`<div class="dash-grid">${fivCard('Todas as FIVs','',rows,true)}${datas.map((d,i)=>{const l=fivLocal(d);return fivCard(`${i+1}ª FIV`,fmtDate(d)+(l?' · '+l:''),rows.filter(r=>r.data===d),false)}).join('')}</div>`;
@@ -1903,8 +1903,8 @@ function dashboard(){
   title('Dashboard','Resumo da '+activeSeason().name);
   setActions(`<button class="ghost" onclick="pdfModo(false);printDashboard()">🖨 Imprimir página</button><button class="ghost" onclick="pdfModo(true);printDashboard()">📄 Enviar PDF</button>`);
   const g=rateOf(iatfFinais(),r=>r.result);
-  // geral do topo = IATF (cada matriz uma vez) + FIV (cada receptora uma vez) + monta
-  const gf=rateOf(fivFinais(seasonFiv().filter(r=>String(r.rgdDoadora||'').trim())),fivResPct);
+  // geral do topo = IATF (cada matriz uma vez) + FIV (por transferência) + monta
+  const gf=rateOf(seasonFiv().filter(r=>String(r.rgdDoadora||'').trim()),fivResPct);
   const gm=rateOf(seasonMontaRows(),r=>montaRes(r.result));
   const tudo={p:g.p+gf.p+gm.p,n:g.n+gf.n+gm.n};tudo.rate=tudo.n?tudo.p/tudo.n*100:null;
   const oc=finalOutcomeCounts();
